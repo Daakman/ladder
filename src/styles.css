@@ -178,8 +178,9 @@ textarea { resize: vertical; }
   background: #12181f;
   border: 1px solid var(--line);
   border-radius: 10px;
-  max-height: 280px;
+  max-height: min(360px, 50dvh);
   overflow: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--shadow);
 }
 

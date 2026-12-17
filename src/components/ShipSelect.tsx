@@ -14,6 +14,7 @@ type ShipSelectProps = {
 export function ShipSelect({ label, ships, value, onChange, disabled = false, placeholder = "Search ships" }: ShipSelectProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState(0);
@@ -21,16 +22,20 @@ export function ShipSelect({ label, ships, value, onChange, disabled = false, pl
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const ordered = [...ships].sort((a, b) => a.name.localeCompare(b.name));
-    if (!needle) return ordered.slice(0, 40);
-    return ordered
-      .filter((ship) => `${ship.name} ${ship.manufacturer} ${ship.focus ?? ""}`.toLowerCase().includes(needle))
-      .slice(0, 40);
+    const ordered = [...ships].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    if (!needle) return ordered;
+    return ordered.filter((ship) => `${ship.name} ${ship.manufacturer} ${ship.focus ?? ""}`.toLowerCase().includes(needle));
   }, [ships, query]);
 
   useEffect(() => {
     setHighlight(0);
   }, [query, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const option = listRef.current?.querySelector<HTMLElement>(".active");
+    option?.scrollIntoView({ block: "nearest" });
+  }, [highlight, open, matches]);
 
   useEffect(() => {
     if (!open) return;
@@ -91,7 +96,7 @@ export function ShipSelect({ label, ships, value, onChange, disabled = false, pl
         </p>
       ) : null}
       {open && !disabled ? (
-        <ul className="menu" id={`${listId}-list`} role="listbox">
+        <ul className="menu" id={`${listId}-list`} role="listbox" ref={listRef}>
           {matches.length === 0 ? <li className="menu-empty">No ship matches that search.</li> : null}
           {matches.map((ship, index) => (
             <li key={ship.id}>
