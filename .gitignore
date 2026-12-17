@@ -1,0 +1,10 @@
+node_modules
+dist
+extension/dist
+public/ladder-extension.zip
+.vite
+*.log
+.DS_Store
+.env
+.env.*
+uploads/

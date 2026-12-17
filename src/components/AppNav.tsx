@@ -1,0 +1,35 @@
+import { NavIcon } from "./icons";
+import { VIEWS, type ViewId } from "./views";
+
+export function AppNav({ view, onView }: { view: ViewId; onView: (view: ViewId) => void }) {
+  return (
+    <nav className="sidebar" id="app-nav" aria-label="Ladder">
+      <div className="brand">
+        <span className="rungs" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <div>
+          <strong>LADDER</strong>
+          <small>CCU chain planner</small>
+        </div>
+      </div>
+      {VIEWS.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          id={`nav-${item.id}`}
+          className={view === item.id ? "nav-button active" : "nav-button"}
+          aria-current={view === item.id ? "page" : undefined}
+          aria-label={item.label}
+          onClick={() => onView(item.id)}
+        >
+          <NavIcon id={item.id} />
+          <span className="nav-label-full">{item.label}</span>
+          <span className="nav-label-short">{item.short}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}

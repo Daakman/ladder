@@ -1,0 +1,438 @@
+import {
+  classifyHangarHtml,
+  hangarPageWasRewritten,
+  lastPagerPage,
+  parseHangarHtml,
+  rawListRowCount,
+  type ParsedHangar,
+  type ParsedPledge,
+  type ParsedUpgrade,
+} from "../../src/hangar/parseHangar";
+import { catalogHangar, unresolvedEndpointNames, unresolvedEndpointWarning } from "../../src/hangar/catalogHangar";
+import { syncCounts, type SyncCounts, type SyncDiagnostic } from "../../src/hangar/syncTypes";
+
+/** Native pager links omit the locale and the page size. RSI still returns that page. */
+export const HANGAR_LIST_URL = "https://robertsspaceindustries.com/account/pledges";
+export const BUYBACK_LIST_URL = "https://robertsspaceindustries.com/en/account/buy-back-pledges";
+/** The owner's hangar was 79 pages and buy-backs 32. Leave room for a larger hangar. */
+export const MAX_PAGES = 100;
+export const PAGE_GAP_MS = 400;
+export const HANGAR_PAGE_SIZE: number | null = null;
+export const BUYBACK_PAGE_SIZE = 10;
+
+export type FetchedPage = {
+  ok: boolean;
+  status: number;
+  url: string;
+  text: () => Promise<string>;
+};
+
+export type PageFetch = (url: string) => Promise<FetchedPage>;
+
+export type ReadFailure = {
+  kind: "network" | "http" | "parse";
+  step: string;
+  url: string;
+  httpStatus: number | null;
+  detail: string;
+};
+
+export type ListedPages = {
+  hangar: ParsedHangar;
+  capped: boolean;
+  signedOut: boolean;
+  unreadable: boolean;
+  warning: string | null;
+  failure: ReadFailure | null;
+  steps: SyncDiagnostic[];
+  pagesSeen: number;
+  /** Last page named by RSI's pager. Null when the page has no pager. */
+  lastPage: number | null;
+};
+
+const EMPTY: ParsedHangar = { pledges: [], upgrades: [] };
+
+export function isSignInUrl(url: string): boolean {
+  try {
+    return /\/connect(?:\/|$)|\/sign-in(?:\/|$)|\/login(?:\/|$)/i.test(new URL(url).pathname);
+  } catch {
+    return false;
+  }
+}
+
+export function pledgePageUrl(base: string, page: number, pageSize: number | null): string {
+  const url = new URL(base);
+  url.searchParams.set("page", String(page));
+  if (pageSize != null) url.searchParams.set("pagesize", String(pageSize));
+  return url.toString();
+}
+
+function takeItems(parsed: ParsedHangar, inBuyback: boolean): ParsedHangar {
+  if (inBuyback) {
+    return {
+      pledges: parsed.pledges.map((item) => ({ ...item, inBuyback: true })),
+      upgrades: parsed.upgrades.map((item) => ({ ...item, inBuyback: true })),
+    };
+  }
+  return {
+    pledges: parsed.pledges.filter((item) => !item.inBuyback),
+    upgrades: parsed.upgrades.filter((item) => !item.inBuyback),
+  };
+}
+
+function remember(seen: Set<string>, items: Array<{ id: string }>): Array<{ id: string }> {
+  return items.filter((item) => {
+    if (!item.id || seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
+
+function safeDetail(error: unknown): string {
+  if (!(error instanceof Error)) return "Error";
+  const message = error.message.replace(/cookie/gi, "[redacted]").slice(0, 160);
+  if (message.includes("<")) return error.name;
+  return `${error.name}: ${message}`;
+}
+
+function failureMessage(failure: ReadFailure): string {
+  if (failure.kind === "network") {
+    return `Network error while fetching the ${failure.step}. No HTTP response from ${failure.url}.`;
+  }
+  if (failure.kind === "http") {
+    return `RSI returned HTTP ${failure.httpStatus ?? "unknown"} for the ${failure.step} at ${failure.url}. That is an HTTP failure, not an empty hangar.`;
+  }
+  return `Could not parse the ${failure.step}. HTTP ${failure.httpStatus ?? "none"} from ${failure.url}. ${failure.detail}`;
+}
+
+export async function readPledgeList(options: {
+  baseUrl: string;
+  pageSize: number | null;
+  inBuyback: boolean;
+  label: string;
+  fetchPage: PageFetch;
+  delay: (ms: number) => Promise<void>;
+  maxPages?: number;
+  gapMs?: number;
+}): Promise<ListedPages> {
+  const maxPages = options.maxPages ?? MAX_PAGES;
+  const gapMs = options.gapMs ?? PAGE_GAP_MS;
+  const seen = new Set<string>();
+  const pledges: ParsedPledge[] = [];
+  const upgrades: ParsedUpgrade[] = [];
+  const steps: SyncDiagnostic[] = [];
+  const listClass = options.inBuyback ? "pledges" : "list-items";
+  let warnedRewrite = false;
+  let pagesSeen = 0;
+  let lastPage: number | null = null;
+
+  const finish = (partial: Omit<ListedPages, "steps" | "pagesSeen" | "lastPage">): ListedPages => {
+    steps.push({
+      step: `${options.label} pages`,
+      url: null,
+      httpStatus: null,
+      outcome: lastPage === null ? `seen ${pagesSeen}` : `seen ${pagesSeen} of ${lastPage}`,
+    });
+    return { ...partial, steps, pagesSeen, lastPage };
+  };
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    if (page > 1) await options.delay(gapMs);
+    const url = pledgePageUrl(options.baseUrl, page, options.pageSize);
+    const step = `${options.label} page ${page}`;
+    let response: FetchedPage;
+    try {
+      response = await options.fetchPage(url);
+      if (response.status === 429) {
+        steps.push({ step: `fetch ${step}`, url, httpStatus: 429, outcome: "retry" });
+        await options.delay(gapMs);
+        response = await options.fetchPage(url);
+      }
+    } catch (error) {
+      const failure: ReadFailure = { kind: "network", step, url, httpStatus: null, detail: safeDetail(error) };
+      steps.push({ step: `fetch ${step}`, url, httpStatus: null, outcome: "network" });
+      if (page === 1) return finish({ hangar: EMPTY, capped: false, signedOut: false, unreadable: false, warning: null, failure });
+      return finish({
+        hangar: { pledges, upgrades },
+        capped: false,
+        signedOut: false,
+        unreadable: false,
+        warning: failureMessage(failure),
+        failure: null,
+      });
+    }
+
+    // Record the URL we requested. RSI redirects /account/pledges to /en/account/pledges; that is the same page.
+    steps.push({ step: `fetch ${step}`, url, httpStatus: response.status, outcome: response.ok ? "ok" : "http" });
+    if (isSignInUrl(response.url) || response.status === 401 || response.status === 403) {
+      steps.push({ step: `read ${step}`, url, httpStatus: response.status, outcome: "sign-in" });
+      if (page === 1) return finish({ hangar: EMPTY, capped: false, signedOut: true, unreadable: false, warning: null, failure: null });
+      return finish({
+        hangar: { pledges, upgrades },
+        capped: false,
+        signedOut: false,
+        unreadable: false,
+        warning: `Stopped reading ${options.label} pages on page ${page}. The session asked for a sign-in.`,
+        failure: null,
+      });
+    }
+    if (!response.ok) {
+      const failure: ReadFailure = {
+        kind: "http",
+        step,
+        url,
+        httpStatus: response.status,
+        detail: `HTTP ${response.status}`,
+      };
+      if (page === 1) return finish({ hangar: EMPTY, capped: false, signedOut: false, unreadable: false, warning: null, failure });
+      return finish({
+        hangar: { pledges, upgrades },
+        capped: false,
+        signedOut: false,
+        unreadable: false,
+        warning: failureMessage(failure),
+        failure: null,
+      });
+    }
+
+    let html = "";
+    try {
+      html = await response.text();
+    } catch (error) {
+      const failure: ReadFailure = { kind: "network", step, url, httpStatus: response.status, detail: safeDetail(error) };
+      steps.push({ step: `read ${step}`, url, httpStatus: response.status, outcome: "network" });
+      if (page === 1) return finish({ hangar: EMPTY, capped: false, signedOut: false, unreadable: false, warning: null, failure });
+      return finish({
+        hangar: { pledges, upgrades },
+        capped: false,
+        signedOut: false,
+        unreadable: false,
+        warning: failureMessage(failure),
+        failure: null,
+      });
+    }
+
+    pagesSeen += 1;
+    if (lastPage === null) {
+      const named = lastPagerPage(html);
+      if (named !== null) lastPage = named;
+    }
+    if (!warnedRewrite && hangarPageWasRewritten(html)) {
+      warnedRewrite = true;
+      steps.push({ step: `read ${step}`, url, httpStatus: response.status, outcome: "hangar-xplorer" });
+    }
+
+    let taken: ParsedHangar;
+    let rawRows = 0;
+    try {
+      rawRows = rawListRowCount(html, listClass);
+      if (page === 1) {
+        const kind = classifyHangarHtml(html);
+        steps.push({ step: `parse ${step}`, url, httpStatus: response.status, outcome: kind });
+        if (kind === "sign-in") return finish({ hangar: EMPTY, capped: false, signedOut: true, unreadable: false, warning: null, failure: null });
+        if (kind === "unreadable") {
+          return finish({
+            hangar: EMPTY,
+            capped: false,
+            signedOut: false,
+            unreadable: true,
+            warning: `The ${options.label} page was not a hangar list. That is a parse failure, not an empty hangar.`,
+            failure: null,
+          });
+        }
+      } else {
+        steps.push({ step: `parse ${step}`, url, httpStatus: response.status, outcome: `${rawRows} rows` });
+      }
+      taken = takeItems(parseHangarHtml(html), options.inBuyback);
+    } catch (error) {
+      const failure: ReadFailure = {
+        kind: "parse",
+        step,
+        url,
+        httpStatus: response.status,
+        detail: `Parser step failed: ${safeDetail(error)}`,
+      };
+      steps.push({ step: `parse ${step}`, url, httpStatus: response.status, outcome: "parse" });
+      if (page === 1) return finish({ hangar: EMPTY, capped: false, signedOut: false, unreadable: false, warning: null, failure });
+      return finish({
+        hangar: { pledges, upgrades },
+        capped: false,
+        signedOut: false,
+        unreadable: false,
+        warning: failureMessage(failure),
+        failure: null,
+      });
+    }
+
+    const freshPledges = remember(seen, taken.pledges) as ParsedPledge[];
+    const freshUpgrades = remember(seen, taken.upgrades) as ParsedUpgrade[];
+    pledges.push(...freshPledges);
+    upgrades.push(...freshUpgrades);
+    // A page of paints and gear has rows and zero ships. That is not the end of the list.
+    if (rawRows === 0) break;
+    if (lastPage !== null && page >= lastPage) break;
+    if (page === maxPages) {
+      return finish({
+        hangar: { pledges, upgrades },
+        capped: true,
+        signedOut: false,
+        unreadable: false,
+        warning: `Stopped after ${maxPages} ${options.label} pages. Some pledges may be missing.`,
+        failure: null,
+      });
+    }
+  }
+
+  return finish({ hangar: { pledges, upgrades }, capped: false, signedOut: false, unreadable: false, warning: null, failure: null });
+}
+
+export type PageCoverage = { seen: number; last: number | null };
+
+export type PledgeSync = {
+  status: "signed-out" | "ok" | "unreadable" | "failed";
+  /** "warning" when nothing was kept, or a list stopped before the pager's last page. */
+  outcome: "ok" | "warning";
+  hangar: ParsedHangar;
+  buyback: ParsedHangar;
+  warnings: string[];
+  counts: SyncCounts;
+  message: string | null;
+  steps: SyncDiagnostic[];
+  pages: { hangar: PageCoverage; buyback: PageCoverage };
+};
+
+function rewriteWarning(steps: SyncDiagnostic[]): string | null {
+  return steps.some((step) => step.outcome === "hangar-xplorer")
+    ? "The downloaded page contains Hangar XPLORer markup. Ladder reads that download, not the hangar drawn on screen. Turn Hangar XPLORer off and sync again if the list looks wrong."
+    : null;
+}
+
+function coverage(list: ListedPages): PageCoverage {
+  return { seen: list.pagesSeen, last: list.lastPage };
+}
+
+function shortPageWarning(label: string, list: ListedPages): string | null {
+  if (list.lastPage === null || list.pagesSeen >= list.lastPage) return null;
+  return `${label} pages seen ${list.pagesSeen} of ${list.lastPage}.`;
+}
+
+/** One hangar read: pledge pages, then the buy-back pages. A hangar page of only paints does not skip buy-backs. */
+export async function syncAllPledgePages(
+  fetchPage: PageFetch,
+  options?: { delay?: (ms: number) => Promise<void>; maxPages?: number; gapMs?: number },
+): Promise<PledgeSync> {
+  const delay = options?.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const shared = { fetchPage, delay, maxPages: options?.maxPages, gapMs: options?.gapMs };
+  const hangar = await readPledgeList({
+    ...shared,
+    baseUrl: HANGAR_LIST_URL,
+    pageSize: HANGAR_PAGE_SIZE,
+    inBuyback: false,
+    label: "hangar",
+  });
+  const hangarRewrite = rewriteWarning(hangar.steps);
+  if (hangar.signedOut) {
+    return {
+      status: "signed-out",
+      outcome: "warning",
+      hangar: EMPTY,
+      buyback: EMPTY,
+      warnings: [],
+      counts: { ships: 0, ccus: 0, buybacks: 0 },
+      message: null,
+      steps: hangar.steps,
+      pages: { hangar: coverage(hangar), buyback: { seen: 0, last: null } },
+    };
+  }
+  await delay(options?.gapMs ?? PAGE_GAP_MS);
+  const buyback = await readPledgeList({
+    ...shared,
+    baseUrl: BUYBACK_LIST_URL,
+    pageSize: BUYBACK_PAGE_SIZE,
+    inBuyback: true,
+    label: "buy-back",
+  });
+  const hangarItems = catalogHangar(hangar.failure ? EMPTY : hangar.hangar);
+  const buybackItems = catalogHangar(buyback.signedOut || buyback.failure ? EMPTY : buyback.hangar);
+  const counts = syncCounts(hangarItems, buybackItems);
+  const warnings = [
+    hangar.failure ? failureMessage(hangar.failure) : hangar.warning,
+    hangarRewrite,
+    shortPageWarning("Hangar", hangar),
+    buyback.failure ? failureMessage(buyback.failure) : buyback.warning,
+    rewriteWarning(buyback.steps),
+    shortPageWarning("Buy-back", buyback),
+  ].filter((warning): warning is string => Boolean(warning));
+  if (buyback.signedOut) warnings.push("The buy-back page asked for a sign-in. Ships and CCUs from the hangar were still read.");
+  if (buyback.unreadable) warnings.push("The buy-back page could not be read. Ships and CCUs from the hangar were still read.");
+  const missingEndpoints = [...unresolvedEndpointNames(hangarItems), ...unresolvedEndpointNames(buybackItems)];
+  const missingWarning = unresolvedEndpointWarning(missingEndpoints);
+  if (missingWarning) warnings.push(missingWarning);
+  const kept = counts.ships + counts.ccus + counts.buybacks;
+  if (kept === 0) warnings.unshift("Read 0 pledges, CCUs, and buy-backs.");
+  const incomplete =
+    hangar.pagesSeen < (hangar.lastPage ?? hangar.pagesSeen) || buyback.pagesSeen < (buyback.lastPage ?? buyback.pagesSeen);
+  const outcome =
+    kept === 0 ||
+    incomplete ||
+    missingEndpoints.length > 0 ||
+    hangar.capped ||
+    buyback.capped ||
+    hangar.failure ||
+    hangar.unreadable ||
+    buyback.failure ||
+    buyback.unreadable
+      ? "warning"
+      : "ok";
+  const bothFailed = hangar.failure && (buyback.failure || buyback.signedOut);
+  if (bothFailed) {
+    return {
+      status: "failed",
+      outcome: "warning",
+      hangar: EMPTY,
+      buyback: EMPTY,
+      warnings,
+      counts,
+      message: failureMessage(hangar.failure as ReadFailure),
+      steps: [...hangar.steps, ...buyback.steps],
+      pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
+    };
+  }
+  if (hangar.unreadable && buyback.unreadable && kept === 0) {
+    return {
+      status: "unreadable",
+      outcome: "warning",
+      hangar: EMPTY,
+      buyback: EMPTY,
+      warnings,
+      counts,
+      message: "RSI returned a page Ladder could not read as a hangar. That is a parse failure, not an empty hangar. Step: parse hangar page 1.",
+      steps: [...hangar.steps, ...buyback.steps],
+      pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
+    };
+  }
+  return {
+    status: "ok",
+    outcome,
+    hangar: hangarItems,
+    buyback: buybackItems,
+    warnings,
+    counts,
+    message: outcome === "warning" ? warnings.join(" ") || "The hangar read looks incomplete." : null,
+    steps: [...hangar.steps, ...buyback.steps],
+    pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
+  };
+}
+
+/** One network sync at a time. A second caller waits for the sync already running. */
+export function createSyncGate<T>(run: () => Promise<T>): () => Promise<T> {
+  let current: Promise<T> | null = null;
+  return () => {
+    if (current) return current;
+    const task = run().finally(() => {
+      if (current === task) current = null;
+    });
+    current = task;
+    return task;
+  };
+}

@@ -1,0 +1,12 @@
+{
+  "note": "Synthetic hangar for tests. No real account, pledge, or person.",
+  "pledges": [
+    { "id": "p-aurora", "ship": "Aurora Mk I MR", "name": "Aurora", "value": 3000 },
+    { "id": "p-aurora-2", "ship": "Aurora Mk I MR", "name": "Aurora two", "value": 3000 },
+    { "id": "p-raft", "ship": "RAFT", "name": "RAFT", "value": 19000 }
+  ],
+  "upgrades": [
+    { "id": "c-owned", "from": "Aurora Mk I MR", "to": "300i", "paid": 1000, "name": "Upgrade - Aurora Mk I MR to 300i" },
+    { "id": "c-shift", "from": "RAFT", "to": "Vulture", "paid": 1500, "name": "Upgrade - RAFT to Vulture" }
+  ]
+}

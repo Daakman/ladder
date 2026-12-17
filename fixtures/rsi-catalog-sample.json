@@ -1,0 +1,168 @@
+{
+  "data": {
+    "ships": [
+      {
+        "id": 4,
+        "name": "Aurora Mk I MR",
+        "manufacturer": {
+          "id": 1,
+          "name": "Roberts Space Industries"
+        },
+        "focus": "Light Fighter",
+        "flyableStatus": "Flyable",
+        "msrp": 3000,
+        "skus": []
+      },
+      {
+        "id": 7,
+        "name": "300i",
+        "manufacturer": {
+          "id": 6,
+          "name": "Origin Jumpworks"
+        },
+        "focus": "Luxury / Touring",
+        "flyableStatus": "Flyable",
+        "msrp": 6000,
+        "skus": [
+          {
+            "id": 13746,
+            "title": "Standard Edition",
+            "price": 6000,
+            "available": true
+          },
+          {
+            "id": 14886,
+            "title": "Warbond Edition",
+            "price": 5500,
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "name": "Freelancer",
+        "manufacturer": {
+          "id": 4,
+          "name": "MISC"
+        },
+        "focus": "Medium Freight",
+        "flyableStatus": "Flyable",
+        "msrp": 11000,
+        "skus": [
+          {
+            "id": 16069,
+            "title": "Warbond Edition",
+            "price": 10000,
+            "available": true
+          },
+          {
+            "id": 13002,
+            "title": "Standard Edition",
+            "price": 11000,
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "name": "Caterpillar",
+        "manufacturer": {
+          "id": 5,
+          "name": "Drake Interplanetary"
+        },
+        "focus": "Heavy Freight",
+        "flyableStatus": "Flyable",
+        "msrp": 33000,
+        "skus": [
+          {
+            "id": 13004,
+            "title": "Standard Edition",
+            "price": 29500,
+            "available": true
+          },
+          {
+            "id": 14892,
+            "title": "Standard Edition",
+            "price": 33000,
+            "available": true
+          },
+          {
+            "id": 13261,
+            "title": "Drake Caterpillar Best in Show Edition Upgrade",
+            "price": 29500,
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": 62,
+        "name": "Carrack",
+        "manufacturer": {
+          "id": 3,
+          "name": "Anvil Aerospace"
+        },
+        "focus": "Expedition",
+        "flyableStatus": "Flyable",
+        "msrp": 60000,
+        "skus": [
+          {
+            "id": 15548,
+            "title": "BIS Warbond Edition",
+            "price": 56000,
+            "available": true
+          },
+          {
+            "id": 13375,
+            "title": "Standard Edition",
+            "price": 60000,
+            "available": true
+          },
+          {
+            "id": 13023,
+            "title": "Anvil Carrack Upgrade",
+            "price": 50000,
+            "available": true
+          },
+          {
+            "id": 13968,
+            "title": "Warbond Edition",
+            "price": 57000,
+            "available": true
+          }
+        ]
+      },
+      {
+        "id": 270,
+        "name": "F7C Hornet Mk II",
+        "manufacturer": {
+          "id": 3,
+          "name": "Anvil Aerospace"
+        },
+        "focus": "Medium Fighter",
+        "flyableStatus": "Flyable",
+        "msrp": 17500,
+        "skus": [
+          {
+            "id": 19439,
+            "title": "Imperator Subscribers Edition",
+            "price": 17500,
+            "available": true
+          },
+          {
+            "id": 19438,
+            "title": "Centurion Subscribers Edition",
+            "price": 17500,
+            "available": true
+          },
+          {
+            "id": 16810,
+            "title": "Standard Edition",
+            "price": 17500,
+            "available": true
+          }
+        ]
+      }
+    ]
+  },
+  "note": "TEST FIXTURE. Trimmed from the public RSI initShipUpgrade catalog response. Ship names and prices are store data, not a person's hangar. No account or personal data."
+}

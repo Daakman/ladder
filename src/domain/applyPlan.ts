@@ -1,0 +1,170 @@
+import { buildGraph } from "./edges";
+import { findRoutes, shortestPath } from "./pathfind";
+import type { CustomOffer, HangarPledge, OwnedCcu, Route, Ship, Step, WarbondEdition } from "./types";
+
+export type PlanStep = {
+  fromId: string;
+  toId: string;
+  fromName: string;
+  toName: string;
+  kind: Step["kind"];
+  label: string;
+  cost: number;
+  buy: boolean;
+  ownedId?: string;
+  paid?: number;
+};
+
+export type ApplyPlan = {
+  startId: string;
+  startName: string;
+  targetId: string;
+  targetName: string;
+  pledge: { id: string; name: string } | null;
+  steps: PlanStep[];
+  total: number;
+  direct: number;
+  savings: number;
+};
+
+export type PlanResult = {
+  best: ApplyPlan | null;
+  alternatives: ApplyPlan[];
+  note: string | null;
+};
+
+export type PlanInput = {
+  ships: Ship[];
+  warbonds: WarbondEdition[];
+  custom: CustomOffer[];
+  owned: OwnedCcu[];
+  pledges: HangarPledge[];
+  targetId: string | null;
+  /** Ship to upgrade. Null asks Ladder to try every hangar pledge. */
+  startId: string | null;
+  /** One hangar pledge, when the owner picked that pledge instead of a ship. */
+  pledgeId?: string | null;
+  ownedAsZero: boolean;
+  useBuybacks: boolean;
+  /** When true, buy-back CCUs with no price you entered may use the store estimate. */
+  useEstimates?: boolean;
+};
+
+function usablePledge(pledge: HangarPledge, useBuybacks: boolean): boolean {
+  return useBuybacks || !pledge.inBuyback;
+}
+
+function pickPledge(pledges: HangarPledge[], shipId: string): HangarPledge | null {
+  const matches = pledges.filter((pledge) => pledge.shipId === shipId);
+  matches.sort((a, b) => a.id.localeCompare(b.id));
+  return matches[0] ?? null;
+}
+
+function toPlan(route: Route, start: Ship, target: Ship, pledge: HangarPledge | null, names: Map<string, string>): ApplyPlan {
+  const direct = target.price - start.price;
+  return {
+    startId: start.id,
+    startName: start.name,
+    targetId: target.id,
+    targetName: target.name,
+    pledge: pledge ? { id: pledge.id, name: pledge.name } : null,
+    steps: route.steps.map((step) => ({
+      fromId: step.fromId,
+      toId: step.toId,
+      fromName: names.get(step.fromId) ?? step.fromId,
+      toName: names.get(step.toId) ?? step.toId,
+      kind: step.kind,
+      label: step.label,
+      cost: step.cost,
+      buy: step.kind !== "owned",
+      ownedId: step.kind === "owned" || step.kind === "buyback" ? step.refId : undefined,
+      paid: step.paid,
+    })),
+    total: route.total,
+    direct,
+    savings: direct - route.total,
+  };
+}
+
+function betterPlan(next: ApplyPlan, current: ApplyPlan): boolean {
+  if (next.total !== current.total) return next.total < current.total;
+  const nextBuys = next.steps.filter((step) => step.buy).length;
+  const currentBuys = current.steps.filter((step) => step.buy).length;
+  if (nextBuys !== currentBuys) return nextBuys < currentBuys;
+  if (next.steps.length !== current.steps.length) return next.steps.length < current.steps.length;
+  return (next.pledge?.id ?? "").localeCompare(current.pledge?.id ?? "") < 0;
+}
+
+export function planUpgrade(input: PlanInput): PlanResult {
+  const ships = new Map(input.ships.map((ship) => [ship.id, ship]));
+  const names = new Map(input.ships.map((ship) => [ship.id, ship.name]));
+  if (!input.targetId) return { best: null, alternatives: [], note: null };
+  const target = ships.get(input.targetId);
+  if (!target) {
+    return { best: null, alternatives: [], note: "That target ship is not in the price catalog." };
+  }
+
+  const pledges = input.pledges.filter((pledge) => usablePledge(pledge, input.useBuybacks) && ships.has(pledge.shipId));
+  const starts = new Map<string, HangarPledge | null>();
+  if (input.pledgeId) {
+    const chosen = pledges.find((pledge) => pledge.id === input.pledgeId);
+    if (chosen) starts.set(chosen.shipId, chosen);
+    else if (input.startId && ships.has(input.startId)) starts.set(input.startId, pickPledge(pledges, input.startId));
+    else return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
+  } else if (input.startId) {
+    if (!ships.has(input.startId)) {
+      return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
+    }
+    starts.set(input.startId, pickPledge(pledges, input.startId));
+  } else if (pledges.length) {
+    for (const pledge of pledges) {
+      const existing = starts.get(pledge.shipId);
+      if (!existing || pledge.id.localeCompare(existing.id) < 0) starts.set(pledge.shipId, pledge);
+    }
+  } else {
+    return { best: null, alternatives: [], note: "Pick the ship you have, or import a hangar." };
+  }
+
+  const useEstimates = input.useEstimates === true;
+  const owned = input.owned.filter((item) => (input.useBuybacks || !item.inBuyback) && (!item.estimated || useEstimates) && !item.unpriced);
+  const graph = buildGraph({
+    ships: input.ships,
+    warbonds: input.warbonds,
+    custom: input.custom,
+    owned,
+    ownedAsZero: input.ownedAsZero,
+    useEstimates,
+  });
+
+  let best: ApplyPlan | null = null;
+  let winner: { start: Ship; pledge: HangarPledge | null } | null = null;
+  let sawTooExpensive = false;
+
+  for (const [startId, pledge] of starts) {
+    const start = ships.get(startId);
+    if (!start) continue;
+    if (target.price <= start.price) {
+      sawTooExpensive = true;
+      continue;
+    }
+    const route = shortestPath(graph, start.id, target.id);
+    if (!route) continue;
+    const plan = toPlan(route, start, target, pledge, names);
+    if (!best || betterPlan(plan, best)) {
+      best = plan;
+      winner = { start, pledge };
+    }
+  }
+
+  if (!best || !winner) {
+    const note = sawTooExpensive
+      ? "A CCU only goes to a ship with a higher pledge price."
+      : "No upgrade path reaches that ship.";
+    return { best: null, alternatives: [], note };
+  }
+
+  const routes = findRoutes(graph, winner.start.id, target.id, 2);
+  const primary = routes[0] ? toPlan(routes[0], winner.start, target, winner.pledge, names) : best;
+  const alternatives = routes.slice(1).map((route) => toPlan(route, winner.start, target, winner.pledge, names));
+  return { best: primary, alternatives, note: null };
+}

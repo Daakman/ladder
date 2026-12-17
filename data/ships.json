@@ -1,0 +1,2275 @@
+{
+  "source": "RSI ship upgrade catalog (initShipUpgrade)",
+  "sourceUrl": "https://robertsspaceindustries.com/pledge-store/api/upgrade/graphql",
+  "retrievedAt": "2026-12-16T19:31:14.237Z",
+  "ships": [
+    {
+      "id": "159",
+      "name": "100i",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Starter / Touring",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "160",
+      "name": "125a",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Starter / Light Fighter",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "161",
+      "name": "135c",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Starter / Light Freight",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "7",
+      "name": "300i",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Luxury / Touring",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "8",
+      "name": "315p",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Pathfinder",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "9",
+      "name": "325a",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Interdiction / Light Fighter",
+      "status": "Flyable",
+      "price": 7000
+    },
+    {
+      "id": "10",
+      "name": "350r",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 12500
+    },
+    {
+      "id": "223",
+      "name": "400i",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Touring",
+      "status": "Flyable",
+      "price": 25000
+    },
+    {
+      "id": "141",
+      "name": "600i Explorer",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 47500
+    },
+    {
+      "id": "140",
+      "name": "600i Touring",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Touring",
+      "status": "Flyable",
+      "price": 43500
+    },
+    {
+      "id": "123",
+      "name": "85X",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Touring",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "55",
+      "name": "890 Jump",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Luxury Touring",
+      "status": "Flyable",
+      "price": 95000
+    },
+    {
+      "id": "237",
+      "name": "A1 Spirit",
+      "manufacturer": "Crusader Industries",
+      "focus": "Bomber",
+      "status": "Flyable",
+      "price": 20000
+    },
+    {
+      "id": "164",
+      "name": "A2 Hercules",
+      "manufacturer": "Crusader Industries",
+      "focus": "Heavy Bomber",
+      "status": "Flyable",
+      "price": 75000
+    },
+    {
+      "id": "185",
+      "name": "Anvil Ballista Dunestalker",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Military",
+      "status": "Flyable",
+      "price": 14000
+    },
+    {
+      "id": "184",
+      "name": "Anvil Ballista Snowblind",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Military",
+      "status": "Flyable",
+      "price": 14000
+    },
+    {
+      "id": "167",
+      "name": "Apollo Medivac",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medical",
+      "status": "Flyable",
+      "price": 29000
+    },
+    {
+      "id": "166",
+      "name": "Apollo Triage",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medical",
+      "status": "Flyable",
+      "price": 26000
+    },
+    {
+      "id": "198",
+      "name": "Ares Inferno",
+      "manufacturer": "Crusader Industries",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 25000
+    },
+    {
+      "id": "200",
+      "name": "Ares Ion",
+      "manufacturer": "Crusader Industries",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 25000
+    },
+    {
+      "id": "202",
+      "name": "Argo Mole Carbon Edition",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Prospecting / Mining",
+      "status": "Flyable",
+      "price": 31500
+    },
+    {
+      "id": "203",
+      "name": "Argo Mole Talus Edition",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Prospecting / Mining",
+      "status": "Flyable",
+      "price": 31500
+    },
+    {
+      "id": "260",
+      "name": "Arrastra",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Mining / Refining",
+      "status": "Concept",
+      "price": 57500
+    },
+    {
+      "id": "173",
+      "name": "Arrow",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 7500
+    },
+    {
+      "id": "299",
+      "name": "Asgard",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Dropship",
+      "status": "Flyable",
+      "price": 35000
+    },
+    {
+      "id": "277",
+      "name": "ATLS",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Industrial",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "296",
+      "name": "ATLS GEO",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Industrial",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "327",
+      "name": "ATLS IKTI Akuma",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "5",
+      "name": "Aurora Mk I CL",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Light Freight",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "1",
+      "name": "Aurora Mk I ES",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Starter / Pathfinder",
+      "status": "Flyable",
+      "price": 2000
+    },
+    {
+      "id": "6",
+      "name": "Aurora Mk I LN",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "3",
+      "name": "Aurora Mk I LX",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Pathfinder",
+      "status": "Flyable",
+      "price": 3500
+    },
+    {
+      "id": "4",
+      "name": "Aurora Mk I MR",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 3000
+    },
+    {
+      "id": "313",
+      "name": "Aurora Mk I SE",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "312",
+      "name": "Aurora Mk II",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "100",
+      "name": "Avenger Stalker",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Interdiction",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "102",
+      "name": "Avenger Titan",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Light Freight",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "124",
+      "name": "Avenger Titan Renegade",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Light Freight",
+      "status": "Flyable",
+      "price": 7500
+    },
+    {
+      "id": "101",
+      "name": "Avenger Warlock",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Interdiction",
+      "status": "Flyable",
+      "price": 8500
+    },
+    {
+      "id": "183",
+      "name": "Ballista",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Military",
+      "status": "Flyable",
+      "price": 14000
+    },
+    {
+      "id": "321",
+      "name": "Basher",
+      "manufacturer": "Grey's Market",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "108",
+      "name": "Blade",
+      "manufacturer": "Esperia",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 27500
+    },
+    {
+      "id": "110",
+      "name": "Buccaneer",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Interdiction",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "234",
+      "name": "C1 Spirit",
+      "manufacturer": "Crusader Industries",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 12500
+    },
+    {
+      "id": "162",
+      "name": "C2 Hercules",
+      "manufacturer": "Crusader Industries",
+      "focus": "Heavy Freight",
+      "status": "Flyable",
+      "price": 40000
+    },
+    {
+      "id": "241",
+      "name": "C8R Pisces",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medical",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "192",
+      "name": "C8X Pisces Expedition",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "62",
+      "name": "Carrack",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 60000
+    },
+    {
+      "id": "206",
+      "name": "Carrack Expedition",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 62500
+    },
+    {
+      "id": "205",
+      "name": "Carrack Expedition w/C8X",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 64500
+    },
+    {
+      "id": "204",
+      "name": "Carrack w/C8X",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 62000
+    },
+    {
+      "id": "24",
+      "name": "Caterpillar",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Heavy Freight",
+      "status": "Flyable",
+      "price": 33000
+    },
+    {
+      "id": "233",
+      "name": "Centurion",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "308",
+      "name": "Clipper",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Generalist",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "45",
+      "name": "Constellation Mk IV Andromeda",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medium Freight / Gun Ship",
+      "status": "Flyable",
+      "price": 24000
+    },
+    {
+      "id": "47",
+      "name": "Constellation Mk IV Aquila",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 31500
+    },
+    {
+      "id": "49",
+      "name": "Constellation Mk IV Phoenix",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Luxury Touring",
+      "status": "Flyable",
+      "price": 35000
+    },
+    {
+      "id": "46",
+      "name": "Constellation Mk IV Taurus",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 20000
+    },
+    {
+      "id": "325",
+      "name": "Constellation Mk V Centaurus",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medium Freight / Gun Ship",
+      "status": "Flyable",
+      "price": 30000
+    },
+    {
+      "id": "178",
+      "name": "Corsair",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 25000
+    },
+    {
+      "id": "103",
+      "name": "Crucible",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Heavy Repair",
+      "status": "Concept",
+      "price": 35000
+    },
+    {
+      "id": "281",
+      "name": "CSV-SM",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Freight",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "56",
+      "name": "Cutlass Black",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "58",
+      "name": "Cutlass Blue",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Interdiction",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "57",
+      "name": "Cutlass Red",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Medical",
+      "status": "Flyable",
+      "price": 13500
+    },
+    {
+      "id": "228",
+      "name": "Cutlass Steel",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Dropship",
+      "status": "Flyable",
+      "price": 23500
+    },
+    {
+      "id": "242",
+      "name": "Cutter",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Starter / Light Freight",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "266",
+      "name": "Cutter Rambler",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Starter / Expedition",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "259",
+      "name": "Cutter Scout",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Reconnaissance / Intelligence",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "134",
+      "name": "Cyclone",
+      "manufacturer": "Tumbril",
+      "focus": "Exploration / Recon",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "138",
+      "name": "Cyclone AA",
+      "manufacturer": "Tumbril",
+      "focus": "Anti-aircraft",
+      "status": "Flyable",
+      "price": 8000
+    },
+    {
+      "id": "218",
+      "name": "Cyclone MT",
+      "manufacturer": "Tumbril",
+      "focus": "Assault",
+      "status": "Flyable",
+      "price": 7500
+    },
+    {
+      "id": "136",
+      "name": "Cyclone RC",
+      "manufacturer": "Tumbril",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "137",
+      "name": "Cyclone RN",
+      "manufacturer": "Tumbril",
+      "focus": "Recon",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "135",
+      "name": "Cyclone TR",
+      "manufacturer": "Tumbril",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "129",
+      "name": "Defender",
+      "manufacturer": "Banu",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 22000
+    },
+    {
+      "id": "112",
+      "name": "Dragonfly Black",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "111",
+      "name": "Dragonfly Yellowjacket",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "239",
+      "name": "E1 Spirit",
+      "manufacturer": "Crusader Industries",
+      "focus": "Passenger",
+      "status": "Concept",
+      "price": 15000
+    },
+    {
+      "id": "130",
+      "name": "Eclipse",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Stealth Bomber",
+      "status": "Flyable",
+      "price": 30000
+    },
+    {
+      "id": "97",
+      "name": "Endeavor",
+      "manufacturer": "MISC",
+      "focus": "Heavy Science",
+      "status": "Concept",
+      "price": 35000
+    },
+    {
+      "id": "230",
+      "name": "Expanse",
+      "manufacturer": "MISC",
+      "focus": "Refinery",
+      "status": "Concept",
+      "price": 15000
+    },
+    {
+      "id": "11",
+      "name": "F7C Hornet Mk I",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 12500
+    },
+    {
+      "id": "270",
+      "name": "F7C Hornet Mk II",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "122",
+      "name": "F7C Hornet Wildfire Mk I",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "177",
+      "name": "F7C-M Super Hornet Heartseeker Mk I",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 20000
+    },
+    {
+      "id": "15",
+      "name": "F7C-M Super Hornet Mk I",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 18000
+    },
+    {
+      "id": "293",
+      "name": "F7C-M Super Hornet Mk II",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 24000
+    },
+    {
+      "id": "14",
+      "name": "F7C-R Hornet Tracker Mk I",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Pathfinder",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "284",
+      "name": "F7C-R Hornet Tracker Mk II",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Pathfinder",
+      "status": "Flyable",
+      "price": 18500
+    },
+    {
+      "id": "13",
+      "name": "F7C-S Hornet Ghost Mk I",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Stealth Fighter",
+      "status": "Flyable",
+      "price": 14000
+    },
+    {
+      "id": "285",
+      "name": "F7C-S Hornet Ghost Mk II",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Stealth Fighter",
+      "status": "Flyable",
+      "price": 18500
+    },
+    {
+      "id": "288",
+      "name": "Fortune",
+      "manufacturer": "MISC",
+      "focus": "Salvage",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "16",
+      "name": "Freelancer",
+      "manufacturer": "MISC",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "31",
+      "name": "Freelancer DUR",
+      "manufacturer": "MISC",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 13500
+    },
+    {
+      "id": "32",
+      "name": "Freelancer MAX",
+      "manufacturer": "MISC",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "33",
+      "name": "Freelancer MIS",
+      "manufacturer": "MISC",
+      "focus": "Gun Ship",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "246",
+      "name": "Fury",
+      "manufacturer": "Mirai",
+      "focus": "Snub Fighter",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "250",
+      "name": "Fury LX",
+      "manufacturer": "Mirai",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "248",
+      "name": "Fury MX",
+      "manufacturer": "Mirai",
+      "focus": "Snub Fighter",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "208",
+      "name": "G12",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Touring",
+      "status": "Concept",
+      "price": 6000
+    },
+    {
+      "id": "210",
+      "name": "G12a",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Military",
+      "status": "Concept",
+      "price": 6500
+    },
+    {
+      "id": "209",
+      "name": "G12r",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Racing",
+      "status": "Concept",
+      "price": 6000
+    },
+    {
+      "id": "244",
+      "name": "Galaxy",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Modular",
+      "status": "Flyable",
+      "price": 40000
+    },
+    {
+      "id": "91",
+      "name": "Genesis",
+      "manufacturer": "Crusader Industries",
+      "focus": "Passenger",
+      "status": "Concept",
+      "price": 40000
+    },
+    {
+      "id": "64",
+      "name": "Gladiator",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Bomber",
+      "status": "Flyable",
+      "price": 16500
+    },
+    {
+      "id": "60",
+      "name": "Gladius",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 9000
+    },
+    {
+      "id": "188",
+      "name": "Gladius Pirate Edition",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "121",
+      "name": "Gladius Valiant",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 11000
+    },
+    {
+      "id": "93",
+      "name": "Glaive",
+      "manufacturer": "Esperia",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 35000
+    },
+    {
+      "id": "295",
+      "name": "Golem",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Mining",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "309",
+      "name": "Golem OX",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Light Freight",
+      "status": "Flyable",
+      "price": 9000
+    },
+    {
+      "id": "286",
+      "name": "Guardian",
+      "manufacturer": "Mirai",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 25000
+    },
+    {
+      "id": "298",
+      "name": "Guardian MX",
+      "manufacturer": "Mirai",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 29000
+    },
+    {
+      "id": "287",
+      "name": "Guardian QI",
+      "manufacturer": "Mirai",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 26000
+    },
+    {
+      "id": "151",
+      "name": "Hammerhead",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Heavy Gunship",
+      "status": "Flyable",
+      "price": 72500
+    },
+    {
+      "id": "150",
+      "name": "Hawk",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 10000
+    },
+    {
+      "id": "61",
+      "name": "Herald",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Medium Data",
+      "status": "Flyable",
+      "price": 8500
+    },
+    {
+      "id": "310",
+      "name": "Hermes",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medium Freighter",
+      "status": "Flyable",
+      "price": 22000
+    },
+    {
+      "id": "229",
+      "name": "HoverQuad",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 3000
+    },
+    {
+      "id": "84",
+      "name": "Hull A",
+      "manufacturer": "MISC",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 10000
+    },
+    {
+      "id": "85",
+      "name": "Hull B",
+      "manufacturer": "MISC",
+      "focus": "Medium Hauler",
+      "status": "Flyable",
+      "price": 28000
+    },
+    {
+      "id": "41",
+      "name": "Hull C",
+      "manufacturer": "MISC",
+      "focus": "Heavy Freight",
+      "status": "Flyable",
+      "price": 50000
+    },
+    {
+      "id": "86",
+      "name": "Hull D",
+      "manufacturer": "MISC",
+      "focus": "Heavy Freight",
+      "status": "Concept",
+      "price": 55000
+    },
+    {
+      "id": "87",
+      "name": "Hull E",
+      "manufacturer": "MISC",
+      "focus": "Heavy Freight",
+      "status": "Concept",
+      "price": 75000
+    },
+    {
+      "id": "128",
+      "name": "Hurricane",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 21000
+    },
+    {
+      "id": "330",
+      "name": "Hyūn",
+      "manufacturer": "Gatac Manufacture",
+      "focus": "Generalist",
+      "status": "Flyable",
+      "price": 22000
+    },
+    {
+      "id": "28",
+      "name": "Idris-P",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Frigate",
+      "status": "Flyable",
+      "price": 190000
+    },
+    {
+      "id": "280",
+      "name": "Intrepid",
+      "manufacturer": "Crusader Industries",
+      "focus": "Light Freight",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "274",
+      "name": "Ironclad",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Heavy Freight",
+      "status": "Flyable",
+      "price": 60000
+    },
+    {
+      "id": "275",
+      "name": "Ironclad Assault",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Heavy Dropship",
+      "status": "Flyable",
+      "price": 65000
+    },
+    {
+      "id": "35",
+      "name": "Khartu-al",
+      "manufacturer": "Aopoa",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "302",
+      "name": "L-21 Wolf",
+      "manufacturer": "Kruger Intergalactic",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 10000
+    },
+    {
+      "id": "305",
+      "name": "L-22 Alpha Wolf",
+      "manufacturer": "Kruger Intergalactic",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 12000
+    },
+    {
+      "id": "232",
+      "name": "Legionnaire",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Boarding",
+      "status": "Concept",
+      "price": 12000
+    },
+    {
+      "id": "224",
+      "name": "Liberator",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Light Carrier",
+      "status": "Flyable",
+      "price": 60000
+    },
+    {
+      "id": "245",
+      "name": "Lynx",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Luxury Transport / Explorer",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "163",
+      "name": "M2 Hercules",
+      "manufacturer": "Crusader Industries",
+      "focus": "Military Transport",
+      "status": "Flyable",
+      "price": 52000
+    },
+    {
+      "id": "22",
+      "name": "M50",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 10000
+    },
+    {
+      "id": "331",
+      "name": "M60",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Light Fighter",
+      "status": "Production",
+      "price": 11000
+    },
+    {
+      "id": "315",
+      "name": "M80",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 30000
+    },
+    {
+      "id": "189",
+      "name": "Mantis",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Interdictor",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "329",
+      "name": "Marauder",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "306",
+      "name": "MDC",
+      "manufacturer": "Greycat Industrial",
+      "focus": "Anti-Air",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "36",
+      "name": "Merchantman",
+      "manufacturer": "Banu",
+      "focus": "Heavy Freight",
+      "status": "Concept",
+      "price": 65000
+    },
+    {
+      "id": "168",
+      "name": "Mercury",
+      "manufacturer": "Crusader Industries",
+      "focus": "Medium Cargo / Medium Data",
+      "status": "Flyable",
+      "price": 26000
+    },
+    {
+      "id": "301",
+      "name": "Meteor",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 26000
+    },
+    {
+      "id": "201",
+      "name": "MOLE",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Prospecting / Mining",
+      "status": "Flyable",
+      "price": 31500
+    },
+    {
+      "id": "311",
+      "name": "MOTH",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Medium Salvage",
+      "status": "Flyable",
+      "price": 31500
+    },
+    {
+      "id": "114",
+      "name": "MPUV Cargo",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Light Freight",
+      "status": "Flyable",
+      "price": 3500
+    },
+    {
+      "id": "113",
+      "name": "MPUV Personnel",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Passenger",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "268",
+      "name": "MPUV Tractor",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Cargo Loader",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "297",
+      "name": "MTC",
+      "manufacturer": "Greycat Industrial",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "231",
+      "name": "Mule",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Transport",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "65",
+      "name": "Mustang Alpha",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Cargo",
+      "status": "Flyable",
+      "price": 3000
+    },
+    {
+      "id": "172",
+      "name": "Mustang Alpha Vindicator",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Starter / Light Freight",
+      "status": "Flyable",
+      "price": 3000
+    },
+    {
+      "id": "66",
+      "name": "Mustang Beta",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Pathfinder",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "69",
+      "name": "Mustang Delta",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "67",
+      "name": "Mustang Gamma",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "186",
+      "name": "Nautilus",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Minelayer",
+      "status": "Concept",
+      "price": 72500
+    },
+    {
+      "id": "187",
+      "name": "Nautilus Solstice Edition",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Minelayer",
+      "status": "Concept",
+      "price": 72500
+    },
+    {
+      "id": "216",
+      "name": "Nomad",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Starter",
+      "status": "Flyable",
+      "price": 8000
+    },
+    {
+      "id": "154",
+      "name": "Nova",
+      "manufacturer": "Tumbril",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 12000
+    },
+    {
+      "id": "131",
+      "name": "Nox",
+      "manufacturer": "Aopoa",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "132",
+      "name": "Nox Kue",
+      "manufacturer": "Aopoa",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "227",
+      "name": "Odyssey",
+      "manufacturer": "MISC",
+      "focus": "Expedition",
+      "status": "Concept",
+      "price": 70000
+    },
+    {
+      "id": "71",
+      "name": "Orion",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Heavy Mining",
+      "status": "Concept",
+      "price": 65000
+    },
+    {
+      "id": "92",
+      "name": "P-52 Merlin",
+      "manufacturer": "Kruger Intergalactic",
+      "focus": "Snub Fighter",
+      "status": "Flyable",
+      "price": 2500
+    },
+    {
+      "id": "104",
+      "name": "P-72 Archimedes",
+      "manufacturer": "Kruger Intergalactic",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 3500
+    },
+    {
+      "id": "207",
+      "name": "P-72 Archimedes Emerald",
+      "manufacturer": "Kruger Intergalactic",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "282",
+      "name": "Paladin",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Gunship",
+      "status": "Flyable",
+      "price": 35000
+    },
+    {
+      "id": "217",
+      "name": "Perseus",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Heavy Gunship",
+      "status": "Flyable",
+      "price": 80000
+    },
+    {
+      "id": "149",
+      "name": "Pioneer",
+      "manufacturer": "Consolidated Outland",
+      "focus": "Heavy Construction",
+      "status": "Concept",
+      "price": 92500
+    },
+    {
+      "id": "318",
+      "name": "Pitbull",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Snub Fighter",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "116",
+      "name": "Polaris",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Corvette",
+      "status": "Flyable",
+      "price": 97500
+    },
+    {
+      "id": "109",
+      "name": "Prospector",
+      "manufacturer": "MISC",
+      "focus": "Prospecting / Mining",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "117",
+      "name": "Prowler",
+      "manufacturer": "Esperia",
+      "focus": "Dropship",
+      "status": "Flyable",
+      "price": 44000
+    },
+    {
+      "id": "300",
+      "name": "Prowler Utility",
+      "manufacturer": "Esperia",
+      "focus": "Cargo",
+      "status": "Flyable",
+      "price": 30000
+    },
+    {
+      "id": "271",
+      "name": "Pulse",
+      "manufacturer": "Mirai",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 3000
+    },
+    {
+      "id": "272",
+      "name": "Pulse LX",
+      "manufacturer": "Mirai",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 3000
+    },
+    {
+      "id": "226",
+      "name": "RAFT",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 19000
+    },
+    {
+      "id": "222",
+      "name": "Railen",
+      "manufacturer": "Gatac Manufacture",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 40000
+    },
+    {
+      "id": "182",
+      "name": "Ranger CV",
+      "manufacturer": "Tumbril",
+      "focus": "Touring",
+      "status": "Concept",
+      "price": 3500
+    },
+    {
+      "id": "180",
+      "name": "Ranger RC",
+      "manufacturer": "Tumbril",
+      "focus": "Racing",
+      "status": "Concept",
+      "price": 3500
+    },
+    {
+      "id": "181",
+      "name": "Ranger TR",
+      "manufacturer": "Tumbril",
+      "focus": "Combat",
+      "status": "Concept",
+      "price": 4000
+    },
+    {
+      "id": "126",
+      "name": "Razor",
+      "manufacturer": "Mirai",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 14500
+    },
+    {
+      "id": "157",
+      "name": "Razor EX",
+      "manufacturer": "Mirai",
+      "focus": "Stealth",
+      "status": "Flyable",
+      "price": 15500
+    },
+    {
+      "id": "158",
+      "name": "Razor LX",
+      "manufacturer": "Mirai",
+      "focus": "Luxury",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "51",
+      "name": "Reclaimer",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Heavy Salvage",
+      "status": "Flyable",
+      "price": 40000
+    },
+    {
+      "id": "59",
+      "name": "Redeemer",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Gunship",
+      "status": "Flyable",
+      "price": 33000
+    },
+    {
+      "id": "90",
+      "name": "Reliant Kore",
+      "manufacturer": "MISC",
+      "focus": "Starter / Light Freight",
+      "status": "Flyable",
+      "price": 6500
+    },
+    {
+      "id": "105",
+      "name": "Reliant Mako",
+      "manufacturer": "MISC",
+      "focus": "Reporting",
+      "status": "Flyable",
+      "price": 9500
+    },
+    {
+      "id": "106",
+      "name": "Reliant Sen",
+      "manufacturer": "MISC",
+      "focus": "Light Science",
+      "status": "Flyable",
+      "price": 8500
+    },
+    {
+      "id": "107",
+      "name": "Reliant Tana",
+      "manufacturer": "MISC",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 7500
+    },
+    {
+      "id": "99",
+      "name": "Retaliator",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Modular Gunship",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "214",
+      "name": "ROC",
+      "manufacturer": "Greycat Industrial",
+      "focus": "Mining",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "219",
+      "name": "ROC-DS",
+      "manufacturer": "Greycat Industrial",
+      "focus": "Mining",
+      "status": "Flyable",
+      "price": 7500
+    },
+    {
+      "id": "322",
+      "name": "S-65 Stingray",
+      "manufacturer": "Kruger Intergalactic",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "98",
+      "name": "Sabre",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Stealth Fighter",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "120",
+      "name": "Sabre Comet",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 18500
+    },
+    {
+      "id": "267",
+      "name": "Sabre Firebird",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 18500
+    },
+    {
+      "id": "276",
+      "name": "Sabre Peregrine",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 18500
+    },
+    {
+      "id": "328",
+      "name": "Sabre Raven EX",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 18500
+    },
+    {
+      "id": "307",
+      "name": "Salvation",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Light Salvage",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "174",
+      "name": "San'tok.yāi",
+      "manufacturer": "Aopoa",
+      "focus": "Medium Fighter",
+      "status": "Flyable",
+      "price": 24000
+    },
+    {
+      "id": "221",
+      "name": "Scorpius",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 24000
+    },
+    {
+      "id": "243",
+      "name": "Scorpius Antares",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 23000
+    },
+    {
+      "id": "304",
+      "name": "Shiv",
+      "manufacturer": "Grey's Market",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 15000
+    },
+    {
+      "id": "326",
+      "name": "Skylark",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Snub Fighter",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "225",
+      "name": "Spartan",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Transport",
+      "status": "Flyable",
+      "price": 8000
+    },
+    {
+      "id": "176",
+      "name": "SRV",
+      "manufacturer": "Argo Astronautics",
+      "focus": "Recovery",
+      "status": "Flyable",
+      "price": 16500
+    },
+    {
+      "id": "88",
+      "name": "Starfarer",
+      "manufacturer": "MISC",
+      "focus": "Heavy Refueling",
+      "status": "Flyable",
+      "price": 30000
+    },
+    {
+      "id": "89",
+      "name": "Starfarer Gemini",
+      "manufacturer": "MISC",
+      "focus": "Heavy Refueling",
+      "status": "Flyable",
+      "price": 34000
+    },
+    {
+      "id": "278",
+      "name": "Starlancer MAX",
+      "manufacturer": "MISC",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 25000
+    },
+    {
+      "id": "279",
+      "name": "Starlancer TAC",
+      "manufacturer": "MISC",
+      "focus": "Patrol",
+      "status": "Flyable",
+      "price": 37500
+    },
+    {
+      "id": "319",
+      "name": "Starlite",
+      "manufacturer": "MISC",
+      "focus": "Light Refueler",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "303",
+      "name": "Stinger",
+      "manufacturer": "Esperia",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 31500
+    },
+    {
+      "id": "249",
+      "name": "Storm",
+      "manufacturer": "Tumbril",
+      "focus": "Combat Support",
+      "status": "Flyable",
+      "price": 9000
+    },
+    {
+      "id": "264",
+      "name": "Storm AA",
+      "manufacturer": "Tumbril",
+      "focus": "Combat Support",
+      "status": "Flyable",
+      "price": 10000
+    },
+    {
+      "id": "240",
+      "name": "STV",
+      "manufacturer": "Greycat Industrial",
+      "focus": "Transport",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "265",
+      "name": "Syulen",
+      "manufacturer": "Gatac Manufacture",
+      "focus": "Starter",
+      "status": "Flyable",
+      "price": 7000
+    },
+    {
+      "id": "211",
+      "name": "Talon",
+      "manufacturer": "Esperia",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 11500
+    },
+    {
+      "id": "212",
+      "name": "Talon Shrike",
+      "manufacturer": "Esperia",
+      "focus": "Light Fighter",
+      "status": "Flyable",
+      "price": 11500
+    },
+    {
+      "id": "115",
+      "name": "Terrapin",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Pathfinder",
+      "status": "Flyable",
+      "price": 22000
+    },
+    {
+      "id": "283",
+      "name": "Terrapin Medic",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Medical",
+      "status": "Flyable",
+      "price": 22000
+    },
+    {
+      "id": "316",
+      "name": "Tiburon",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Heavy Gunship",
+      "status": "Flyable",
+      "price": 77500
+    },
+    {
+      "id": "320",
+      "name": "Tyilui",
+      "manufacturer": "Gatac Manufacture",
+      "focus": "Snub Carrier",
+      "status": "Flyable",
+      "price": 42500
+    },
+    {
+      "id": "139",
+      "name": "Ursa",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Exploration",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "179",
+      "name": "Ursa Fortuna",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Exploration",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "273",
+      "name": "Ursa Medivac",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Ambulance",
+      "status": "Flyable",
+      "price": 6000
+    },
+    {
+      "id": "314",
+      "name": "UTV",
+      "manufacturer": "Greycat Industrial",
+      "focus": "Transporter",
+      "status": "Flyable",
+      "price": 4000
+    },
+    {
+      "id": "169",
+      "name": "Valkyrie",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Dropship",
+      "status": "Flyable",
+      "price": 37500
+    },
+    {
+      "id": "171",
+      "name": "Valkyrie Liberator Edition",
+      "manufacturer": "Anvil Aerospace",
+      "focus": "Dropship",
+      "status": "Flyable",
+      "price": 37500
+    },
+    {
+      "id": "95",
+      "name": "Vanguard Harbinger",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Bomber",
+      "status": "Flyable",
+      "price": 29000
+    },
+    {
+      "id": "127",
+      "name": "Vanguard Hoplite",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Dropship",
+      "status": "Flyable",
+      "price": 24000
+    },
+    {
+      "id": "96",
+      "name": "Vanguard Sentinel",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Interdiction",
+      "status": "Flyable",
+      "price": 27500
+    },
+    {
+      "id": "75",
+      "name": "Vanguard Warden",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Heavy Fighter",
+      "status": "Flyable",
+      "price": 26000
+    },
+    {
+      "id": "155",
+      "name": "Vulcan",
+      "manufacturer": "Aegis Dynamics",
+      "focus": "Medium Repair / Medium Refuel",
+      "status": "Concept",
+      "price": 20000
+    },
+    {
+      "id": "165",
+      "name": "Vulture",
+      "manufacturer": "Drake Interplanetary",
+      "focus": "Light Salvage",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "143",
+      "name": "X1",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Touring",
+      "status": "Flyable",
+      "price": 4500
+    },
+    {
+      "id": "147",
+      "name": "X1 Force",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Combat",
+      "status": "Flyable",
+      "price": 5500
+    },
+    {
+      "id": "145",
+      "name": "X1 Velocity",
+      "manufacturer": "Origin Jumpworks",
+      "focus": "Racing",
+      "status": "Flyable",
+      "price": 5000
+    },
+    {
+      "id": "257",
+      "name": "Zeus Mk II CL",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Medium Freight",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "251",
+      "name": "Zeus Mk II ES",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Expedition",
+      "status": "Flyable",
+      "price": 17500
+    },
+    {
+      "id": "256",
+      "name": "Zeus Mk II MR",
+      "manufacturer": "Roberts Space Industries",
+      "focus": "Interdiction",
+      "status": "Concept",
+      "price": 19000
+    }
+  ],
+  "warbonds": [
+    {
+      "shipId": "7",
+      "price": 5500,
+      "label": "Warbond Edition",
+      "skuId": "14886"
+    },
+    {
+      "shipId": "141",
+      "price": 44500,
+      "label": "Warbond Edition",
+      "skuId": "16505"
+    },
+    {
+      "shipId": "140",
+      "price": 41000,
+      "label": "Warbond Edition",
+      "skuId": "19790"
+    },
+    {
+      "shipId": "198",
+      "price": 22000,
+      "label": "Warbond Edition",
+      "skuId": "14766"
+    },
+    {
+      "shipId": "200",
+      "price": 22000,
+      "label": "Warbond Edition",
+      "skuId": "14767"
+    },
+    {
+      "shipId": "299",
+      "price": 31500,
+      "label": "Warbond Edition",
+      "skuId": "19876"
+    },
+    {
+      "shipId": "101",
+      "price": 8000,
+      "label": "Warbond Edition",
+      "skuId": "15440"
+    },
+    {
+      "shipId": "234",
+      "price": 11500,
+      "label": "Warbond Edition",
+      "skuId": "17649"
+    },
+    {
+      "shipId": "162",
+      "price": 36000,
+      "label": "Warbond Edition",
+      "skuId": "19795"
+    },
+    {
+      "shipId": "192",
+      "price": 4000,
+      "label": "BIS Warbond Edition",
+      "skuId": "15553"
+    },
+    {
+      "shipId": "62",
+      "price": 56000,
+      "label": "BIS Warbond Edition",
+      "skuId": "15548"
+    },
+    {
+      "shipId": "325",
+      "price": 27500,
+      "label": "Warbond Edition",
+      "skuId": "19671"
+    },
+    {
+      "shipId": "178",
+      "price": 23000,
+      "label": "Warbond Edition",
+      "skuId": "16506"
+    },
+    {
+      "shipId": "56",
+      "price": 9500,
+      "label": "Warbond Edition",
+      "skuId": "13969"
+    },
+    {
+      "shipId": "57",
+      "price": 12500,
+      "label": "Warbond Edition",
+      "skuId": "16067"
+    },
+    {
+      "shipId": "228",
+      "price": 21000,
+      "label": "Warbond Edition",
+      "skuId": "19870"
+    },
+    {
+      "shipId": "130",
+      "price": 27500,
+      "label": "Warbond Edition",
+      "skuId": "13967"
+    },
+    {
+      "shipId": "293",
+      "price": 22000,
+      "label": "Warbond Edition",
+      "skuId": "19321"
+    },
+    {
+      "shipId": "16",
+      "price": 10000,
+      "label": "Warbond Edition",
+      "skuId": "16069"
+    },
+    {
+      "shipId": "33",
+      "price": 16500,
+      "label": "Warbond Edition",
+      "skuId": "14140"
+    },
+    {
+      "shipId": "244",
+      "price": 36000,
+      "label": "Warbond Edition",
+      "skuId": "19829"
+    },
+    {
+      "shipId": "286",
+      "price": 23500,
+      "label": "Warbond Edition",
+      "skuId": "19871"
+    },
+    {
+      "shipId": "128",
+      "price": 18500,
+      "label": "Warbond Edition",
+      "skuId": "14149"
+    },
+    {
+      "shipId": "330",
+      "price": 20000,
+      "label": "Warbond Edition",
+      "skuId": "19910"
+    },
+    {
+      "shipId": "275",
+      "price": 60000,
+      "label": "Warbond Edition",
+      "skuId": "19875"
+    },
+    {
+      "shipId": "35",
+      "price": 16000,
+      "label": "Warbond Edition",
+      "skuId": "13627"
+    },
+    {
+      "shipId": "224",
+      "price": 52500,
+      "label": "Warbond Edition",
+      "skuId": "19766"
+    },
+    {
+      "shipId": "163",
+      "price": 48000,
+      "label": "Warbond Edition",
+      "skuId": "14435"
+    },
+    {
+      "shipId": "315",
+      "price": 28000,
+      "label": "Warbond Edition",
+      "skuId": "19873"
+    },
+    {
+      "shipId": "329",
+      "price": 13500,
+      "label": "Warbond Edition",
+      "skuId": "19759"
+    },
+    {
+      "shipId": "36",
+      "price": 60000,
+      "label": "Warbond Edition",
+      "skuId": "17613"
+    },
+    {
+      "shipId": "168",
+      "price": 23000,
+      "label": "BIS Warbond Edition",
+      "skuId": "14988"
+    },
+    {
+      "shipId": "301",
+      "price": 24000,
+      "label": "Warbond Edition",
+      "skuId": "18750"
+    },
+    {
+      "shipId": "201",
+      "price": 29500,
+      "label": "Warbond Edition",
+      "skuId": "15530"
+    },
+    {
+      "shipId": "114",
+      "price": 3000,
+      "label": "BIS Warbond Edition",
+      "skuId": "14987"
+    },
+    {
+      "shipId": "154",
+      "price": 11000,
+      "label": "Warbond Edition",
+      "skuId": "18774"
+    },
+    {
+      "shipId": "217",
+      "price": 72000,
+      "label": "Warbond Edition",
+      "skuId": "19872"
+    },
+    {
+      "shipId": "109",
+      "price": 14500,
+      "label": "Warbond Edition",
+      "skuId": "16065"
+    },
+    {
+      "shipId": "222",
+      "price": 37000,
+      "label": "Warbond Edition",
+      "skuId": "19814"
+    },
+    {
+      "shipId": "126",
+      "price": 13500,
+      "label": "Warbond Edition",
+      "skuId": "15041"
+    },
+    {
+      "shipId": "51",
+      "price": 37500,
+      "label": "Warbond Edition",
+      "skuId": "17651"
+    },
+    {
+      "shipId": "59",
+      "price": 31000,
+      "label": "Warbond Edition",
+      "skuId": "16507"
+    },
+    {
+      "shipId": "90",
+      "price": 6000,
+      "label": "Warbond Edition",
+      "skuId": "14150"
+    },
+    {
+      "shipId": "221",
+      "price": 20500,
+      "label": "Warbond Edition",
+      "skuId": "14808"
+    },
+    {
+      "shipId": "225",
+      "price": 6500,
+      "label": "Warbond Edition",
+      "skuId": "14872"
+    },
+    {
+      "shipId": "211",
+      "price": 10500,
+      "label": "Warbond Edition",
+      "skuId": "19792"
+    },
+    {
+      "shipId": "115",
+      "price": 20000,
+      "label": "Warbond Edition",
+      "skuId": "17650"
+    },
+    {
+      "shipId": "283",
+      "price": 20000,
+      "label": "Warbond Edition",
+      "skuId": "17717"
+    },
+    {
+      "shipId": "316",
+      "price": 71000,
+      "label": "Warbond Edition",
+      "skuId": "19791"
+    },
+    {
+      "shipId": "169",
+      "price": 34500,
+      "label": "Warbond Edition",
+      "skuId": "13970"
+    },
+    {
+      "shipId": "165",
+      "price": 16000,
+      "label": "Warbond Edition",
+      "skuId": "16066"
+    }
+  ]
+}
