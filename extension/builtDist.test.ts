@@ -100,8 +100,10 @@ describe("built extension files", () => {
     const bridge = readFileSync(join(dist, "bridge.js"), "utf8");
     const shipped = [background, rsi, bridge, JSON.stringify(manifest)].join("\n");
     expect(shipped).not.toContain("127.0.0.1");
+    expect(shipped).not.toContain("localhost");
     expect(manifest.host_permissions).not.toContain("http://127.0.0.1:5173/*");
     expect(JSON.stringify(manifest.content_scripts)).not.toContain("127.0.0.1");
+    expect(JSON.stringify(manifest)).not.toContain("localhost");
   });
 
   it("runs the RSI panel path from dist/rsi.js and keeps diagnostics, catalog ids, and estimates", async () => {
@@ -152,6 +154,7 @@ describe("built extension files", () => {
       console,
       setTimeout,
       clearTimeout,
+      AbortController,
       Blob: class {
         constructor(parts: unknown[]) {
           blobs.push(parts.map((part) => String(part)).join(""));
@@ -168,6 +171,7 @@ describe("built extension files", () => {
       chrome: {
         runtime: {
           lastError: undefined,
+          id: "ladder-extension",
           getManifest: () => ({ version: "1.3.6" }),
           onMessage: { addListener(fn: typeof listener) { listener = fn; } },
           sendMessage(message: unknown, callback: (value: unknown) => void) {
@@ -175,7 +179,11 @@ describe("built extension files", () => {
               callback({});
               return;
             }
-            listener(message, {}, callback);
+            listener(
+              message,
+              { id: "ladder-extension", url: "https://robertsspaceindustries.com/account/pledges" },
+              callback,
+            );
           },
         },
         storage: {
@@ -304,7 +312,11 @@ describe("built extension files", () => {
     expect(status.textContent).toContain("Hangar seen");
 
     await new Promise<void>((resolve) => {
-      listener?.({ type: "sync-hangar" }, {}, () => resolve());
+      listener?.(
+        { type: "sync-hangar" },
+        { id: "ladder-extension", url: "https://robertsspaceindustries.com/account/pledges" },
+        () => resolve(),
+      );
     });
     const synced = stored.ladderSnapshot as {
       exportedAt: string;

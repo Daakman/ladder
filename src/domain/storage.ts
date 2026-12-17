@@ -99,5 +99,9 @@ export function loadPersisted(): Persisted {
 }
 
 export function savePersisted(state: Persisted): void {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* Quota or blocked storage leaves the last saved copy in place. */
+  }
 }

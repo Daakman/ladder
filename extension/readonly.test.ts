@@ -40,6 +40,9 @@ describe("hangar extension", () => {
     expect(LADDER_ORIGINS).toEqual(["https://ladder.apps.grok.bot"]);
     expect(matches).toEqual(["https://ladder.apps.grok.bot/*"]);
     expect(JSON.stringify(manifest)).not.toContain("127.0.0.1");
+    expect(JSON.stringify(manifest)).not.toContain("localhost");
+    expect(source).not.toContain("127.0.0.1");
+    expect(source).not.toContain("localhost");
     expect(source).toContain("isLadderOrigin");
     expect(source).not.toContain("DOMParser");
     expect(source).not.toContain("parseHangarDocument");

@@ -10,6 +10,10 @@ export async function relayPageMessage(
   if (message.type === "ping") {
     return { source: "ladder-extension", type: "pong", version: info?.version ?? null };
   }
+  if (message.type === "cancel-sync") {
+    await sendRuntime({ type: "cancel-sync" });
+    return { source: "ladder-extension", type: "cancel-ack" };
+  }
   if (message.type === "sync-hangar") {
     const result = await sendRuntime({ type: "sync-hangar" });
     return { source: "ladder-extension", type: "sync-result", result };

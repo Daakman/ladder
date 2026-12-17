@@ -7,6 +7,8 @@ import type { PriceCatalog } from "../../src/domain/types";
 import type { ParsedHangar } from "../../src/hangar/parseHangar";
 import { createSyncGate, syncAllPledgePages } from "./pledgePages";
 import { fetchRsiGet } from "./rsiFetch";
+import { isLadderOrigin } from "./ladderOrigins";
+import type { SyncProgress } from "../../src/hangar/syncTypes";
 
 type MergeMessage = {
   type: "merge-snapshot";
@@ -24,9 +26,44 @@ function safeDetail(error: unknown): string {
   return `${error.name}: ${message}`;
 }
 
-const syncHangar = createSyncGate(async (): Promise<SyncBody & { diagnostics: SyncDiagnostic[] }> => {
+let activeSync: AbortController | null = null;
+
+const RSI_ORIGINS = new Set(["https://robertsspaceindustries.com", "https://www.robertsspaceindustries.com"]);
+
+function senderOrigin(sender: chrome.runtime.MessageSender): string | null {
+  const raw = sender.origin ?? sender.url;
+  if (!raw) return null;
   try {
-    const result = await syncAllPledgePages(fetchRsiGet);
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+}
+
+function trustedSender(sender: chrome.runtime.MessageSender): boolean {
+  if (sender.id !== chrome.runtime.id) return false;
+  const origin = senderOrigin(sender);
+  if (!origin) return false;
+  return RSI_ORIGINS.has(origin) || isLadderOrigin(origin);
+}
+
+let syncTabId: number | undefined;
+
+const syncHangar = createSyncGate(async (): Promise<SyncBody & { diagnostics: SyncDiagnostic[] }> => {
+  const tabId = syncTabId;
+  let controller: AbortController | null = null;
+  try {
+    controller = new AbortController();
+    activeSync = controller;
+    const result = await syncAllPledgePages(fetchRsiGet, {
+      signal: controller.signal,
+      onProgress: (progress: SyncProgress) => {
+        if (tabId === undefined) return;
+        void Promise.resolve(chrome.tabs.sendMessage(tabId, { type: "sync-progress", progress })).catch(() => undefined);
+      },
+    });
+    if (activeSync === controller) activeSync = null;
+    if (result.status === "cancelled") return { status: "cancelled", diagnostics: result.steps };
     if (result.status === "signed-out") return { status: "signed-out", diagnostics: result.steps };
     if (result.status === "unreadable" || result.status === "failed") {
       return {
@@ -71,6 +108,7 @@ const syncHangar = createSyncGate(async (): Promise<SyncBody & { diagnostics: Sy
     }
     return body;
   } catch (error) {
+    if (activeSync === controller) activeSync = null;
     const detail = safeDetail(error);
     return {
       status: "error",
@@ -80,7 +118,13 @@ const syncHangar = createSyncGate(async (): Promise<SyncBody & { diagnostics: Sy
   }
 });
 
-chrome.runtime.onMessage.addListener((message: { type?: string }, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message: { type?: string }, sender, sendResponse) => {
+  if (!trustedSender(sender)) return undefined;
+  if (message?.type === "cancel-sync") {
+    activeSync?.abort();
+    sendResponse({ ok: true });
+    return undefined;
+  }
   if (message?.type === "get-snapshot") {
     chrome.storage.local.get("ladderSnapshot").then((stored) => {
       const snapshot = stored.ladderSnapshot;
@@ -104,7 +148,14 @@ chrome.runtime.onMessage.addListener((message: { type?: string }, _sender, sendR
     return true;
   }
   if (message?.type === "sync-hangar") {
-    void syncHangar().then(sendResponse);
+    syncTabId = sender.tab?.id;
+    void syncHangar().then(sendResponse, (error: unknown) => {
+      sendResponse({
+        status: "error",
+        message: `The extension failed before it could finish reading RSI (${safeDetail(error)}).`,
+        diagnostics: [{ step: "sync", url: null, httpStatus: null, outcome: safeDetail(error) }],
+      });
+    });
     return true;
   }
   return undefined;

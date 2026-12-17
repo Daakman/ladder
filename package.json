@@ -8,9 +8,11 @@
     "build": "npm run build:extension && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "test": "vitest run",
     "refresh-ships": "tsx scripts/refresh-ships.ts",
-    "build:extension": "tsx scripts/build-extension.ts"
+    "build:extension": "tsx scripts/build-extension.ts",
+    "build:ext:dev": "tsx scripts/build-extension.ts --dev"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.2.5",
@@ -19,15 +21,21 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.2",
     "@types/chrome": "^0.0.326",
     "@types/node": "^22.20.8",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.5.2",
     "esbuild": "^0.25.5",
+    "eslint": "^9.39.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.4.0",
     "happy-dom": "^17.6.3",
     "tsx": "^4.20.3",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.46.2",
     "vite": "^6.3.5",
     "vitest": "^3.2.4"
   }

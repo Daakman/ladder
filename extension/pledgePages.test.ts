@@ -316,4 +316,25 @@ describe("pledge page sync", () => {
     expect(first).toBe(second);
     expect(reads).toBe(3);
   });
+
+  it("reports the page it is reading and stops when cancelled", async () => {
+    const controller = new AbortController();
+    const seen: string[] = [];
+    const fetchPage: PageFetch = async (url) => {
+      const path = new URL(url).pathname;
+      return page(url, path.endsWith("/pledges") ? hangarHtml : buybackHtml);
+    };
+    const result = await syncAllPledgePages(fetchPage, {
+      delay: async () => undefined,
+      signal: controller.signal,
+      onProgress: (progress) => {
+        seen.push(`${progress.section} ${progress.page}`);
+        controller.abort();
+      },
+    });
+    expect(result.status).toBe("cancelled");
+    expect(result.message).toBe("Sync cancelled.");
+    expect(seen[0]).toBe("hangar 1");
+    expect(result.counts).toEqual({ ships: 0, ccus: 0, buybacks: 0 });
+  });
 });

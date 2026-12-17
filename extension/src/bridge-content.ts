@@ -11,6 +11,15 @@ function sendRuntime(message: { type: string }): Promise<unknown> {
   });
 }
 
+chrome.runtime.onMessage.addListener((message: { type?: string; progress?: unknown }, sender) => {
+  if (sender.id !== chrome.runtime.id || message?.type !== "sync-progress") return undefined;
+  window.postMessage(
+    { source: "ladder-extension", type: "sync-progress", progress: message.progress },
+    window.location.origin,
+  );
+  return undefined;
+});
+
 window.addEventListener("message", (event) => {
   if (event.source !== window) return;
   if (!isLadderOrigin(event.origin) || event.origin !== window.location.origin) return;

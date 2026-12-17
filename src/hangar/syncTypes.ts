@@ -36,8 +36,15 @@ export function syncDiagnostics(value: unknown): SyncDiagnostic[] {
   return steps;
 }
 
+export type SyncProgress = {
+  section: "hangar" | "buy-back";
+  page: number;
+  last: number | null;
+};
+
 export type SyncBody =
   | { status: "signed-out" }
+  | { status: "cancelled" }
   | { status: "error"; message: string }
   | {
       status: "ok";
@@ -58,7 +65,8 @@ export type SyncPhase =
   | { phase: "idle" }
   | { phase: "missing" }
   | { phase: "signed-out" }
-  | { phase: "syncing" }
+  | { phase: "syncing"; progress?: SyncProgress | null }
+  | { phase: "cancelled" }
   | { phase: "error"; message: string }
   | ({ phase: "synced" } & SyncCounts & { at: string });
 
@@ -77,7 +85,7 @@ export function syncCounts(hangar: ParsedHangar, buyback: ParsedHangar): SyncCou
 export function isSyncBody(value: unknown): value is SyncBody {
   if (!value || typeof value !== "object") return false;
   const body = value as { status?: unknown };
-  if (body.status === "signed-out") return true;
+  if (body.status === "signed-out" || body.status === "cancelled") return true;
   if (body.status === "error") return typeof (body as { message?: unknown }).message === "string";
   if (body.status !== "ok") return false;
   const ok = body as {

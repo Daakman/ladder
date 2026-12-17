@@ -48,6 +48,8 @@ export type ListedPages = {
   pagesSeen: number;
   /** Last page named by RSI's pager. Null when the page has no pager. */
   lastPage: number | null;
+  /** The reader stopped because the caller aborted. This is not an empty hangar or a parse failure. */
+  cancelled?: boolean;
 };
 
 const EMPTY: ParsedHangar = { pledges: [], upgrades: [] };
@@ -114,6 +116,8 @@ export async function readPledgeList(options: {
   delay: (ms: number) => Promise<void>;
   maxPages?: number;
   gapMs?: number;
+  signal?: AbortSignal;
+  onProgress?: (page: number, last: number | null) => void;
 }): Promise<ListedPages> {
   const maxPages = options.maxPages ?? MAX_PAGES;
   const gapMs = options.gapMs ?? PAGE_GAP_MS;
@@ -135,9 +139,23 @@ export async function readPledgeList(options: {
     });
     return { ...partial, steps, pagesSeen, lastPage };
   };
+  const cancelled = (): ListedPages =>
+    finish({
+      hangar: { pledges, upgrades },
+      capped: false,
+      signedOut: false,
+      unreadable: false,
+      warning: null,
+      failure: null,
+      cancelled: true,
+    });
 
   for (let page = 1; page <= maxPages; page += 1) {
+    if (options.signal?.aborted) return cancelled();
+    options.onProgress?.(page, lastPage);
+    if (options.signal?.aborted) return cancelled();
     if (page > 1) await options.delay(gapMs);
+    if (options.signal?.aborted) return cancelled();
     const url = pledgePageUrl(options.baseUrl, page, options.pageSize);
     const step = `${options.label} page ${page}`;
     let response: FetchedPage;
@@ -164,6 +182,7 @@ export async function readPledgeList(options: {
 
     // Record the URL we requested. RSI redirects /account/pledges to /en/account/pledges; that is the same page.
     steps.push({ step: `fetch ${step}`, url, httpStatus: response.status, outcome: response.ok ? "ok" : "http" });
+    if (options.signal?.aborted) return cancelled();
     if (isSignInUrl(response.url) || response.status === 401 || response.status === 403) {
       steps.push({ step: `read ${step}`, url, httpStatus: response.status, outcome: "sign-in" });
       if (page === 1) return finish({ hangar: EMPTY, capped: false, signedOut: true, unreadable: false, warning: null, failure: null });
@@ -217,6 +236,7 @@ export async function readPledgeList(options: {
       const named = lastPagerPage(html);
       if (named !== null) lastPage = named;
     }
+    options.onProgress?.(page, lastPage);
     if (!warnedRewrite && hangarPageWasRewritten(html)) {
       warnedRewrite = true;
       steps.push({ step: `read ${step}`, url, httpStatus: response.status, outcome: "hangar-xplorer" });
@@ -289,7 +309,7 @@ export async function readPledgeList(options: {
 export type PageCoverage = { seen: number; last: number | null };
 
 export type PledgeSync = {
-  status: "signed-out" | "ok" | "unreadable" | "failed";
+  status: "signed-out" | "ok" | "unreadable" | "failed" | "cancelled";
   /** "warning" when nothing was kept, or a list stopped before the pager's last page. */
   outcome: "ok" | "warning";
   hangar: ParsedHangar;
@@ -319,17 +339,43 @@ function shortPageWarning(label: string, list: ListedPages): string | null {
 /** One hangar read: pledge pages, then the buy-back pages. A hangar page of only paints does not skip buy-backs. */
 export async function syncAllPledgePages(
   fetchPage: PageFetch,
-  options?: { delay?: (ms: number) => Promise<void>; maxPages?: number; gapMs?: number },
+  options?: {
+    delay?: (ms: number) => Promise<void>;
+    maxPages?: number;
+    gapMs?: number;
+    signal?: AbortSignal;
+    onProgress?: (progress: { section: "hangar" | "buy-back"; page: number; last: number | null }) => void;
+  },
 ): Promise<PledgeSync> {
   const delay = options?.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
-  const shared = { fetchPage, delay, maxPages: options?.maxPages, gapMs: options?.gapMs };
+  const shared = {
+    fetchPage,
+    delay,
+    maxPages: options?.maxPages,
+    gapMs: options?.gapMs,
+    signal: options?.signal,
+  };
   const hangar = await readPledgeList({
     ...shared,
     baseUrl: HANGAR_LIST_URL,
     pageSize: HANGAR_PAGE_SIZE,
     inBuyback: false,
     label: "hangar",
+    onProgress: (page, last) => options?.onProgress?.({ section: "hangar", page, last }),
   });
+  if (hangar.cancelled) {
+    return {
+      status: "cancelled",
+      outcome: "warning",
+      hangar: EMPTY,
+      buyback: EMPTY,
+      warnings: [],
+      counts: { ships: 0, ccus: 0, buybacks: 0 },
+      message: "Sync cancelled.",
+      steps: hangar.steps,
+      pages: { hangar: coverage(hangar), buyback: { seen: 0, last: null } },
+    };
+  }
   const hangarRewrite = rewriteWarning(hangar.steps);
   if (hangar.signedOut) {
     return {
@@ -351,7 +397,21 @@ export async function syncAllPledgePages(
     pageSize: BUYBACK_PAGE_SIZE,
     inBuyback: true,
     label: "buy-back",
+    onProgress: (page, last) => options?.onProgress?.({ section: "buy-back", page, last }),
   });
+  if (buyback.cancelled) {
+    return {
+      status: "cancelled",
+      outcome: "warning",
+      hangar: hangar.hangar,
+      buyback: EMPTY,
+      warnings: [],
+      counts: { ships: 0, ccus: 0, buybacks: 0 },
+      message: "Sync cancelled.",
+      steps: [...hangar.steps, ...buyback.steps],
+      pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
+    };
+  }
   const hangarItems = catalogHangar(hangar.failure ? EMPTY : hangar.hangar);
   const buybackItems = catalogHangar(buyback.signedOut || buyback.failure ? EMPTY : buyback.hangar);
   const counts = syncCounts(hangarItems, buybackItems);

@@ -42,6 +42,7 @@ export function DashboardView(props: {
   priceStatus: string;
   priceNote: string | null;
   onSync: () => void;
+  onCancelSync?: () => void;
   onImportText: (text: string) => void;
   onClearHangar: () => void;
   onRefreshPrices: () => void;
@@ -99,6 +100,11 @@ export function DashboardView(props: {
         <button type="button" id="sync-hangar" onClick={props.onSync} disabled={props.sync.phase === "syncing"}>
           {props.sync.phase === "syncing" ? "Syncing hangar…" : "Sync hangar"}
         </button>
+        {props.sync.phase === "syncing" ? (
+          <button type="button" id="cancel-sync" className="ghost" onClick={props.onCancelSync}>
+            Cancel
+          </button>
+        ) : null}
         <label className="file">
           Import file
           <input

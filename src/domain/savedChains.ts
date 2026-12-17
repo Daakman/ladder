@@ -134,7 +134,11 @@ export function loadSavedChains(): SavedChain[] {
 }
 
 export function saveSavedChains(chains: SavedChain[]): void {
-  localStorage.setItem(KEY, JSON.stringify({ version: 1, chains }));
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, chains }));
+  } catch {
+    /* Quota or blocked storage leaves the last saved copy in place. */
+  }
 }
 
 export function renameSavedChain(chains: SavedChain[], id: string, name: string): SavedChain[] {

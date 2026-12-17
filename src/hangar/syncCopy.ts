@@ -46,7 +46,16 @@ export function diagnosticsReport(input: {
 }
 
 export function describeSync(phase: SyncPhase, shown: number): SyncView {
-  if (phase.phase === "syncing") return { title: "Syncing hangar…", tone: "busy", showEmpty: false, showSteps: false };
+  if (phase.phase === "syncing") {
+    const progress = phase.progress;
+    const where = progress
+      ? `Reading ${progress.section} page ${progress.page}${progress.last ? ` of ${progress.last}` : ""}…`
+      : "Syncing hangar…";
+    return { title: where, tone: "busy", showEmpty: false, showSteps: false };
+  }
+  if (phase.phase === "cancelled") {
+    return { title: "Sync cancelled. The last hangar is unchanged.", tone: "idle", showEmpty: false, showSteps: false };
+  }
   if (phase.phase === "missing") {
     return { title: "The extension is not reachable in this browser.", tone: "problem", showEmpty: false, showSteps: true };
   }

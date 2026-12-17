@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   chainRoute,
   defaultChainName,
@@ -72,5 +72,15 @@ describe("saved chains", () => {
     expect(formatApplyLine({ fromName: "Nomad", toName: "Liberator", kind: "owned", label: "Owned", cost: 0, buy: false })).toBe(
       "Apply the CCU you own, Nomad → Liberator. Counted as $0.",
     );
+  });
+
+  it("keeps the last good list when storage throws", () => {
+    saveSavedChains([chain("one", "Nomad → Liberator")]);
+    const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    expect(() => saveSavedChains([chain("two", "Replacement")])).not.toThrow();
+    setItem.mockRestore();
+    expect(loadSavedChains().map((item) => item.id)).toEqual(["one"]);
   });
 });

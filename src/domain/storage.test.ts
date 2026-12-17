@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyPersisted, loadPersisted, savePersisted } from "./storage";
 import type { PriceCatalog } from "./types";
 
@@ -48,5 +48,15 @@ describe("local storage", () => {
     raw.priceCache = { ships: [] };
     localStorage.setItem("ladder.v1", JSON.stringify(raw));
     expect(loadPersisted().priceCache).toBeNull();
+  });
+
+  it("keeps the last good save when storage throws", () => {
+    savePersisted({ ...emptyPersisted(), startId: "4" });
+    const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    expect(() => savePersisted({ ...emptyPersisted(), startId: "9" })).not.toThrow();
+    setItem.mockRestore();
+    expect(loadPersisted().startId).toBe("4");
   });
 });

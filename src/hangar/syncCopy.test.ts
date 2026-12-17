@@ -32,6 +32,13 @@ describe("sync status copy", () => {
     );
   });
 
+  it("names the page being read and a cancelled sync", () => {
+    expect(describeSync({ phase: "syncing", progress: { section: "hangar", page: 4, last: 79 } }, 0).title).toBe(
+      "Reading hangar page 4 of 79…",
+    );
+    expect(describeSync({ phase: "cancelled" }, 3).title).toBe("Sync cancelled. The last hangar is unchanged.");
+  });
+
   it("shows the time once rows are on the page", () => {
     const at = "2026-12-16T20:15:00.000Z";
     expect(describeSync({ phase: "synced", at, ships: 1, ccus: 1, buybacks: 1 }, 3)).toMatchObject({
