@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { dollarsToCents } from "../domain/money";
+import { rewardTooltip } from "../hangar/rewardKind";
 import { ccuValueLabel, pledgeValueLabel, savingsLabel, type HangarRow, type SortDirection, type SortKey } from "../hangar/hangarView";
 
 function readCents(value: string): number | null {
@@ -76,6 +77,11 @@ export function HangarList({
             <strong>{row.name}</strong>
             {row.pledge ? <small>{row.pledge}</small> : <small>{variant === "ccus" ? "CCU" : row.buyback ? "Buy-back" : "Hangar"}</small>}
             {row.tags.length > 0 ? <small>{row.tags.join(" · ")}</small> : null}
+            {row.reward && row.reward !== "Reward" && row.value != null && row.value > 0 ? (
+              <span className="badge reward" title={row.reward}>
+                {row.reward}
+              </span>
+            ) : null}
             {row.packEstimate ? (
               <span className="badge pack" title={row.packNote ?? "Estimated share of the pack"}>
                 Pack est.
@@ -86,7 +92,16 @@ export function HangarList({
           <div className="metrics">
             <Metric label="Pledge value" value={pledgeValueLabel(row)} title={row.packNote} />
             <Metric label="CCU value" value={ccuValueLabel(row)} />
-            <Metric label="Savings" value={savingsLabel(row)} />
+            {row.reward && row.value === 0 ? (
+              <span className="metric">
+                <small>Savings</small>
+                <span className="badge reward" title={rewardTooltip(row.reward)}>
+                  {row.reward}
+                </span>
+              </span>
+            ) : (
+              <Metric label="Savings" value={savingsLabel(row)} />
+            )}
           </div>
           {showPaidInput && row.ownedId && onBuybackPrice ? (
             <PaidPrice

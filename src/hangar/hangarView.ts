@@ -1,4 +1,5 @@
 import { formatUsd } from "../domain/money";
+import { classifyReward, type RewardKind } from "./rewardKind";
 import { allocateCents, describePackShare, fillMissingWeights, hullBasis, isPackPledge, type ShareBasis } from "../domain/packShare";
 import { sumPledgeValues } from "../domain/pledgeValue";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
@@ -31,6 +32,8 @@ export type HangarRow = {
   /** Tooltip for a pack share, such as the pack total and its savings. */
   packNote?: string | null;
   packBasis?: ShareBasis | null;
+  /** Set when this hull is a reward. A known $0 melt shows this instead of 100% savings. */
+  reward?: RewardKind | null;
 };
 
 function rowTags(item: { insurance?: string | null; giftable?: boolean; warbond?: boolean }): string[] {
@@ -66,6 +69,7 @@ export function ccuValueLabel(row: HangarRow): string {
 }
 
 export function savingsLabel(row: HangarRow): string {
+  if (row.reward && row.value === 0) return row.reward;
   if (row.savings === null || row.savings === undefined) return "—";
   return `${row.savings}%`;
 }
@@ -137,6 +141,9 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
     if (pledge.ccuEligible === false) tags.push("Not CCU-eligible");
     const catalog = share && share.catalog > 0 ? share.catalog : null;
     const value = share?.value ?? pledge.value;
+    const pack = share?.packEstimate === true || pledge.multiShip === true || (pledge.hullCount ?? 0) > 1;
+    const reward = classifyReward({ title: pledge.name, value, priceStatus: pledge.priceStatus, pack });
+    const freeReward = reward !== null && value === 0;
     rows.push({
       id: `pledge-${pledge.id}`,
       category: pledge.inBuyback ? "buybacks" : "ships",
@@ -145,7 +152,7 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
       pledge: pledge.name,
       value,
       ccuValue: catalog,
-      savings: savingsPercent(value, catalog),
+      savings: freeReward ? null : savingsPercent(value, catalog),
       estimated: false,
       tags,
       buyback: pledge.inBuyback,
@@ -155,6 +162,7 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
       packEstimate: share?.packEstimate === true,
       packNote: share?.packNote ?? null,
       packBasis: share?.packBasis ?? null,
+      reward,
     });
   }
   for (const item of owned) {

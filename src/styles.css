@@ -277,7 +277,7 @@ textarea { resize: vertical; }
   text-transform: uppercase;
 }
 
-.badge.pack { color: var(--muted); letter-spacing: 0.02em; }
+.badge.pack, .badge.reward { color: var(--muted); letter-spacing: 0.02em; text-transform: none; }
 .badge.warbond, .badge.custom { color: var(--amber); border-color: #6d5433; }
 .badge.buyback { color: var(--warn); border-color: #6d4c44; }
 .badge.owned { color: var(--owned); border-color: #3e5568; }
