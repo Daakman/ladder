@@ -2,8 +2,8 @@ import { useState } from "react";
 import { dollarsToCents, formatUsd } from "../domain/money";
 import type { CustomOffer, Ship } from "../domain/types";
 import type { PlanResult } from "../domain/applyPlan";
-import type { JointPlan } from "../domain/jointPlan";
-import { JointResults } from "./JointResults";
+import type { FleetPlan } from "../domain/fleetPlan";
+import { FleetResults } from "./FleetResults";
 import { PlanPanel, type PlanPanelProps } from "./PlanPanel";
 import { PlanResults } from "./PlanResults";
 import { ShipSelect } from "./ShipSelect";
@@ -22,7 +22,7 @@ export function ChainBuilder(
   props: PlanPanelProps & {
     ships: Ship[];
     plan: PlanResult;
-    joint: JointPlan | null;
+    joint: FleetPlan | null;
     custom: CustomOffer[];
     suggestedName: string;
     canSave: boolean;
@@ -80,6 +80,8 @@ export function ChainBuilder(
             targetId={props.targetId}
             planMode={props.planMode}
             jointRows={props.jointRows}
+            startSource={props.startSource}
+            onStartSource={props.onStartSource}
             onPlanMode={props.onPlanMode}
             onJointRows={props.onJointRows}
             onUseBuybacks={props.onUseBuybacks}
@@ -128,7 +130,7 @@ export function ChainBuilder(
           </details>
         </div>
         <div>
-          {props.planMode === "joint" && props.joint ? <JointResults result={props.joint} ships={props.ships} /> : <PlanResults result={props.plan} />}
+          {props.planMode === "joint" && props.joint ? <FleetResults result={props.joint} /> : <PlanResults result={props.plan} />}
           <div className="save-bar">
             {props.note ? (
               <p id="save-confirmation" role="status">

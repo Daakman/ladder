@@ -21,7 +21,6 @@ export function StartSelect(props: StartSelectProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [catalog, setCatalog] = useState(false);
   const [query, setQuery] = useState("");
   const selectedPledge = props.pledges.find((pledge) => pledge.id === props.pledgeId) ?? null;
   const selectedShip = props.shipId ? shipOf(props.ships, props.shipId) : undefined;
@@ -41,14 +40,6 @@ export function StartSelect(props: StartSelectProps) {
       return `${pledge.shipName} ${pledge.name}`.toLowerCase().includes(needle);
     });
   }, [props.pledges, needle]);
-  const catalogShips = useMemo(() => {
-    const ordered = [...props.ships].sort((a, b) => a.name.localeCompare(b.name));
-    const matched = needle
-      ? ordered.filter((ship) => `${ship.name} ${ship.manufacturer}`.toLowerCase().includes(needle))
-      : ordered;
-    return matched.slice(0, 40);
-  }, [props.ships, needle]);
-
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: MouseEvent) => {
@@ -61,7 +52,6 @@ export function StartSelect(props: StartSelectProps) {
   function close() {
     setOpen(false);
     setQuery("");
-    setCatalog(false);
   }
 
   return (
@@ -89,44 +79,8 @@ export function StartSelect(props: StartSelectProps) {
         }}
       />
       {props.mode === "best" && !open ? <p className="hint">Ladder tries each hangar ship and keeps the chain that costs the least.</p> : null}
-      {props.mode === "ship" && selectedShip && !open ? (
-        <p className="hint">From the catalog, not a hangar pledge. {formatUsd(selectedShip.price)}.</p>
-      ) : null}
       {open ? (
         <ul className="menu" id={`${listId}-list`} role="listbox">
-          {catalog ? (
-            <>
-              <li>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setCatalog(false)}>
-                  <span>
-                    <strong>Hangar ships</strong>
-                    <small>Back to pledges from the last sync</small>
-                  </span>
-                </button>
-              </li>
-              {catalogShips.length === 0 ? <li className="menu-empty">No ship matches that search.</li> : null}
-              {catalogShips.map((ship) => (
-                <li key={ship.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => {
-                      props.onShip(ship);
-                      close();
-                    }}
-                  >
-                    <span>
-                      <strong>{ship.name}</strong>
-                      <small>{ship.manufacturer}</small>
-                    </span>
-                    <span className="mono">{formatUsd(ship.price)}</span>
-                  </button>
-                </li>
-              ))}
-            </>
-          ) : (
-            <>
               {props.pledges.length > 0 ? (
                 <li>
                   <button
@@ -151,7 +105,9 @@ export function StartSelect(props: StartSelectProps) {
                     type="button"
                     role="option"
                     onMouseDown={(event) => event.preventDefault()}
+                    disabled={pledge.ccuEligible === false}
                     onClick={() => {
+                      if (pledge.ccuEligible === false) return;
                       props.onPledge(pledge);
                       close();
                     }}
@@ -160,23 +116,16 @@ export function StartSelect(props: StartSelectProps) {
                       <strong>{pledge.shipName}</strong>
                       <small>
                         {pledge.name}
-                        {pledge.inBuyback ? " · buy-back" : ""}
+                        {pledge.value !== null && pledge.value !== undefined ? ` · ${formatUsd(pledge.value)}` : ""}
                       </small>
+                    </span>
+                    <span className={`badge ${pledge.ccuEligible === false ? "buyback" : pledge.inBuyback ? "buyback" : "owned"}`}>
+                      {pledge.ccuEligible === false ? "Not CCU-eligible" : pledge.inBuyback ? "Buy-back" : "Hangar"}
                     </span>
                   </button>
                 </li>
               ))}
               {pledges.length === 0 ? <li className="menu-empty">No hangar ship matches that search.</li> : null}
-              <li>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setCatalog(true)}>
-                  <span>
-                    <strong>Any ship in the catalog</strong>
-                    <small>Start from a ship you do not own yet</small>
-                  </span>
-                </button>
-              </li>
-            </>
-          )}
         </ul>
       ) : null}
     </div>

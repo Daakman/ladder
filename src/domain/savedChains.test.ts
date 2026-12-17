@@ -44,7 +44,7 @@ describe("saved chains", () => {
 
   it("names a single chain from its ships and a whole-hangar plan from its target count", () => {
     expect(defaultChainName({ mode: "one", startName: "Nomad", targetName: "Liberator", targetCount: 1 })).toBe("Nomad → Liberator");
-    expect(defaultChainName({ mode: "joint", startName: "", targetName: "", targetCount: 8 })).toBe("Whole Hangar (8 targets)");
+    expect(defaultChainName({ mode: "joint", startName: "", targetName: "", targetCount: 8 })).toBe("Fleet (8 targets)");
     expect(chainRoute({ ...chain("a", "Named"), mode: "joint", targetCount: 8 })).toBe("8 targets");
   });
 

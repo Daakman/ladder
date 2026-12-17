@@ -216,7 +216,11 @@ textarea { resize: vertical; }
   border-radius: 10px;
   margin: 8px 0 0;
   padding: 8px 12px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
+.fleet-totals { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
 .toggle legend { padding: 0 4px; color: var(--muted); }
 

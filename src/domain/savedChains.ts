@@ -28,6 +28,10 @@ export type SavedDraft = {
   startPledgeId: string | null;
   targetId: string | null;
   optimizePledge: boolean;
+  /** Hangar pledge or a fresh catalog hull. Older saves omit this. */
+  startSource?: "hangar" | "catalog";
+  /** Minimize new money, or count what owned CCUs cost. Older saves omit this. */
+  goal?: "new-money" | "total";
   jointRows: Array<{
     id: string;
     targetId: string | null;
@@ -57,7 +61,7 @@ export type SavedChain = {
 export function defaultChainName(input: { mode: "one" | "joint"; startName: string; targetName: string; targetCount: number }): string {
   if (input.mode === "joint") {
     const label = input.targetCount === 1 ? "target" : "targets";
-    return `Whole Hangar (${input.targetCount} ${label})`;
+    return `Fleet (${input.targetCount} ${label})`;
   }
   return `${input.startName} → ${input.targetName}`;
 }

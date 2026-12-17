@@ -7,7 +7,8 @@ import { SavedChainsView } from "./components/SavedChainsView";
 import { ShipsView } from "./components/ShipsView";
 import type { ViewId } from "./components/views";
 import { planUpgrade, type PlanStep } from "./domain/applyPlan";
-import { planJoint, type JointChain, type JointTarget } from "./domain/jointPlan";
+import { planFleet } from "./domain/fleetPlan";
+import type { JointTarget } from "./domain/jointPlan";
 import { usablePledges } from "./domain/planChoices";
 import { chooseCatalog, type PriceVia } from "./domain/chooseCatalog";
 import { formatWhen } from "./domain/money";
@@ -130,6 +131,7 @@ export function App() {
   const [diagnostics, setDiagnostics] = useState<string | null>(null);
   const [coverage, setCoverage] = useState<string | null>(null);
   const [planMode, setPlanMode] = useState<"one" | "joint">("one");
+  const [startSource, setStartSource] = useState<"hangar" | "catalog">(saved.startPledgeId || !saved.startId ? "hangar" : "catalog");
   const [jointRows, setJointRows] = useState<JointTarget[]>([]);
   const [view, setView] = useState<ViewId>("dashboard");
   const [savedChains, setSavedChains] = useState<SavedChain[]>(() => loadSavedChains());
@@ -202,21 +204,20 @@ export function App() {
   }, [savedChains]);
 
   const openPledges = usablePledges(pledges, useBuybacks);
-  const joint = useMemo(() => {
+  const goal = ownedAsZero ? "new-money" : "total";
+  const fleet = useMemo(() => {
     if (planMode !== "joint") return null;
-    const targets = jointRows.filter((row) => row.targetId && !(row.manualStart && !row.startId && !row.pledgeId));
-    return planJoint({
+    return planFleet({
       ships: catalog.ships,
       warbonds: catalog.warbonds,
       custom,
       owned,
       pledges,
-      targets,
-      ownedAsZero,
-      useBuybacks,
+      targets: jointRows.flatMap((row) => (row.targetId ? [{ id: row.id, targetId: row.targetId }] : [])),
+      goal,
       useEstimates: useStoreEstimates,
     });
-  }, [planMode, jointRows, catalog, custom, owned, pledges, ownedAsZero, useBuybacks, useStoreEstimates]);
+  }, [planMode, jointRows, catalog, custom, owned, pledges, goal, useStoreEstimates]);
   const plan = useMemo(
     () =>
       planUpgrade({
@@ -226,13 +227,15 @@ export function App() {
         owned,
         pledges,
         targetId,
-        startId: optimizePledge && openPledges.length > 0 ? null : startId,
-        pledgeId: optimizePledge && openPledges.length > 0 ? null : startPledgeId,
+        startId: startSource === "hangar" && optimizePledge && openPledges.length > 0 ? null : startId,
+        pledgeId: startSource === "catalog" ? null : optimizePledge && openPledges.length > 0 ? null : startPledgeId,
         ownedAsZero,
+        catalogStart: startSource === "catalog",
+        goal,
         useBuybacks,
         useEstimates: useStoreEstimates,
       }),
-    [catalog, custom, owned, pledges, targetId, startId, startPledgeId, optimizePledge, ownedAsZero, useBuybacks, useStoreEstimates, openPledges.length],
+    [catalog, custom, owned, pledges, targetId, startId, startPledgeId, startSource, optimizePledge, ownedAsZero, goal, useBuybacks, useStoreEstimates, openPledges.length],
   );
 
   function refreshPrices() {
@@ -338,14 +341,14 @@ export function App() {
   const ccuCount = owned.filter((item) => item.origin === "hangar").length;
   const buybackCount = pledges.filter((pledge) => pledge.inBuyback).length + owned.filter((item) => item.origin === "hangar" && item.inBuyback).length;
   const prices = priceLine(via, catalog, checking);
-  const jointTargetCount = joint ? joint.chains.length + joint.missed.length : 0;
+  const jointTargetCount = fleet ? fleet.chains.length + fleet.missed.length : 0;
   const suggestedName =
     planMode === "joint"
       ? defaultChainName({ mode: "joint", startName: "", targetName: "", targetCount: jointTargetCount })
       : plan.best
         ? defaultChainName({ mode: "one", startName: plan.best.startName, targetName: plan.best.targetName, targetCount: 1 })
         : "";
-  const canSave = planMode === "joint" ? Boolean(joint && joint.chains.length > 0) : plan.best !== null;
+  const canSave = planMode === "joint" ? Boolean(fleet && fleet.chains.length > 0) : plan.best !== null;
 
   function linkOf(steps: PlanStep[], startName: string, targetName: string, total: number, parts: { melt: number; cash: number; credit: number }): SavedLink {
     return {
@@ -367,15 +370,17 @@ export function App() {
     };
   }
 
-  function partsOf(chain: JointChain): { melt: number; cash: number; credit: number } {
-    return { melt: chain.melt, cash: chain.cash, credit: chain.credit };
-  }
-
   function onSaveChain(name: string) {
     const links: SavedLink[] = [];
-    if (planMode === "joint" && joint) {
-      for (const chain of joint.chains) {
-        links.push(linkOf(chain.plan.steps, chain.plan.startName, chain.plan.targetName, chain.plan.total, partsOf(chain)));
+    if (planMode === "joint" && fleet) {
+      for (const chain of fleet.chains) {
+        links.push(
+          linkOf(chain.steps, chain.startName, chain.targetName, chain.totalCost, {
+            melt: chain.startSource === "hangar" ? chain.hullCost : 0,
+            cash: chain.newMoney,
+            credit: chain.credit,
+          }),
+        );
       }
     } else if (plan.best) {
       let melt = 0;
@@ -403,7 +408,7 @@ export function App() {
       credit: links.reduce((sum, link) => sum + link.credit, 0),
       melt: links.reduce((sum, link) => sum + link.melt, 0),
       links,
-      draft: { planMode, startId, startPledgeId, targetId, optimizePledge, jointRows },
+      draft: { planMode, startId, startPledgeId, targetId, optimizePledge, jointRows, startSource, goal },
     };
     setSavedChains((current) => [chain, ...current]);
     setBuilderNote(`Saved “${chain.name}”.`);
@@ -416,6 +421,8 @@ export function App() {
     setTargetId(chain.draft.targetId);
     setOptimizePledge(chain.draft.optimizePledge);
     setJointRows(chain.draft.jointRows);
+    setStartSource(chain.draft.startSource ?? (chain.draft.startPledgeId ? "hangar" : chain.draft.startId ? "catalog" : "hangar"));
+    if (chain.draft.goal) setOwnedAsZero(chain.draft.goal === "new-money");
     setView("builder");
     setBuilderNote(`Loaded “${chain.name}”.`);
   }
@@ -508,8 +515,9 @@ export function App() {
             targetId={targetId}
             planMode={planMode}
             jointRows={jointRows}
+            startSource={startSource}
             plan={plan}
-            joint={joint}
+            joint={fleet}
             custom={custom}
             suggestedName={suggestedName}
             canSave={canSave}
@@ -517,6 +525,11 @@ export function App() {
             onSave={onSaveChain}
             onAddCustom={(item) => setCustom((current) => [...current, item])}
             onDeleteCustom={(id) => setCustom((current) => current.filter((item) => item.id !== id))}
+            onStartSource={(source) => {
+              setStartSource(source);
+              setOptimizePledge(false);
+              if (source === "catalog") setStartPledgeId(null);
+            }}
             onPlanMode={(mode) => {
               setPlanMode(mode);
               if (mode === "joint" && jointRows.length === 0) setJointRows([{ id: crypto.randomUUID(), targetId: null, startId: null, pledgeId: null }]);
@@ -525,15 +538,19 @@ export function App() {
             onUseBuybacks={setUseBuybacks}
             onOwnedAsZero={setOwnedAsZero}
             onBest={() => {
+              setStartSource("hangar");
               setOptimizePledge(true);
               setStartPledgeId(null);
             }}
             onPledge={(pledge) => {
+              setStartSource("hangar");
               setOptimizePledge(false);
               setStartPledgeId(pledge.id);
               setStartId(pledge.shipId);
+              if (pledge.inBuyback) setUseBuybacks(true);
             }}
             onShip={(id) => {
+              setStartSource("catalog");
               setOptimizePledge(false);
               setStartPledgeId(null);
               setStartId(id);

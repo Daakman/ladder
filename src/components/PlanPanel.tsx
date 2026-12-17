@@ -1,5 +1,6 @@
-import { shipsPricedAbove, startFloor, usablePledges } from "../domain/planChoices";
 import { type JointTarget } from "../domain/jointPlan";
+import { formatUsd } from "../domain/money";
+import { shipForSale } from "../domain/sale";
 import type { HangarPledge, Ship } from "../domain/types";
 import { ShipSelect } from "./ShipSelect";
 import { StartSelect } from "./StartSelect";
@@ -15,6 +16,8 @@ type PlanPanelProps = {
   targetId: string | null;
   planMode: "one" | "joint";
   jointRows: JointTarget[];
+  startSource?: "hangar" | "catalog";
+  onStartSource?: (source: "hangar" | "catalog") => void;
   onPlanMode: (mode: "one" | "joint") => void;
   onJointRows: (rows: JointTarget[]) => void;
   onUseBuybacks: (value: boolean) => void;
@@ -32,13 +35,12 @@ function blankTarget(): JointTarget {
 export type { PlanPanelProps };
 
 export function PlanPanel(props: PlanPanelProps) {
-  const pledges = usablePledges(props.pledges, props.useBuybacks);
-  const choosingBest = props.optimizePledge && pledges.length > 0;
-  const chosenPledge = !choosingBest && props.startPledgeId ? pledges.find((pledge) => pledge.id === props.startPledgeId) ?? null : null;
-  const mode = choosingBest ? "best" : chosenPledge ? "pledge" : props.startId ? "ship" : "none";
-  const explicitShipId = chosenPledge?.shipId ?? (mode === "ship" ? props.startId : null);
-  const floor = choosingBest || explicitShipId ? startFloor(choosingBest ? null : explicitShipId, props.pledges, props.ships, props.useBuybacks) : null;
-  const targets = shipsPricedAbove(props.ships, floor);
+  const hangarPledges = props.pledges.filter((pledge) => pledge.shipName);
+  const choosingBest = props.optimizePledge && props.startSource !== "catalog" && hangarPledges.length > 0;
+  const chosenPledge = !choosingBest && props.startPledgeId ? hangarPledges.find((pledge) => pledge.id === props.startPledgeId) ?? null : null;
+  const source = props.startSource ?? (props.startPledgeId ? "hangar" : props.startId ? "catalog" : "hangar");
+  const mode = source === "catalog" && props.startId ? "ship" : choosingBest ? "best" : chosenPledge ? "pledge" : "none";
+  const target = props.ships.find((ship) => ship.id === props.targetId) ?? null;
 
   function updateRow(id: string, patch: Partial<JointTarget>) {
     props.onJointRows(props.jointRows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
@@ -48,120 +50,129 @@ export function PlanPanel(props: PlanPanelProps) {
     <section className="card" id="plan-panel">
       <h2>Plan</h2>
       <fieldset className="toggle">
-        <legend>How many ships</legend>
+        <legend>Mode</legend>
         <label>
           <input id="plan-mode-one" type="radio" name="plan-mode" checked={props.planMode === "one"} onChange={() => props.onPlanMode("one")} />
-          One target
+          Single Chain
         </label>
         <label>
           <input id="plan-mode-joint" type="radio" name="plan-mode" checked={props.planMode === "joint"} onChange={() => props.onPlanMode("joint")} />
-          Whole hangar
+          Build Entire Fleet
         </label>
       </fieldset>
       {props.planMode === "one" ? (
         <>
-          <p className="lede">Pick the ship you have and the ship you want.</p>
-          <StartSelect
-            pledges={pledges}
-            ships={props.ships}
-            mode={mode}
-            pledgeId={chosenPledge?.id ?? null}
-            shipId={mode === "ship" ? props.startId : null}
-            onBest={props.onBest}
-            onPledge={props.onPledge}
-            onShip={(ship) => props.onShip(ship.id)}
-          />
+          <fieldset className="toggle" id="start-source">
+            <legend>Starting ship</legend>
+            <label>
+              <input
+                id="start-source-hangar"
+                type="radio"
+                name="start-source"
+                checked={source === "hangar"}
+                onChange={() => props.onStartSource?.("hangar")}
+              />
+              From my hangar
+            </label>
+            <label>
+              <input
+                id="start-source-catalog"
+                type="radio"
+                name="start-source"
+                checked={source === "catalog"}
+                onChange={() => props.onStartSource?.("catalog")}
+              />
+              From RSI catalog
+            </label>
+          </fieldset>
+          {source === "hangar" ? (
+            <StartSelect
+              pledges={hangarPledges}
+              ships={props.ships}
+              mode={mode}
+              pledgeId={chosenPledge?.id ?? null}
+              shipId={null}
+              onBest={props.onBest}
+              onPledge={props.onPledge}
+              onShip={(ship) => props.onShip(ship.id)}
+            />
+          ) : (
+            <ShipSelect
+              label="Catalog ship"
+              ships={props.ships}
+              value={props.startId}
+              onChange={(shipId) => {
+                if (shipId) props.onShip(shipId);
+              }}
+              placeholder="Any ship, at its catalog price"
+            />
+          )}
           <ShipSelect
             label="Target"
-            ships={targets}
+            ships={props.ships}
             value={props.targetId}
             onChange={props.onTarget}
-            disabled={floor === null}
-            placeholder={floor === null ? "Pick a start first" : "Ships priced higher than the start"}
+            placeholder="Any ship in the RSI catalog"
           />
-          {choosingBest && floor !== null ? <p className="hint">Targets are ships priced above your cheapest hangar ship.</p> : null}
+          {target ? (
+            <p className="hint" id="target-price">
+              Catalog price {formatUsd(target.price)}.
+              {shipForSale(target) ? "" : " Not currently on sale. Ladder still plans the chain, including any gap CCU."}
+            </p>
+          ) : null}
         </>
       ) : (
         <>
-          <p className="lede">Add every ship you want. Ladder assigns each hangar ship and each owned CCU to one chain.</p>
-          {props.jointRows.map((row, index) => {
-            const rowFloor = startFloor(row.pledgeId ? pledges.find((pledge) => pledge.id === row.pledgeId)?.shipId ?? row.startId : row.startId, props.pledges, props.ships, props.useBuybacks);
-            const rowTargets = shipsPricedAbove(props.ships, row.manualStart && !row.startId ? null : rowFloor);
-            const startValue = row.pledgeId ? `pledge:${row.pledgeId}` : row.manualStart || row.startId ? "ship" : "any";
-            return (
-              <div className="joint-row" key={row.id}>
-                <label>
-                  Start {index + 1}
-                  <select
-                    id={`joint-start-${index}`}
-                    value={startValue}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      if (value === "any") updateRow(row.id, { pledgeId: null, startId: null, manualStart: false });
-                      else if (value === "ship") updateRow(row.id, { pledgeId: null, startId: null, manualStart: true });
-                      else {
-                        const pledge = pledges.find((item) => item.id === value.slice("pledge:".length));
-                        updateRow(row.id, { pledgeId: pledge?.id ?? null, startId: pledge?.shipId ?? null, manualStart: false });
-                      }
-                    }}
-                  >
-                    <option value="any">Any hangar ship</option>
-                    <option value="ship">A chosen ship</option>
-                    {pledges.map((pledge) => (
-                      <option key={pledge.id} value={`pledge:${pledge.id}`}>
-                        {pledge.shipName}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {startValue === "ship" ? (
-                  <ShipSelect
-                    label="Start ship"
-                    ships={props.ships}
-                    value={row.startId}
-                    onChange={(shipId) => updateRow(row.id, { startId: shipId, pledgeId: null, manualStart: true })}
-                  />
-                ) : null}
-                <ShipSelect
-                  label={`Target ${index + 1}`}
-                  ships={rowTargets}
-                  value={row.targetId}
-                  onChange={(shipId) => updateRow(row.id, { targetId: shipId })}
-                  disabled={rowTargets.length === 0}
-                  placeholder={rowTargets.length === 0 ? "Pick a start first" : "Ships priced higher than the start"}
-                />
-                <button type="button" className="text" onClick={() => props.onJointRows(props.jointRows.filter((item) => item.id !== row.id))}>
-                  Remove
-                </button>
-              </div>
-            );
-          })}
+          <p className="lede">Pick only the ships you want. Ladder assigns hangar hulls, buy-backs, and fresh catalog starters, and never uses a CCU or pledge twice.</p>
+          {props.jointRows.map((row, index) => (
+            <div className="joint-row" key={row.id}>
+              <ShipSelect
+                label={`Target ${index + 1}`}
+                ships={props.ships}
+                value={row.targetId}
+                onChange={(shipId) => updateRow(row.id, { targetId: shipId, startId: null, pledgeId: null, manualStart: false })}
+                placeholder="Any ship in the RSI catalog"
+              />
+              <button type="button" className="text" onClick={() => props.onJointRows(props.jointRows.filter((item) => item.id !== row.id))}>
+                Remove
+              </button>
+            </div>
+          ))}
           <button type="button" id="add-joint-target" onClick={() => props.onJointRows([...props.jointRows, blankTarget()])}>
             Add target
           </button>
         </>
       )}
       <fieldset className="toggle">
-        <legend>Owned CCUs</legend>
+        <legend>Calculation</legend>
         <label>
-          <input type="radio" name="owned-cost" checked={props.ownedAsZero} onChange={() => props.onOwnedAsZero(true)} />
-          Already paid, so they cost $0
+          <input id="goal-new-money" type="radio" name="owned-cost" checked={props.ownedAsZero} onChange={() => props.onOwnedAsZero(true)} />
+          Minimize new money
         </label>
         <label>
-          <input type="radio" name="owned-cost" checked={!props.ownedAsZero} onChange={() => props.onOwnedAsZero(false)} />
-          Count the price I paid
+          <input id="goal-total" type="radio" name="owned-cost" checked={!props.ownedAsZero} onChange={() => props.onOwnedAsZero(false)} />
+          Minimize total cost
         </label>
       </fieldset>
-      <label className="check">
-        <input
-          id="include-buybacks"
-          type="checkbox"
-          checked={props.useBuybacks}
-          onChange={(event) => props.onUseBuybacks(event.target.checked)}
-        />
-        Include buy-back pledges in the plan
-      </label>
-      <p className="hint">Buy-back ships and CCUs stay out of the plan until you include them. Store estimates for unpriced buy-back CCUs are set on the CCUs page.</p>
+      <p className="hint">
+        Minimize new money spends as little new cash as possible and uses hangar CCUs you already paid for. Minimize total cost can buy a new CCU when an owned one makes the whole path more expensive.
+      </p>
+      {props.planMode === "one" ? (
+        <>
+          <label className="check">
+            <input
+              id="include-buybacks"
+              type="checkbox"
+              checked={props.useBuybacks}
+              onChange={(event) => props.onUseBuybacks(event.target.checked)}
+            />
+            Include buy-back CCUs in the chain
+          </label>
+          <p className="hint">Hangar and buy-back ships are both listed above. Buy-back CCUs stay out until you include them, or until you start from a buy-back ship.</p>
+        </>
+      ) : (
+        <p className="hint">Build Entire Fleet always uses hangar ships, buy-back ships, hangar CCUs, and buy-back CCUs.</p>
+      )}
     </section>
   );
 }

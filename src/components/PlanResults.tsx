@@ -1,3 +1,4 @@
+import { stepOrigin } from "../domain/fleetPlan";
 import { formatUsd } from "../domain/money";
 import { formatApplyLine } from "../domain/savedChains";
 import type { ApplyPlan, PlanResult, PlanStep } from "../domain/applyPlan";
@@ -48,9 +49,10 @@ export function PlanResults({ result }: { result: PlanResult }) {
         {buys} to buy · {owned} already owned
         {plan.savings === 0 ? " · same price as a straight CCU" : ""}
       </p>
-      <p className="hint" id="spend-split">
+        <p className="hint" id="spend-split">
         Fresh cash {formatUsd(cash)}. Store credit {formatUsd(credit)}.
       </p>
+      {result.offSale || result.note ? <p className="hint">{result.note}</p> : null}
       <ol className="steps">
         {plan.steps.map((step, index) => (
           <li key={`${step.fromId}-${step.toId}-${step.kind}-${step.ownedId ?? index}`}>
@@ -58,7 +60,7 @@ export function PlanResults({ result }: { result: PlanResult }) {
             <div>
               <p className="hop">{hop(step)}</p>
               <p className="meta">
-                <span className={`badge ${step.kind}`}>{step.buy ? step.label : "Owned"}</span>
+                <span className={`badge ${step.kind}`}>{stepOrigin(step.kind)}</span>
                 {step.buy ? <span className="gap">Buy this</span> : <span>Apply to the pledge</span>}
               </p>
             </div>

@@ -1,6 +1,10 @@
 import { buildGraph } from "./edges";
 import { findRoutes, shortestPath } from "./pathfind";
+import { OFF_SALE_NOTE, shipForSale } from "./sale";
 import type { CustomOffer, HangarPledge, OwnedCcu, Route, Ship, Step, WarbondEdition } from "./types";
+
+/** New money ignores hangar CCUs you already paid for. Total cost counts that price. */
+export type ChainGoal = "new-money" | "total";
 
 export type PlanStep = {
   fromId: string;
@@ -31,6 +35,8 @@ export type PlanResult = {
   best: ApplyPlan | null;
   alternatives: ApplyPlan[];
   note: string | null;
+  /** The target is not currently for sale. The chain is still computed. */
+  offSale?: boolean;
 };
 
 export type PlanInput = {
@@ -46,6 +52,10 @@ export type PlanInput = {
   pledgeId?: string | null;
   ownedAsZero: boolean;
   useBuybacks: boolean;
+  /** When set, this chooses whether owned hangar CCUs cost nothing new or the price you paid. */
+  goal?: ChainGoal;
+  /** A catalog start is a ship you do not own yet. It does not attach a hangar pledge. */
+  catalogStart?: boolean;
   /** When true, buy-back CCUs with no price you entered may use the store estimate. */
   useEstimates?: boolean;
 };
@@ -104,9 +114,16 @@ export function planUpgrade(input: PlanInput): PlanResult {
     return { best: null, alternatives: [], note: "That target ship is not in the price catalog." };
   }
 
-  const pledges = input.pledges.filter((pledge) => usablePledge(pledge, input.useBuybacks) && ships.has(pledge.shipId));
+  const pledges = input.pledges.filter((pledge) => {
+    if (pledge.ccuEligible === false || !ships.has(pledge.shipId)) return false;
+    if (input.pledgeId && pledge.id === input.pledgeId) return true;
+    return usablePledge(pledge, input.useBuybacks);
+  });
   const starts = new Map<string, HangarPledge | null>();
-  if (input.pledgeId) {
+  if (input.catalogStart && input.startId) {
+    if (!ships.has(input.startId)) return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
+    starts.set(input.startId, null);
+  } else if (input.pledgeId) {
     const chosen = pledges.find((pledge) => pledge.id === input.pledgeId);
     if (chosen) starts.set(chosen.shipId, chosen);
     else if (input.startId && ships.has(input.startId)) starts.set(input.startId, pickPledge(pledges, input.startId));
@@ -126,13 +143,14 @@ export function planUpgrade(input: PlanInput): PlanResult {
   }
 
   const useEstimates = input.useEstimates === true;
+  const ownedAsZero = input.goal === "new-money" ? true : input.goal === "total" ? false : input.ownedAsZero;
   const owned = input.owned.filter((item) => (input.useBuybacks || !item.inBuyback) && (!item.estimated || useEstimates) && !item.unpriced);
   const graph = buildGraph({
     ships: input.ships,
     warbonds: input.warbonds,
     custom: input.custom,
     owned,
-    ownedAsZero: input.ownedAsZero,
+    ownedAsZero,
     useEstimates,
   });
 
@@ -166,5 +184,6 @@ export function planUpgrade(input: PlanInput): PlanResult {
   const routes = findRoutes(graph, winner.start.id, target.id, 2);
   const primary = routes[0] ? toPlan(routes[0], winner.start, target, winner.pledge, names) : best;
   const alternatives = routes.slice(1).map((route) => toPlan(route, winner.start, target, winner.pledge, names));
-  return { best: primary, alternatives, note: null };
+  const offSale = !shipForSale(target);
+  return { best: primary, alternatives, note: offSale ? OFF_SALE_NOTE : null, offSale };
 }
