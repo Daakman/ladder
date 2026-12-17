@@ -40,8 +40,10 @@ export function ShipsView(props: { ships: Ship[]; pledges: HangarPledge[]; owned
       </label>
       <SortBar
         keys={[
-          { id: "name", label: "Name", buttonId: "sort-name" },
-          { id: "value", label: "Value", buttonId: "sort-value" },
+          { id: "name", label: "Name", buttonId: "sort-ship-name" },
+          { id: "value", label: "Pledge value", buttonId: "sort-ship-pledge" },
+          { id: "ccu", label: "CCU value", buttonId: "sort-ship-ccu" },
+          { id: "savings", label: "Savings", buttonId: "sort-ship-savings" },
         ]}
         sortKey={sortKey}
         sortDirection={sortDirection}

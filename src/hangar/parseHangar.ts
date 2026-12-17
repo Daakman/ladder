@@ -1,3 +1,4 @@
+import type { AppliedUpgrade } from "../domain/types";
 import { first, hasClass, parseMarkup, textContent, walk, type Markup } from "./markup";
 
 export type PriceStatus = "known" | "unknown" | "estimated";
@@ -25,6 +26,8 @@ export type ParsedPledge = {
   insurance: string | null;
   giftable: boolean;
   warbond: boolean;
+  /** Upgrade steps printed inside this pledge. Absent when the page only shows the current hull. */
+  appliedUpgrades?: AppliedUpgrade[];
 };
 
 export type ParsedUpgrade = {
@@ -342,6 +345,54 @@ function directListItems(root: Markup, className: string): Markup[] {
   return items;
 }
 
+function itemPrice(item: Markup): number | null {
+  const marked = item.attrs["data-upgrade-price"]?.trim() || item.attrs["data-value"]?.trim() || "";
+  if (marked) {
+    const cents = readMarkedCents(marked);
+    if (cents !== null) return cents;
+  }
+  const price = first(item, (node) => hasClass(node, "price") || hasClass(node, "js-price") || hasClass(node, "final-price"));
+  if (!price) return null;
+  const attribute = price.attrs["data-value"]?.trim() ?? "";
+  if (/^-?\d+$/.test(attribute)) return Number(attribute);
+  const text = collapse(textContent(price));
+  return text ? parseDollarText(text) : null;
+}
+
+/** Upgrade lines RSI prints inside a pack. A CCU pledge is handled separately and is not one of these. */
+function appliedUpgradesFromCard(card: Markup): AppliedUpgrade[] {
+  const found: AppliedUpgrade[] = [];
+  const push = (fromShip: string, toShip: string, paid: number | null) => {
+    if (!fromShip || !toShip) return;
+    const key = `${fromShip}\n${toShip}\n${paid ?? ""}`;
+    if (found.some((step) => `${step.fromShip}\n${step.toShip}\n${step.paid ?? ""}` === key)) return;
+    found.push({ fromShip, toShip, paid });
+  };
+  walk(card, (node) => {
+    if (hasClass(node, "item")) {
+      const kindNode = first(node, (child) => hasClass(child, "kind"));
+      const kind = kindNode ? collapse(textContent(kindNode)).toLowerCase() : "";
+      if (/upgrade|^ccu$/.test(kind)) {
+        const titleNode = first(node, (child) => hasClass(child, "title"));
+        const named = parseUpgradeName(titleNode ? collapse(textContent(titleNode)) : "");
+        if (named) push(named.fromShip, named.toShip, itemPrice(node));
+      }
+      const original = node.attrs["data-original-ship"]?.trim() || node.attrs["data-from-ship"]?.trim() || "";
+      if (original) {
+        const titleNode = first(node, (child) => hasClass(child, "title"));
+        const current = cleanHullName(titleNode ? collapse(textContent(titleNode)) : "");
+        if (current) push(original, current, itemPrice(node));
+      }
+      return;
+    }
+    if (hasClass(node, "upgrade-log") || hasClass(node, "js-upgrade-log") || hasClass(node, "applied-upgrade")) {
+      const named = parseUpgradeName(collapse(textContent(node)));
+      if (named) push(named.fromShip, named.toShip, itemPrice(node));
+    }
+  });
+  return found;
+}
+
 function parseHangarCard(card: Markup, pledges: ParsedPledge[], upgrades: ParsedUpgrade[]): void {
   const pledgeId = inputByClass(card, "js-pledge-id");
   const name = headingName(card);
@@ -384,6 +435,7 @@ function parseHangarCard(card: Markup, pledges: ParsedPledge[], upgrades: Parsed
   const upgraded = Boolean(first(card, (node) => (node.tag === "h3" || node.tag === "span") && hasClass(node, "upgraded")));
   const insurance = insuranceFromCard(card) ?? insuranceFromText(name);
   const priced = priceOf(value);
+  const appliedUpgrades = appliedUpgradesFromCard(card);
   shipNames.forEach((shipName, index) => {
     const id = shipNames.length > 1 ? `${pledgeId || name}#${index + 1}` : pledgeId || name;
     pledges.push({
@@ -402,6 +454,7 @@ function parseHangarCard(card: Markup, pledges: ParsedPledge[], upgrades: Parsed
       insurance,
       giftable,
       warbond,
+      ...(appliedUpgrades.length ? { appliedUpgrades } : {}),
     });
   });
 }
@@ -457,6 +510,8 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
   const warbond = isWarbondName(name);
   const upgraded = /upgraded/i.test(name);
   const priced = priceOf(listedValue);
+  const appliedUpgrades = appliedUpgradesFromCard(card);
+  const applied = appliedUpgrades.length ? { appliedUpgrades } : {};
   if (!hulls.length && contained.unnamed !== null) {
     const id = identity.id || name;
     pledges.push({
@@ -475,6 +530,7 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
       insurance,
       giftable,
       warbond,
+      ...applied,
     });
     return;
   }
@@ -497,6 +553,7 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
       insurance,
       giftable,
       warbond,
+      ...applied,
     });
   });
 }

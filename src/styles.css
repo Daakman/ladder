@@ -277,6 +277,7 @@ textarea { resize: vertical; }
   text-transform: uppercase;
 }
 
+.badge.pack { color: var(--muted); letter-spacing: 0.02em; }
 .badge.warbond, .badge.custom { color: var(--amber); border-color: #6d5433; }
 .badge.buyback { color: var(--warn); border-color: #6d4c44; }
 .badge.owned { color: var(--owned); border-color: #3e5568; }
@@ -373,7 +374,7 @@ a.file { display: inline-block; text-decoration: none; }
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
-.hangar-list li.ship-row { grid-template-columns: minmax(0, 1fr) auto; }
+.hangar-list li.ship-row,
 .hangar-list li.ccu-row { grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 24rem); }
 .metrics {
   display: grid;

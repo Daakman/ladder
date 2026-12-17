@@ -196,6 +196,51 @@ describe("RSI hangar parser", () => {
     expect(parsed.pledges.map((pledge) => pledge.pledgeId)).toEqual(["777", "777"]);
   });
 
+  it("keeps an applied upgrade inside a pack, including what it cost", () => {
+    const parsed = parseHangarHtml(`
+      <ul class="list-items">
+        <li>
+          <input class="js-pledge-id" type="hidden" value="pack-up" />
+          <input class="js-pledge-name" type="hidden" value="Packs - Explorer" />
+          <input class="js-pledge-value" type="hidden" value="$100.00 USD" />
+          <div class="item">
+            <div class="kind">Ship</div>
+            <div class="title">Avenger Titan</div>
+            <span class="upgraded">Upgraded</span>
+          </div>
+          <div class="item"><div class="kind">Ship</div><div class="title">Cutlass Black</div></div>
+          <div class="item">
+            <div class="kind">Upgrade</div>
+            <div class="title">Upgrade - Aurora MR to Avenger Titan</div>
+            <div class="price">$15.00 USD</div>
+          </div>
+        </li>
+      </ul>
+    `);
+    expect(parsed.pledges.map((item) => item.shipName)).toEqual(["Avenger Titan", "Cutlass Black"]);
+    expect(parsed.pledges[0]?.upgraded).toBe(true);
+    expect(parsed.pledges[0]?.appliedUpgrades).toEqual([{ fromShip: "Aurora MR", toShip: "Avenger Titan", paid: 1500 }]);
+    expect(parsed.pledges[1]?.appliedUpgrades).toEqual(parsed.pledges[0]?.appliedUpgrades);
+    expect(parsed.upgrades).toEqual([]);
+  });
+
+  it("reads an original hull from the ship row when the page names one", () => {
+    const parsed = parseHangarHtml(`
+      <ul class="list-items">
+        <li>
+          <input class="js-pledge-id" type="hidden" value="one" />
+          <input class="js-pledge-name" type="hidden" value="Package - Starter Pack" />
+          <input class="js-pledge-value" type="hidden" value="$45.00 USD" />
+          <div class="item" data-original-ship="Aurora MR" data-upgrade-price="$5.00">
+            <div class="kind">Ship</div>
+            <div class="title">Avenger Titan</div>
+          </div>
+        </li>
+      </ul>
+    `);
+    expect(parsed.pledges[0]?.appliedUpgrades).toEqual([{ fromShip: "Aurora MR", toShip: "Avenger Titan", paid: 500 }]);
+  });
+
   it("tells a sign-in page and an error page from an empty hangar", () => {
     expect(classifyHangarHtml(`<html><body><form action="/connect"><input type="password" /></form></body></html>`)).toBe("sign-in");
     expect(classifyHangarHtml(`<html><head><title>502 Bad Gateway</title></head><body><h1>Bad Gateway</h1></body></html>`)).toBe("unreadable");

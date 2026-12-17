@@ -64,8 +64,10 @@ describe("hangar panel rows", () => {
       [],
       [],
     );
-    expect(rows.map((row) => row.value)).toEqual([5100, null]);
-    expect(rows[1]?.tags).toContain("Same pledge");
+    expect(rows.map((row) => row.value)).toEqual([2550, 2550]);
+    expect(rows.reduce((sum, row) => sum + (row.value ?? 0), 0)).toBe(5100);
+    expect(rows.every((row) => row.packEstimate)).toBe(true);
+    expect(pledgeValueLabel(rows[0]!)).toBe("~$25.50");
   });
 
   it("tags a price-shifted owned CCU and a ship the catalog does not list", () => {

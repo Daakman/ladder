@@ -43,11 +43,13 @@ function PaidPrice({
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, title }: { label: string; value: string; title?: string | null }) {
   return (
     <span className="metric">
       <small>{label}</small>
-      <span className="mono">{value}</span>
+      <span className="mono" title={title || undefined}>
+        {value}
+      </span>
     </span>
   );
 }
@@ -74,17 +76,18 @@ export function HangarList({
             <strong>{row.name}</strong>
             {row.pledge ? <small>{row.pledge}</small> : <small>{variant === "ccus" ? "CCU" : row.buyback ? "Buy-back" : "Hangar"}</small>}
             {row.tags.length > 0 ? <small>{row.tags.join(" · ")}</small> : null}
+            {row.packEstimate ? (
+              <span className="badge pack" title={row.packNote ?? "Estimated share of the pack"}>
+                Pack est.
+              </span>
+            ) : null}
             {row.estimated ? <small>store estimate (not your paid price)</small> : null}
           </div>
-          {variant === "ccus" ? (
-            <div className="metrics">
-              <Metric label="Pledge value" value={pledgeValueLabel(row)} />
-              <Metric label="CCU value" value={ccuValueLabel(row)} />
-              <Metric label="Savings" value={savingsLabel(row)} />
-            </div>
-          ) : (
-            <span className="mono">{pledgeValueLabel(row)}</span>
-          )}
+          <div className="metrics">
+            <Metric label="Pledge value" value={pledgeValueLabel(row)} title={row.packNote} />
+            <Metric label="CCU value" value={ccuValueLabel(row)} />
+            <Metric label="Savings" value={savingsLabel(row)} />
+          </div>
           {showPaidInput && row.ownedId && onBuybackPrice ? (
             <PaidPrice
               key={`${row.ownedId}-${row.estimated}-${row.value ?? "none"}`}

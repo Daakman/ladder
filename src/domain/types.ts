@@ -54,6 +54,14 @@ export type OwnedCcu = {
   giftable?: boolean;
 };
 
+/** An upgrade RSI already applied inside a pack, when the hangar page lists it. */
+export type AppliedUpgrade = {
+  fromShip: string;
+  toShip: string;
+  /** What that upgrade cost, in cents. Null when the page names the step but not the price. */
+  paid: number | null;
+};
+
 export type HangarPledge = {
   id: string;
   /** The RSI pledge. Several hulls from one pack share it. */
@@ -76,6 +84,8 @@ export type HangarPledge = {
   hullCount?: number | null;
   /** This hull's price is the pledge value already stored on another hull with the same pledgeId. */
   samePledge?: boolean;
+  /** Applied CCUs listed on this pledge. Used to keep a warbond saving on the ship it upgraded. */
+  appliedUpgrades?: AppliedUpgrade[];
   insurance?: string | null;
   giftable?: boolean;
   warbond?: boolean;

@@ -2,7 +2,7 @@ import { normalizeInsurance, type ParsedHangar, type ParsedPledge, type ParsedUp
 import { collapsePledgeValues } from "./pledgeValue";
 import { isPriceCatalog } from "./rsiCatalog";
 import { matchShip } from "./shipMatch";
-import type { HangarPledge, OwnedCcu, PriceCatalog, Ship } from "./types";
+import type { AppliedUpgrade, HangarPledge, OwnedCcu, PriceCatalog, Ship } from "./types";
 
 export type HangarDiagnostics = {
   outcome: string;
@@ -133,7 +133,22 @@ function pledgeFromRaw(value: unknown): ParsedPledge | null {
     insurance: normalizeInsurance(text(item.insurance) || null),
     giftable: item.giftable === true,
     warbond: item.warbond === true || /warbond/i.test(name),
+    appliedUpgrades: appliedFromRaw(item.appliedUpgrades),
   };
+}
+
+function appliedFromRaw(value: unknown): AppliedUpgrade[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const steps: AppliedUpgrade[] = [];
+  for (const entry of value) {
+    const item = record(entry);
+    if (!item) continue;
+    const fromShip = text(item.fromShip) || text(item.from);
+    const toShip = text(item.toShip) || text(item.to);
+    if (!fromShip || !toShip) continue;
+    steps.push({ fromShip, toShip, paid: centsField(item.paid) ?? centsField(item.value) });
+  }
+  return steps.length ? steps : undefined;
 }
 
 function upgradeFromRaw(value: unknown): ParsedUpgrade | null {
@@ -234,6 +249,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
         giftable: pledge.giftable,
         warbond: pledge.warbond,
         ccuEligible: false,
+        appliedUpgrades: pledge.appliedUpgrades,
       });
       continue;
     }
@@ -256,6 +272,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       insurance: pledge.insurance,
       giftable: pledge.giftable,
       warbond: pledge.warbond,
+      appliedUpgrades: pledge.appliedUpgrades,
     });
   }
 

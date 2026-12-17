@@ -88,6 +88,7 @@ describe("built extension files", () => {
     }
     expect(background).toContain("patch.diagnostics");
     expect(background).toContain("base.diagnostics");
+    expect(rsi).toContain("data-original-ship");
     expect(rsi).toContain("Hangar seen");
     expect(rsi).toContain("diagnostics");
     const manifest = JSON.parse(readFileSync(join(root, "extension/manifest.json"), "utf8")) as {
@@ -95,7 +96,7 @@ describe("built extension files", () => {
       host_permissions: string[];
       content_scripts: unknown;
     };
-    expect(manifest.version).toBe("1.3.5");
+    expect(manifest.version).toBe("1.3.6");
     const bridge = readFileSync(join(dist, "bridge.js"), "utf8");
     const shipped = [background, rsi, bridge, JSON.stringify(manifest)].join("\n");
     expect(shipped).not.toContain("127.0.0.1");
@@ -167,7 +168,7 @@ describe("built extension files", () => {
       chrome: {
         runtime: {
           lastError: undefined,
-          getManifest: () => ({ version: "1.3.5" }),
+          getManifest: () => ({ version: "1.3.6" }),
           onMessage: { addListener(fn: typeof listener) { listener = fn; } },
           sendMessage(message: unknown, callback: (value: unknown) => void) {
             if (!listener) {

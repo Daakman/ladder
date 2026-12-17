@@ -1,4 +1,5 @@
 import { formatUsd } from "../domain/money";
+import { allocateCents, describePackShare, hullBasis, isPackPledge, type ShareBasis } from "../domain/packShare";
 import { sumPledgeValues } from "../domain/pledgeValue";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
 
@@ -25,6 +26,11 @@ export type HangarRow = {
   warbond?: boolean;
   priceShifted?: boolean;
   multiShip?: boolean;
+  /** True when value is this hull's share of a priced pack, shown with a ~ prefix. */
+  packEstimate?: boolean;
+  /** Tooltip for a pack share, such as the pack total and its savings. */
+  packNote?: string | null;
+  packBasis?: ShareBasis | null;
 };
 
 function rowTags(item: { insurance?: string | null; giftable?: boolean; warbond?: boolean }): string[] {
@@ -40,7 +46,7 @@ export function pledgeValueTotal(pledges: HangarPledge[]): number {
   return sumPledgeValues(pledges);
 }
 
-/** Savings versus the current catalog gap. Unknown or a non-positive gap is null, never NaN or Infinity. */
+/** Savings versus catalog value. A pack that costs more than the hull is negative. Unknown is null. */
 export function savingsPercent(pledgeValue: number | null, ccuValue: number | null): number | null {
   if (pledgeValue === null || ccuValue === null || ccuValue <= 0) return null;
   const percent = ((ccuValue - pledgeValue) / ccuValue) * 100;
@@ -50,7 +56,8 @@ export function savingsPercent(pledgeValue: number | null, ccuValue: number | nu
 
 export function pledgeValueLabel(row: HangarRow): string {
   if (row.value === null) return row.buyback || row.category === "buybacks" ? "Unknown" : "—";
-  return formatUsd(row.value);
+  const text = formatUsd(row.value);
+  return row.packEstimate ? `~${text}` : text;
 }
 
 export function ccuValueLabel(row: HangarRow): string {
@@ -63,30 +70,91 @@ export function savingsLabel(row: HangarRow): string {
   return `${row.savings}%`;
 }
 
-export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Ship[]): HangarRow[] {
-  const nameOf = (id: string) => ships.find((ship) => ship.id === id)?.name ?? id;
-  const rows: HangarRow[] = [];
-  const seenPledgeValue = new Set<string>();
+type ShipShare = {
+  value: number | null;
+  packEstimate: boolean;
+  packNote: string | null;
+  packBasis: ShareBasis | null;
+  catalog: number;
+};
+
+function sharesFor(pledges: HangarPledge[], ships: Ship[]): Map<string, ShipShare> {
+  const groups = new Map<string, HangarPledge[]>();
   for (const pledge of pledges) {
     const key = pledge.pledgeId || pledge.id;
-    const repeated = pledge.value !== null && seenPledgeValue.has(key);
-    if (pledge.value !== null) seenPledgeValue.add(key);
+    const group = groups.get(key) ?? [];
+    group.push(pledge);
+    groups.set(key, group);
+  }
+  const shares = new Map<string, ShipShare>();
+  for (const group of groups.values()) {
+    const melt = group.find((pledge) => pledge.value !== null)?.value ?? null;
+    const pack = group.some((pledge) => isPackPledge(pledge, group.length));
+    const bases = group.map((pledge) => hullBasis(pledge, ships));
+    const starter = group.length === 1 && /\b(starter|game\s+package)\b/i.test(group[0]?.name ?? "");
+    if (pack && melt !== null) {
+      const split = allocateCents(melt, bases.map((basis) => basis.weight));
+      const weightSum = bases.reduce((sum, basis) => sum + Math.max(0, basis.weight), 0);
+      const note = describePackShare({
+        melt,
+        catalogValues: bases.map((basis) => basis.catalog),
+        weightSum,
+        starter,
+        upgradeNotes: bases.flatMap((basis) => (basis.upgradeNote ? [basis.upgradeNote] : [])),
+      });
+      group.forEach((pledge, index) => {
+        shares.set(pledge.id, {
+          value: split[index] ?? 0,
+          packEstimate: melt > 0,
+          packNote: melt > 0 ? note : "Promotional pack with $0 melt",
+          packBasis: bases[index]?.basis ?? "catalog",
+          catalog: bases[index]?.catalog ?? 0,
+        });
+      });
+      continue;
+    }
+    for (const pledge of group) {
+      const basis = bases[group.indexOf(pledge)];
+      shares.set(pledge.id, {
+        value: pledge.value,
+        packEstimate: false,
+        packNote: null,
+        packBasis: null,
+        catalog: basis?.catalog ?? 0,
+      });
+    }
+  }
+  return shares;
+}
+
+export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Ship[]): HangarRow[] {
+  const nameOf = (id: string) => ships.find((ship) => ship.id === id)?.name ?? id;
+  const shares = sharesFor(pledges, ships);
+  const rows: HangarRow[] = [];
+  for (const pledge of pledges) {
+    const share = shares.get(pledge.id);
     const tags = rowTags(pledge);
     if (pledge.ccuEligible === false) tags.push("Not CCU-eligible");
-    if (repeated || pledge.samePledge) tags.push("Same pledge");
+    const catalog = share && share.catalog > 0 ? share.catalog : null;
+    const value = share?.value ?? pledge.value;
     rows.push({
       id: `pledge-${pledge.id}`,
       category: pledge.inBuyback ? "buybacks" : "ships",
       kind: "ship",
       name: pledge.shipName,
       pledge: pledge.name,
-      value: repeated ? null : pledge.value,
+      value,
+      ccuValue: catalog,
+      savings: savingsPercent(value, catalog),
       estimated: false,
       tags,
       buyback: pledge.inBuyback,
       warbond: pledge.warbond === true,
       priceShifted: false,
       multiShip: pledge.multiShip === true || pledge.unknownHulls === true,
+      packEstimate: share?.packEstimate === true,
+      packNote: share?.packNote ?? null,
+      packBasis: share?.packBasis ?? null,
     });
   }
   for (const item of owned) {
