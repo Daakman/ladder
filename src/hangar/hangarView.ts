@@ -1,6 +1,6 @@
 import { formatUsd } from "../domain/money";
 import { classifyReward, type RewardKind } from "./rewardKind";
-import { allocateCents, describePackShare, fillMissingWeights, hullBasis, isPackPledge, type ShareBasis } from "../domain/packShare";
+import { shipShares, type ShareBasis } from "../domain/packShare";
 import { sumPledgeValues } from "../domain/pledgeValue";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
 
@@ -74,66 +74,9 @@ export function savingsLabel(row: HangarRow): string {
   return `${row.savings}%`;
 }
 
-type ShipShare = {
-  value: number | null;
-  packEstimate: boolean;
-  packNote: string | null;
-  packBasis: ShareBasis | null;
-  catalog: number;
-};
-
-function sharesFor(pledges: HangarPledge[], ships: Ship[]): Map<string, ShipShare> {
-  const groups = new Map<string, HangarPledge[]>();
-  for (const pledge of pledges) {
-    const key = pledge.pledgeId || pledge.id;
-    const group = groups.get(key) ?? [];
-    group.push(pledge);
-    groups.set(key, group);
-  }
-  const shares = new Map<string, ShipShare>();
-  for (const group of groups.values()) {
-    const melt = group.find((pledge) => pledge.value !== null)?.value ?? null;
-    const pack = group.some((pledge) => isPackPledge(pledge, group.length));
-    const bases = fillMissingWeights(group.map((pledge) => hullBasis(pledge, ships)));
-    const starter = group.length === 1 && /\b(starter|game\s+package)\b/i.test(group[0]?.name ?? "");
-    if (pack && melt !== null) {
-      const split = allocateCents(melt, bases.map((basis) => basis.weight));
-      const weightSum = bases.reduce((sum, basis) => sum + Math.max(0, basis.weight), 0);
-      const note = describePackShare({
-        melt,
-        catalogValues: bases.map((basis) => basis.catalog),
-        weightSum,
-        starter,
-        upgradeNotes: bases.flatMap((basis) => (basis.upgradeNote ? [basis.upgradeNote] : [])),
-      });
-      group.forEach((pledge, index) => {
-        shares.set(pledge.id, {
-          value: split[index] ?? 0,
-          packEstimate: melt > 0,
-          packNote: melt > 0 ? note : "Promotional pack with $0 melt",
-          packBasis: bases[index]?.basis ?? "catalog",
-          catalog: bases[index]?.catalog ?? 0,
-        });
-      });
-      continue;
-    }
-    for (const pledge of group) {
-      const basis = bases[group.indexOf(pledge)];
-      shares.set(pledge.id, {
-        value: pledge.value,
-        packEstimate: false,
-        packNote: null,
-        packBasis: null,
-        catalog: basis?.catalog ?? 0,
-      });
-    }
-  }
-  return shares;
-}
-
 export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Ship[]): HangarRow[] {
   const nameOf = (id: string) => ships.find((ship) => ship.id === id)?.name ?? id;
-  const shares = sharesFor(pledges, ships);
+  const shares = shipShares(pledges, ships);
   const rows: HangarRow[] = [];
   for (const pledge of pledges) {
     const share = shares.get(pledge.id);

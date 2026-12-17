@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { formatUsd } from "../domain/money";
+import { formatPlanningPrice, planningCosts } from "../domain/packShare";
 import type { HangarPledge, Ship } from "../domain/types";
 
 type StartSelectProps = {
@@ -34,6 +34,7 @@ export function StartSelect(props: StartSelectProps) {
           : "";
 
   const needle = query.trim().toLowerCase();
+  const costs = useMemo(() => planningCosts(props.pledges, props.ships), [props.pledges, props.ships]);
   const pledges = useMemo(() => {
     return props.pledges.filter((pledge) => {
       if (!needle) return true;
@@ -99,7 +100,9 @@ export function StartSelect(props: StartSelectProps) {
                   </button>
                 </li>
               ) : null}
-              {pledges.map((pledge) => (
+              {pledges.map((pledge) => {
+                const cost = costs.get(pledge.id);
+                return (
                 <li key={pledge.id}>
                   <button
                     type="button"
@@ -116,7 +119,7 @@ export function StartSelect(props: StartSelectProps) {
                       <strong>{pledge.shipName}</strong>
                       <small>
                         {pledge.name}
-                        {pledge.value !== null && pledge.value !== undefined ? ` · ${formatUsd(pledge.value)}` : ""}
+                        {cost ? ` · ${formatPlanningPrice(cost)}` : ""}
                       </small>
                     </span>
                     <span className={`badge ${pledge.ccuEligible === false ? "buyback" : pledge.inBuyback ? "buyback" : "owned"}`}>
@@ -124,7 +127,8 @@ export function StartSelect(props: StartSelectProps) {
                     </span>
                   </button>
                 </li>
-              ))}
+                );
+              })}
               {pledges.length === 0 ? <li className="menu-empty">No hangar ship matches that search.</li> : null}
         </ul>
       ) : null}

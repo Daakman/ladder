@@ -1,6 +1,7 @@
 import type { ChainGoal, PlanStep } from "./applyPlan";
 import { buildGraph } from "./edges";
 import { edgeKey, shortestPath } from "./pathfind";
+import { planningCosts } from "./packShare";
 import { shipForSale } from "./sale";
 import type { CustomOffer, HangarPledge, OwnedCcu, Ship, WarbondEdition } from "./types";
 
@@ -24,6 +25,8 @@ export type FleetChain = {
   steps: PlanStep[];
   retail: number;
   hullCost: number;
+  /** True when hullCost is a catalog estimate for a buy-back RSI did not price. */
+  hullEstimated: boolean;
   newMoney: number;
   credit: number;
   totalCost: number;
@@ -45,17 +48,22 @@ export type FleetPlan = {
 
 export type FleetTarget = { id: string; targetId: string };
 
-function moneyOf(steps: PlanStep[], hull: { source: FleetChain["startSource"]; cost: number }, goal: ChainGoal): Pick<FleetChain, "newMoney" | "credit" | "totalCost"> {
+function moneyOf(steps: PlanStep[], hull: { source: FleetChain["startSource"]; cost: number }): Pick<FleetChain, "newMoney" | "credit" | "totalCost"> {
   let newMoney = hull.source === "catalog" ? hull.cost : 0;
   let credit = hull.source === "buy-back" ? hull.cost : 0;
   let ownedPaid = 0;
   for (const step of steps) {
-    if (step.kind === "owned") ownedPaid += goal === "total" ? step.cost : 0;
+    if (step.kind === "owned") ownedPaid += step.paid ?? step.cost;
     else if (step.kind === "buyback") credit += step.cost;
     else newMoney += step.cost;
   }
   const hangarMelt = hull.source === "hangar" ? hull.cost : 0;
   return { newMoney, credit, totalCost: newMoney + credit + ownedPaid + hangarMelt };
+}
+
+/** New money still has to count a buy-back you have not paid. Total cost counts the hull you already own too. */
+function rankMoney(money: Pick<FleetChain, "newMoney" | "credit" | "totalCost">, goal: ChainGoal): number {
+  return goal === "new-money" ? money.newMoney + money.credit : money.totalCost;
 }
 
 export function planFleet(input: {
@@ -70,16 +78,15 @@ export function planFleet(input: {
 }): FleetPlan {
   const ships = new Map(input.ships.map((ship) => [ship.id, ship]));
   const names = new Map(input.ships.map((ship) => [ship.id, ship.name]));
-  const useEstimates = input.useEstimates === true;
-  const owned = input.owned.filter((item) => !item.unpriced && (!item.estimated || useEstimates));
   const graph = buildGraph({
     ships: input.ships,
     warbonds: input.warbonds,
     custom: input.custom,
-    owned,
+    owned: input.owned,
     ownedAsZero: input.goal === "new-money",
-    useEstimates,
+    useEstimates: true,
   });
+  const hullCosts = planningCosts(input.pledges, input.ships);
   const pledges = input.pledges.filter((pledge) => pledge.ccuEligible !== false && ships.has(pledge.shipId));
   const usedPledges = new Set<string>();
   const banned = new Set<string>();
@@ -97,7 +104,7 @@ export function planFleet(input: {
       missed.push({ id: request.id, targetId: request.targetId, note: "That target ship is not in the price catalog." });
       continue;
     }
-    let winner: { pledge: HangarPledge | null; start: Ship; source: FleetChain["startSource"]; steps: PlanStep[] } | null = null;
+    let winner: { pledge: HangarPledge | null; start: Ship; source: FleetChain["startSource"]; steps: PlanStep[]; score: number } | null = null;
     for (const pledge of pledges) {
       if (usedPledges.has(pledge.id)) continue;
       const start = ships.get(pledge.shipId);
@@ -121,37 +128,44 @@ export function planFleet(input: {
           paid: step.paid,
         })),
       };
-      const hullCost = pledge.value ?? 0;
-      const score = moneyOf(candidate.steps, { source: candidate.source, cost: hullCost }, input.goal).totalCost;
+      const hullCost = hullCosts.get(pledge.id)?.cost ?? 0;
+      const score = rankMoney(moneyOf(candidate.steps, { source: candidate.source, cost: hullCost }), input.goal);
+      const bestHull = winner
+        ? winner.source === "catalog"
+          ? winner.start.price
+          : winner.pledge
+            ? hullCosts.get(winner.pledge.id)?.cost ?? 0
+            : 0
+        : 0;
       const bestScore = winner
-        ? moneyOf(winner.steps, { source: winner.source, cost: winner.source === "catalog" ? winner.start.price : winner.pledge?.value ?? 0 }, input.goal).totalCost
+        ? rankMoney(moneyOf(winner.steps, { source: winner.source, cost: bestHull }), input.goal)
         : Number.POSITIVE_INFINITY;
-      if (score < bestScore) winner = candidate;
+      if (score < bestScore) winner = { ...candidate, score };
     }
-    if (!winner) {
-      for (const start of starters) {
-        if (start.price >= target.price || start.id === target.id) continue;
-        const route = shortestPath(graph, start.id, target.id, banned);
-        if (!route) continue;
-        winner = {
-          pledge: null,
-          start,
-          source: "catalog",
-          steps: route.steps.map((step) => ({
-            fromId: step.fromId,
-            toId: step.toId,
-            fromName: names.get(step.fromId) ?? step.fromId,
-            toName: names.get(step.toId) ?? step.toId,
-            kind: step.kind,
-            label: step.label,
-            cost: step.cost,
-            buy: step.kind !== "owned",
-            ownedId: step.refId,
-            paid: step.paid,
-          })),
-        };
-        break;
-      }
+    let catalogWinner: { start: Ship; steps: PlanStep[]; score: number } | null = null;
+    for (const start of starters) {
+      if (start.price >= target.price || start.id === target.id) continue;
+      const route = shortestPath(graph, start.id, target.id, banned);
+      if (!route) continue;
+      const steps = route.steps.map((step) => ({
+        fromId: step.fromId,
+        toId: step.toId,
+        fromName: names.get(step.fromId) ?? step.fromId,
+        toName: names.get(step.toId) ?? step.toId,
+        kind: step.kind,
+        label: step.label,
+        cost: step.cost,
+        buy: step.kind !== "owned",
+        ownedId: step.refId,
+        paid: step.paid,
+      }));
+      const score = rankMoney(moneyOf(steps, { source: "catalog", cost: start.price }), input.goal);
+      catalogWinner = { start, steps, score };
+      break;
+    }
+    const estimatedBuyback = winner?.source === "buy-back" && winner.pledge ? hullCosts.get(winner.pledge.id)?.estimated === true : false;
+    if (catalogWinner && (!winner || (estimatedBuyback && catalogWinner.score < winner.score))) {
+      winner = { pledge: null, start: catalogWinner.start, source: "catalog", steps: catalogWinner.steps, score: catalogWinner.score };
     }
     if (!winner) {
       missed.push({ id: request.id, targetId: target.id, note: "No hangar ship, buy-back, or catalog starter reaches that target." });
@@ -163,8 +177,10 @@ export function planFleet(input: {
         banned.add(edgeKey({ fromId: step.fromId, toId: step.toId, kind: step.kind, refId: step.ownedId }));
       }
     }
-    const hullCost = winner.source === "catalog" ? winner.start.price : winner.pledge?.value ?? 0;
-    const money = moneyOf(winner.steps, { source: winner.source, cost: hullCost }, input.goal);
+    const planned = winner.pledge ? hullCosts.get(winner.pledge.id) : undefined;
+    const hullCost = winner.source === "catalog" ? winner.start.price : planned?.cost ?? 0;
+    const hullEstimated = winner.source === "buy-back" && planned?.estimated === true;
+    const money = moneyOf(winner.steps, { source: winner.source, cost: hullCost });
     const retail = target.price;
     built.set(request.id, {
       id: request.id,
@@ -178,6 +194,7 @@ export function planFleet(input: {
       steps: winner.steps,
       retail,
       hullCost,
+      hullEstimated,
       ...money,
       savings: retail - money.totalCost,
       offSale: !shipForSale(target),

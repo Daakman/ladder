@@ -1,5 +1,10 @@
-import { stepOrigin, type FleetPlan } from "../domain/fleetPlan";
+import { stepOrigin, type FleetChain, type FleetPlan } from "../domain/fleetPlan";
 import { formatUsd } from "../domain/money";
+
+function hullLabel(chain: FleetChain): string {
+  const text = formatUsd(chain.hullCost);
+  return chain.hullEstimated ? `~${text} est.` : text;
+}
 import { OFF_SALE_NOTE } from "../domain/sale";
 
 export function FleetResults({ result }: { result: FleetPlan }) {
@@ -44,6 +49,7 @@ export function FleetResults({ result }: { result: FleetPlan }) {
               {chain.startSource === "catalog" ? "New purchase" : chain.startSource === "buy-back" ? "Buy-back" : "Hangar"}
             </span>
             <span className="mono">{formatUsd(chain.totalCost)}</span>
+            <span className="mono">Start {hullLabel(chain)}</span>
           </p>
           {chain.offSale ? <p className="hint">{OFF_SALE_NOTE}</p> : null}
           <ol className="steps">

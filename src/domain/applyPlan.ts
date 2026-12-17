@@ -1,5 +1,6 @@
 import { buildGraph } from "./edges";
 import { findRoutes, shortestPath } from "./pathfind";
+import { planningCosts, type PlanningCost } from "./packShare";
 import { OFF_SALE_NOTE, shipForSale } from "./sale";
 import type { CustomOffer, HangarPledge, OwnedCcu, Route, Ship, Step, WarbondEdition } from "./types";
 
@@ -29,6 +30,14 @@ export type ApplyPlan = {
   total: number;
   direct: number;
   savings: number;
+  /** Cash still to pay: new CCUs, plus a catalog starter you do not own yet. */
+  newMoney: number;
+  /** Starting hull, owned CCUs you already paid for, buy-back repurchase, and new CCUs. */
+  totalCost: number;
+  /** Buy-back hull and buy-back CCUs. A missing scraped price uses the catalog, not $0. */
+  credit: number;
+  hullCost: number;
+  hullEstimated: boolean;
 };
 
 export type PlanResult = {
@@ -70,33 +79,65 @@ function pickPledge(pledges: HangarPledge[], shipId: string): HangarPledge | nul
   return matches[0] ?? null;
 }
 
-function toPlan(route: Route, start: Ship, target: Ship, pledge: HangarPledge | null, names: Map<string, string>): ApplyPlan {
+function toPlan(
+  route: Route,
+  start: Ship,
+  target: Ship,
+  pledge: HangarPledge | null,
+  names: Map<string, string>,
+  hull: PlanningCost | null,
+): ApplyPlan {
   const direct = target.price - start.price;
+  const steps = route.steps.map((step) => ({
+    fromId: step.fromId,
+    toId: step.toId,
+    fromName: names.get(step.fromId) ?? step.fromId,
+    toName: names.get(step.toId) ?? step.toId,
+    kind: step.kind,
+    label: step.label,
+    cost: step.cost,
+    buy: step.kind !== "owned",
+    ownedId: step.kind === "owned" || step.kind === "buyback" ? step.refId : undefined,
+    paid: step.paid,
+  }));
+  const hullCost = hull ? hull.cost : start.price;
+  const buybackHull = pledge?.inBuyback ? hullCost : 0;
+  const hangarHull = pledge && !pledge.inBuyback ? hullCost : 0;
+  const catalogHull = pledge ? 0 : start.price;
+  let newMoney = catalogHull;
+  let credit = buybackHull;
+  let ownedPaid = 0;
+  for (const step of steps) {
+    if (step.kind === "owned") ownedPaid += step.paid ?? step.cost;
+    else if (step.kind === "buyback") credit += step.cost;
+    else newMoney += step.cost;
+  }
   return {
     startId: start.id,
     startName: start.name,
     targetId: target.id,
     targetName: target.name,
     pledge: pledge ? { id: pledge.id, name: pledge.name } : null,
-    steps: route.steps.map((step) => ({
-      fromId: step.fromId,
-      toId: step.toId,
-      fromName: names.get(step.fromId) ?? step.fromId,
-      toName: names.get(step.toId) ?? step.toId,
-      kind: step.kind,
-      label: step.label,
-      cost: step.cost,
-      buy: step.kind !== "owned",
-      ownedId: step.kind === "owned" || step.kind === "buyback" ? step.refId : undefined,
-      paid: step.paid,
-    })),
+    steps,
     total: route.total,
     direct,
     savings: direct - route.total,
+    newMoney,
+    totalCost: newMoney + credit + ownedPaid + hangarHull,
+    credit,
+    hullCost,
+    hullEstimated: hull?.estimated === true,
   };
 }
 
-function betterPlan(next: ApplyPlan, current: ApplyPlan): boolean {
+function planScore(plan: ApplyPlan, goal: ChainGoal): number {
+  return goal === "new-money" ? plan.newMoney + plan.credit : plan.totalCost;
+}
+
+function betterPlan(next: ApplyPlan, current: ApplyPlan, goal: ChainGoal): boolean {
+  const nextScore = planScore(next, goal);
+  const currentScore = planScore(current, goal);
+  if (nextScore !== currentScore) return nextScore < currentScore;
   if (next.total !== current.total) return next.total < current.total;
   const nextBuys = next.steps.filter((step) => step.buy).length;
   const currentBuys = current.steps.filter((step) => step.buy).length;
@@ -143,6 +184,8 @@ export function planUpgrade(input: PlanInput): PlanResult {
   }
 
   const useEstimates = input.useEstimates === true;
+  const goal: ChainGoal = input.goal ?? (input.ownedAsZero ? "new-money" : "total");
+  const hullCosts = planningCosts(input.pledges, input.ships);
   const ownedAsZero = input.goal === "new-money" ? true : input.goal === "total" ? false : input.ownedAsZero;
   const owned = input.owned.filter((item) => (input.useBuybacks || !item.inBuyback) && (!item.estimated || useEstimates) && !item.unpriced);
   const graph = buildGraph({
@@ -167,8 +210,8 @@ export function planUpgrade(input: PlanInput): PlanResult {
     }
     const route = shortestPath(graph, start.id, target.id);
     if (!route) continue;
-    const plan = toPlan(route, start, target, pledge, names);
-    if (!best || betterPlan(plan, best)) {
+    const plan = toPlan(route, start, target, pledge, names, pledge ? hullCosts.get(pledge.id) ?? null : null);
+    if (!best || betterPlan(plan, best, goal)) {
       best = plan;
       winner = { start, pledge };
     }
@@ -182,8 +225,9 @@ export function planUpgrade(input: PlanInput): PlanResult {
   }
 
   const routes = findRoutes(graph, winner.start.id, target.id, 2);
-  const primary = routes[0] ? toPlan(routes[0], winner.start, target, winner.pledge, names) : best;
-  const alternatives = routes.slice(1).map((route) => toPlan(route, winner.start, target, winner.pledge, names));
+  const winnerHull = winner.pledge ? hullCosts.get(winner.pledge.id) ?? null : null;
+  const primary = routes[0] ? toPlan(routes[0], winner.start, target, winner.pledge, names, winnerHull) : best;
+  const alternatives = routes.slice(1).map((route) => toPlan(route, winner.start, target, winner.pledge, names, winnerHull));
   const offSale = !shipForSale(target);
   return { best: primary, alternatives, note: offSale ? OFF_SALE_NOTE : null, offSale };
 }

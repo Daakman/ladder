@@ -83,22 +83,36 @@ export function buildGraph(input: GraphInput): Map<string, Edge[]> {
   for (const item of input.owned) {
     const from = byId.get(item.fromId);
     const to = byId.get(item.toId);
-    if (!from || !to || from.id === to.id || item.paid < 0 || item.unpriced) continue;
+    if (!from || !to || from.id === to.id || item.paid < 0) continue;
     if (item.inBuyback) {
-      if (item.paid <= 0) continue;
-      if (item.estimated && input.useEstimates !== true) continue;
+      const knownPrice = item.estimated !== true && item.unpriced !== true && item.paid > 0;
+      const gap = Math.max(0, to.price - from.price);
+      let cost: number | null = null;
+      let estimated = false;
+      if (knownPrice) cost = item.paid;
+      else if (input.useEstimates === true) {
+        if (item.estimated === true && item.paid > 0) {
+          cost = item.paid;
+          estimated = true;
+        } else if (gap > 0) {
+          cost = gap;
+          estimated = true;
+        }
+      }
+      if (cost === null || cost <= 0) continue;
       graph.get(from.id)?.push({
         fromId: from.id,
         toId: to.id,
-        cost: item.paid,
+        cost,
         kind: "buyback",
-        label: item.estimated ? "store estimate (not your paid price)" : "Buy-back",
+        label: estimated ? "store estimate (not your paid price)" : "Buy-back",
         rank: RANK.buyback,
         refId: item.id,
-        paid: item.paid,
+        paid: cost,
       });
       continue;
     }
+    if (item.unpriced) continue;
     graph.get(from.id)?.push({
       fromId: from.id,
       toId: to.id,

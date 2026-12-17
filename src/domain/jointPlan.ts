@@ -83,6 +83,11 @@ function toApply(route: Route, start: Ship, target: Ship, pledge: HangarPledge |
     total: route.total,
     direct,
     savings: direct - route.total,
+    newMoney: route.total,
+    totalCost: route.total,
+    credit: 0,
+    hullCost: pledge?.value ?? 0,
+    hullEstimated: false,
   };
 }
 

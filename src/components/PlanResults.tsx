@@ -24,8 +24,7 @@ export function PlanResults({ result }: { result: PlanResult }) {
 
   const buys = plan.steps.filter((step) => step.buy).length;
   const owned = plan.steps.length - buys;
-  const cash = plan.steps.filter((step) => step.kind === "warbond").reduce((sum, step) => sum + step.cost, 0);
-  const credit = plan.steps.filter((step) => step.kind === "standard" || step.kind === "buyback" || step.kind === "custom").reduce((sum, step) => sum + step.cost, 0);
+  const hull = plan.hullEstimated ? `~${formatUsd(plan.hullCost)} est.` : formatUsd(plan.hullCost);
 
   return (
     <section className="card results" id="chain-panel" aria-live="polite">
@@ -33,15 +32,23 @@ export function PlanResults({ result }: { result: PlanResult }) {
       <p className="route">{chainLabel(plan)}</p>
       <div className="totals">
         <div>
-          <span>Chain</span>
-          <strong className="mono">{formatUsd(plan.total)}</strong>
+          <span>New money</span>
+          <strong className="mono" id="new-money">{formatUsd(plan.newMoney)}</strong>
+        </div>
+        <div>
+          <span>Total cost</span>
+          <strong className="mono" id="total-cost">{formatUsd(plan.totalCost)}</strong>
+        </div>
+        <div>
+          <span>Buy-back credit</span>
+          <strong className="mono" id="buyback-credit">{formatUsd(plan.credit)}</strong>
         </div>
         <div>
           <span>Straight CCU</span>
           <strong className="mono">{formatUsd(plan.direct)}</strong>
         </div>
         <div>
-          <span>Saved</span>
+          <span>Saved vs straight CCU</span>
           <strong className={`mono ${plan.savings > 0 ? "save" : ""}`}>{formatUsd(plan.savings)}</strong>
         </div>
       </div>
@@ -49,8 +56,8 @@ export function PlanResults({ result }: { result: PlanResult }) {
         {buys} to buy · {owned} already owned
         {plan.savings === 0 ? " · same price as a straight CCU" : ""}
       </p>
-        <p className="hint" id="spend-split">
-        Fresh cash {formatUsd(cash)}. Store credit {formatUsd(credit)}.
+      <p className="hint" id="spend-split">
+        New money is cash you still pay to finish this chain. Total cost is {formatUsd(plan.totalCost)}, including the starting ship ({hull}) and CCUs you already paid for. Buy-back credit is {formatUsd(plan.credit)}.
       </p>
       {result.offSale || result.note ? <p className="hint">{result.note}</p> : null}
       <ol className="steps">
