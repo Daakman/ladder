@@ -2,8 +2,7 @@ import { normalizeRsiPayload } from "../src/domain/rsiCatalog";
 import { RSI_UPGRADE_ENDPOINT, rsiShipQueryBody } from "../src/domain/rsiQuery";
 import type { PriceCatalog } from "../src/domain/types";
 
-const USER_AGENT =
-  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const USER_AGENT = "Ladder/1.0";
 
 /** One read of the public ship-upgrade catalog. Callers cache the result. */
 export async function fetchRsiCatalog(): Promise<PriceCatalog> {
@@ -17,8 +16,6 @@ export async function fetchRsiCatalog(): Promise<PriceCatalog> {
         "Content-Type": "application/json",
         Accept: "application/json",
         "User-Agent": USER_AGENT,
-        Referer: "https://robertsspaceindustries.com/en/pledge/ship-upgrade-ccu",
-        Origin: "https://robertsspaceindustries.com",
       },
       body: rsiShipQueryBody(),
     });

@@ -14,8 +14,8 @@ describe("RSI hangar parser", () => {
   it("reads the native hangar page, including a pack ship and upgrade JSON", () => {
     expect(pledgesHtml).toContain("SYNTHETIC FIXTURE");
     expect(hangar.upgrades.find((item) => item.id === "100000001")).toMatchObject({
-      fromShip: "RAFT",
-      toShip: "Vulcan",
+      fromShip: "Aurora MR",
+      toShip: "Avenger Titan",
       value: 1000,
       inBuyback: false,
       fromShipId: null,
@@ -25,15 +25,15 @@ describe("RSI hangar parser", () => {
       warbond: false,
       giftable: false,
     });
-    expect(hangar.upgrades.filter((item) => item.fromShip === "Hull B" && item.toShip === "Vanguard Harbinger")).toHaveLength(3);
+    expect(hangar.upgrades.filter((item) => item.fromShip === "Cutlass Black" && item.toShip === "Freelancer")).toHaveLength(3);
     expect(hangar.upgrades.find((item) => item.id === "100000005")).toMatchObject({
-      fromShip: "Dragonfly Black",
-      toShip: "100i",
+      fromShip: "Prospector",
+      toShip: "Constellation Taurus",
       value: 1000,
     });
     expect(hangar.upgrades.find((item) => item.id === "100000010")).toMatchObject({
-      fromShip: "Vanguard Warden",
-      toShip: "M80",
+      fromShip: "Avenger Titan",
+      toShip: "Cutlass Black",
       value: 1500,
       fromShipId: null,
       toShipId: null,
@@ -42,8 +42,8 @@ describe("RSI hangar parser", () => {
       giftable: true,
       insurance: "120 Month",
     });
-    expect(hangar.pledges.map((item) => item.shipName).sort()).toEqual(["Cutter", "Dragonfly Black"]);
-    expect(hangar.pledges.find((item) => item.shipName === "Cutter")).toMatchObject({
+    expect(hangar.pledges.map((item) => item.shipName).sort()).toEqual(["Aurora MR", "Avenger Titan"]);
+    expect(hangar.pledges.find((item) => item.shipName === "Avenger Titan")).toMatchObject({
       id: "100000008",
       value: 5100,
       buybackEligible: true,
@@ -51,7 +51,7 @@ describe("RSI hangar parser", () => {
       giftable: false,
     });
     expect(hangar.pledges.find((item) => item.id === "100000006")).toMatchObject({
-      shipName: "Dragonfly Black",
+      shipName: "Aurora MR",
       value: 0,
       buybackEligible: false,
       insurance: "LTI",
@@ -69,20 +69,20 @@ describe("RSI hangar parser", () => {
     expect(buybackHtml).toContain("pagesize=10");
     const parsed = parseHangarHtml(buybackHtml);
     expect(parsed.pledges.map((item) => item.shipName)).toEqual([
-      "Ironclad Assault",
-      "Corsair",
-      "Perseus",
-      "Galaxy",
-      "Constellation Mk V Centaurus",
+      "Cutlass Black",
+      "Freelancer",
+      "Prospector",
+      "Constellation Taurus",
+      "Cutter",
     ]);
     expect(parsed.pledges.every((item) => item.value === null && item.inBuyback)).toBe(true);
     expect(parsed.upgrades).toEqual([
       expect.objectContaining({
         id: "100000099",
-        fromShip: "Gladius",
-        toShip: "L-21 Wolf",
-        fromShipId: "60",
-        toShipId: "302",
+        fromShip: "Freelancer",
+        toShip: "Prospector",
+        fromShipId: "16",
+        toShipId: "109",
         value: null,
         priceStatus: "unknown",
         shipIdSource: "catalog",

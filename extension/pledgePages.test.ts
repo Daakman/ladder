@@ -79,17 +79,17 @@ describe("pledge page sync", () => {
     expect(calls.every((url) => !url.includes("/en/account/pledges"))).toBe(true);
     expect(calls.slice(0, 3).every((url) => !new URL(url).searchParams.has("pagesize"))).toBe(true);
     expect(gaps).toEqual([PAGE_GAP_MS, PAGE_GAP_MS, PAGE_GAP_MS, PAGE_GAP_MS]);
-    expect(result.hangar.pledges.map((item) => item.shipName).sort()).toEqual(["Cutter", "Dragonfly Black", "Mustang Alpha"]);
+    expect(result.hangar.pledges.map((item) => item.shipName).sort()).toEqual(["Aurora Mk I MR", "Avenger Titan", "Mustang Alpha"]);
     expect(result.hangar.upgrades.map((item) => [item.fromShip, item.toShip])).toEqual([
-      ["RAFT", "Vulcan"],
-      ["Hull B", "Vanguard Harbinger"],
-      ["Hull B", "Vanguard Harbinger"],
-      ["Hull B", "Vanguard Harbinger"],
-      ["Dragonfly Black", "100i"],
-      ["Vanguard Warden", "M80"],
+      ["Aurora Mk I MR", "Avenger Titan"],
+      ["Cutlass Black", "Freelancer"],
+      ["Cutlass Black", "Freelancer"],
+      ["Cutlass Black", "Freelancer"],
+      ["Prospector", "Constellation Mk IV Taurus"],
+      ["Avenger Titan", "Cutlass Black"],
     ]);
-    expect(result.buyback.pledges.map((item) => item.shipName)).toContain("Corsair");
-    expect(result.buyback.upgrades.map((item) => [item.fromShip, item.toShip, item.value])).toEqual([["Gladius", "L-21 Wolf", null]]);
+    expect(result.buyback.pledges.map((item) => item.shipName)).toContain("Prospector");
+    expect(result.buyback.upgrades.map((item) => [item.fromShip, item.toShip, item.value])).toEqual([["Freelancer", "Prospector", null]]);
     expect(result.counts).toEqual({ ships: 3, ccus: 6, buybacks: 6 });
     expect(result.steps.some((step) => step.step === "fetch hangar page 1" && step.httpStatus === 200)).toBe(true);
   });

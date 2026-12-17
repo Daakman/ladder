@@ -30,10 +30,11 @@ describe("hangar panel rows", () => {
     expect(counts.ccus).toBeGreaterThan(0);
     expect(counts.buybacks).toBeGreaterThan(0);
     expect(filterHangarRows(rows, "ships").every((row) => row.category === "ships")).toBe(true);
-    expect(filterHangarRows(rows, "ccus").map((row) => row.name)).toContain("RAFT → Vulcan");
-    expect(filterHangarRows(rows, "buybacks").map((row) => row.name)).toContain("Corsair");
-    expect(filterHangarRows(rows, "ships").map((row) => row.name)).toContain("Cutter");
-    expect(filterHangarRows(rows, "ships").map((row) => row.name)).not.toContain("Corsair");
+    expect(filterHangarRows(rows, "ccus").map((row) => row.name)).toContain("Aurora Mk I MR → Avenger Titan");
+    expect(filterHangarRows(rows, "ccus").some((row) => row.name === "Cutlass Black → Freelancer" && row.priceShifted)).toBe(true);
+    expect(filterHangarRows(rows, "buybacks").map((row) => row.name)).toContain("Prospector");
+    expect(filterHangarRows(rows, "ships").map((row) => row.name)).toContain("Aurora Mk I MR");
+    expect(filterHangarRows(rows, "ships").map((row) => row.name)).not.toContain("Prospector");
   });
 
   it("sorts by name and by value, leaving a missing value last", () => {
