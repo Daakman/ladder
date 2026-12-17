@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { type JointTarget } from "../domain/jointPlan";
 import { formatUsd } from "../domain/money";
 import { shipForSale } from "../domain/sale";
@@ -26,6 +27,7 @@ type PlanPanelProps = {
   onPledge: (pledge: HangarPledge) => void;
   onShip: (shipId: string) => void;
   onTarget: (shipId: string | null) => void;
+  onClearStart: () => void;
 };
 
 function blankTarget(): JointTarget {
@@ -35,6 +37,7 @@ function blankTarget(): JointTarget {
 export type { PlanPanelProps };
 
 export function PlanPanel(props: PlanPanelProps) {
+  const [includeBuybackShips, setIncludeBuybackShips] = useState(false);
   const hangarPledges = props.pledges.filter((pledge) => pledge.shipName);
   const choosingBest = props.optimizePledge && props.startSource !== "catalog" && hangarPledges.length > 0;
   const chosenPledge = !choosingBest && props.startPledgeId ? hangarPledges.find((pledge) => pledge.id === props.startPledgeId) ?? null : null;
@@ -74,6 +77,17 @@ export function PlanPanel(props: PlanPanelProps) {
               />
               From my hangar
             </label>
+            {source === "hangar" ? (
+              <label className="check nested" htmlFor="include-buyback-ships">
+                <input
+                  id="include-buyback-ships"
+                  type="checkbox"
+                  checked={includeBuybackShips}
+                  onChange={(event) => setIncludeBuybackShips(event.target.checked)}
+                />
+                Include buy-backs
+              </label>
+            ) : null}
             <label>
               <input
                 id="start-source-catalog"
@@ -89,12 +103,14 @@ export function PlanPanel(props: PlanPanelProps) {
             <StartSelect
               pledges={hangarPledges}
               ships={props.ships}
+              includeBuybacks={includeBuybackShips}
               mode={mode}
               pledgeId={chosenPledge?.id ?? null}
               shipId={null}
               onBest={props.onBest}
               onPledge={props.onPledge}
               onShip={(ship) => props.onShip(ship.id)}
+              onUnavailable={props.onClearStart}
             />
           ) : (
             <ShipSelect
@@ -168,7 +184,7 @@ export function PlanPanel(props: PlanPanelProps) {
             />
             Include buy-back CCUs in the chain
           </label>
-          <p className="hint">Hangar and buy-back ships are both listed above. Buy-back CCUs stay out until you include them, or until you start from a buy-back ship.</p>
+          <p className="hint">Buy-back ships appear in From my hangar only when Include buy-backs is on. Buy-back CCUs stay out of the chain until you include them, or until you start from a buy-back ship.</p>
         </>
       ) : (
         <p className="hint">Build Entire Fleet always uses hangar ships, buy-back ships, hangar CCUs, and buy-back CCUs.</p>

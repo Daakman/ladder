@@ -187,6 +187,7 @@ textarea { resize: vertical; }
 .menu button {
   width: 100%;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   text-align: left;
@@ -194,8 +195,11 @@ textarea { resize: vertical; }
   color: var(--text);
   border: 0;
   border-radius: 8px;
+  min-height: 44px;
   padding: 8px;
 }
+
+.menu button > span { min-width: 0; }
 
 .menu button strong, .menu button small { display: block; }
 .menu button small { color: var(--muted); font-weight: 400; }
@@ -224,6 +228,13 @@ textarea { resize: vertical; }
 .fleet-totals { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
 .toggle legend { padding: 0 4px; color: var(--muted); }
+
+#start-source .nested {
+  flex-basis: 100%;
+  align-items: center;
+  min-height: 44px;
+  margin: 0 0 4px 26px;
+}
 
 .totals {
   display: grid;

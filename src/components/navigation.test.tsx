@@ -151,6 +151,7 @@ function viewFor(view: ViewId, actions: { onSave: (name: string) => void; onOpen
         onPledge={() => undefined}
         onShip={() => undefined}
         onTarget={() => undefined}
+        onClearStart={() => undefined}
       />
     );
   }

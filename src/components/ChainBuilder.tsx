@@ -90,6 +90,7 @@ export function ChainBuilder(
             onPledge={props.onPledge}
             onShip={props.onShip}
             onTarget={props.onTarget}
+            onClearStart={props.onClearStart}
           />
           <details className="help">
             <summary>CCUs you can buy</summary>

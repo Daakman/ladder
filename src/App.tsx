@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useChainPlan } from "./app/useChainPlan";
 import { useHangarSync } from "./app/useHangarSync";
 import { usePriceCatalog } from "./app/usePriceCatalog";
@@ -119,6 +119,11 @@ export function App() {
     }
   }
 
+  const clearStart = useCallback(() => {
+    setOptimizePledge(false);
+    setStartPledgeId(null);
+    setStartId(null);
+  }, []);
   const rowsForCounts = pledges.length + owned.filter((item) => item.origin === "hangar").length;
   const shipCount = pledges.length;
   const ccuCount = owned.filter((item) => item.origin === "hangar").length;
@@ -256,6 +261,7 @@ export function App() {
               setStartId(id);
             }}
             onTarget={setTargetId}
+            onClearStart={clearStart}
           />
         ) : null}
         {view === "saved" ? (

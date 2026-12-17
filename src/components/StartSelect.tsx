@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { formatPlanningPrice, planningCosts } from "../domain/packShare";
+import { formatPlanningPrice, planningCosts, type PlanningCost } from "../domain/packShare";
+import { usablePledges } from "../domain/planChoices";
 import type { HangarPledge, Ship } from "../domain/types";
 
 type StartSelectProps = {
@@ -8,16 +9,29 @@ type StartSelectProps = {
   mode: "best" | "pledge" | "ship" | "none";
   pledgeId: string | null;
   shipId: string | null;
+  /** CCU-eligible buy-back hulls. Unchecked lists only the active hangar. */
+  includeBuybacks?: boolean;
   onBest: () => void;
   onPledge: (pledge: HangarPledge) => void;
   onShip: (ship: Ship) => void;
+  /** Called when the current start is a buy-back or ineligible hull that is no longer listed. */
+  onUnavailable?: () => void;
 };
+
+function rowDetail(pledge: HangarPledge, cost: PlanningCost | undefined): string {
+  const price = cost ? formatPlanningPrice(cost) : "";
+  if (pledge.inBuyback) {
+    const name = pledge.name !== pledge.shipName ? pledge.name : "";
+    return ["Buy-back", name, price].filter(Boolean).join(" · ");
+  }
+  return [pledge.name, price].filter(Boolean).join(" · ");
+}
 
 function shipOf(ships: Ship[], id: string): Ship | undefined {
   return ships.find((ship) => ship.id === id);
 }
 
-export function StartSelect(props: StartSelectProps) {
+export function StartSelect({ includeBuybacks = false, onUnavailable, ...props }: StartSelectProps) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -35,12 +49,20 @@ export function StartSelect(props: StartSelectProps) {
 
   const needle = query.trim().toLowerCase();
   const costs = useMemo(() => planningCosts(props.pledges, props.ships), [props.pledges, props.ships]);
+  const eligible = useMemo(
+    () => usablePledges(props.pledges.filter((pledge) => pledge.shipName), includeBuybacks),
+    [props.pledges, includeBuybacks],
+  );
   const pledges = useMemo(() => {
-    return props.pledges.filter((pledge) => {
+    return eligible.filter((pledge) => {
       if (!needle) return true;
       return `${pledge.shipName} ${pledge.name}`.toLowerCase().includes(needle);
     });
-  }, [props.pledges, needle]);
+  }, [eligible, needle]);
+  useEffect(() => {
+    if (!props.pledgeId || !onUnavailable) return;
+    if (!eligible.some((pledge) => pledge.id === props.pledgeId)) onUnavailable();
+  }, [eligible, props.pledgeId, onUnavailable]);
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: MouseEvent) => {
@@ -82,7 +104,7 @@ export function StartSelect(props: StartSelectProps) {
       {props.mode === "best" && !open ? <p className="hint">Ladder tries each hangar ship and keeps the chain that costs the least.</p> : null}
       {open ? (
         <ul className="menu" id={`${listId}-list`} role="listbox">
-              {props.pledges.length > 0 ? (
+              {eligible.length > 0 ? (
                 <li>
                   <button
                     type="button"
@@ -108,22 +130,14 @@ export function StartSelect(props: StartSelectProps) {
                     type="button"
                     role="option"
                     onMouseDown={(event) => event.preventDefault()}
-                    disabled={pledge.ccuEligible === false}
                     onClick={() => {
-                      if (pledge.ccuEligible === false) return;
                       props.onPledge(pledge);
                       close();
                     }}
                   >
                     <span>
                       <strong>{pledge.shipName}</strong>
-                      <small>
-                        {pledge.name}
-                        {cost ? ` · ${formatPlanningPrice(cost)}` : ""}
-                      </small>
-                    </span>
-                    <span className={`badge ${pledge.ccuEligible === false ? "buyback" : pledge.inBuyback ? "buyback" : "owned"}`}>
-                      {pledge.ccuEligible === false ? "Not CCU-eligible" : pledge.inBuyback ? "Buy-back" : "Hangar"}
+                      <small>{rowDetail(pledge, cost)}</small>
                     </span>
                   </button>
                 </li>
