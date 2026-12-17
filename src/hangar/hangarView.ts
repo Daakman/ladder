@@ -1,5 +1,5 @@
 import { formatUsd } from "../domain/money";
-import { allocateCents, describePackShare, hullBasis, isPackPledge, type ShareBasis } from "../domain/packShare";
+import { allocateCents, describePackShare, fillMissingWeights, hullBasis, isPackPledge, type ShareBasis } from "../domain/packShare";
 import { sumPledgeValues } from "../domain/pledgeValue";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
 
@@ -90,7 +90,7 @@ function sharesFor(pledges: HangarPledge[], ships: Ship[]): Map<string, ShipShar
   for (const group of groups.values()) {
     const melt = group.find((pledge) => pledge.value !== null)?.value ?? null;
     const pack = group.some((pledge) => isPackPledge(pledge, group.length));
-    const bases = group.map((pledge) => hullBasis(pledge, ships));
+    const bases = fillMissingWeights(group.map((pledge) => hullBasis(pledge, ships)));
     const starter = group.length === 1 && /\b(starter|game\s+package)\b/i.test(group[0]?.name ?? "");
     if (pack && melt !== null) {
       const split = allocateCents(melt, bases.map((basis) => basis.weight));

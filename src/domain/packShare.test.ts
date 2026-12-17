@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../bundledCatalog";
 import { hangarRows, pledgeValueLabel, pledgeValueTotal, savingsLabel, sortHangarRows } from "../hangar/hangarView";
+import { usablePledges } from "./planChoices";
 import { allocateCents } from "./packShare";
+import { referenceStandalonePrice } from "./referencePrices";
 import type { HangarPledge } from "./types";
 
 function ship(name: string) {
@@ -173,6 +175,72 @@ describe("pack ship costs", () => {
     expect(sortHangarRows(shipsOnly, "value", "asc").map((row) => row.value)).toEqual([2333, 4500, 4667]);
     expect(sortHangarRows(shipsOnly, "ccu", "desc").map((row) => row.ccuValue)).toEqual([6000, 3000, 3000]);
     expect(sortHangarRows(shipsOnly, "savings", "asc").map((row) => row.savings)).toEqual([-50, 22, 22]);
+  });
+
+  it("gives the Carrack expedition pack ship its standalone share, not a penny", () => {
+    expect(referenceStandalonePrice("  carrack   expedition with pisces expedition ")).toBe(64500);
+    const names = ["Carrack Expedition with Pisces Expedition", "Terrapin", "Nomad", "Gladiator", "Corsair"] as const;
+    const pledges: HangarPledge[] = names.map((name, index) => {
+      const found = bundledCatalog.ships.find((item) => item.name === name);
+      return {
+        id: `fleet-${index}`,
+        pledgeId: "fleet",
+        name: "Packs - Expedition Set",
+        shipId: found?.id ?? "",
+        shipName: name,
+        inBuyback: false,
+        buybackEligible: true,
+        upgraded: false,
+        value: index === 0 ? 90500 : null,
+        samePledge: index !== 0,
+        multiShip: true,
+        ccuEligible: found ? undefined : false,
+      };
+    });
+    const rows = hangarRows(pledges, [], bundledCatalog.ships);
+    expect(rows.map((row) => row.value)).toEqual([42921, 14640, 5323, 10980, 16636]);
+    expect(rows.reduce((sum, row) => sum + (row.value ?? 0), 0)).toBe(90500);
+    expect(pledgeValueTotal(pledges)).toBe(90500);
+    expect(pledgeValueLabel(rows[0]!)).toBe("~$429.21");
+    expect(rows[0]?.value ?? 0).toBeGreaterThan(40000);
+    expect(rows[0]?.ccuValue).toBe(64500);
+    expect(rows[0]?.savings).toBe(33);
+    expect(rows[0]?.tags).toContain("Not CCU-eligible");
+    expect(rows[0]?.packBasis).toBe("reference");
+    expect(rows[0]?.packNote).toContain("$645 standalone price");
+    expect(usablePledges(pledges, false).some((pledge) => pledge.shipName.startsWith("Carrack"))).toBe(false);
+  });
+
+  it("gives an unknown hull the average share instead of $0.01", () => {
+    const aurora = ship("Aurora Mk I MR");
+    const rows = hangarRows(
+      [
+        hull("k#1", "k", aurora.name, 6000),
+        {
+          id: "k#2",
+          pledgeId: "k",
+          name: "Packs - Hauler",
+          shipId: "",
+          shipName: "Mystery Hull",
+          inBuyback: false,
+          buybackEligible: true,
+          upgraded: false,
+          value: null,
+          samePledge: true,
+          multiShip: true,
+          ccuEligible: false,
+        },
+      ],
+      [],
+      bundledCatalog.ships,
+    );
+    expect(rows.map((row) => row.value)).toEqual([3000, 3000]);
+    expect(rows.map((row) => pledgeValueLabel(row))).toEqual(["~$30", "~$30"]);
+    expect(rows[1]?.ccuValue).toBeNull();
+    expect(rows[1]?.savings).toBeNull();
+    expect(savingsLabel(rows[1]!)).toBe("—");
+    expect(rows[1]?.packBasis).toBe("fallback");
+    expect(rows.every((row) => (row.value ?? 0) !== 1)).toBe(true);
   });
 
   it("gives every cent of an awkward split back to the pack", () => {

@@ -1,7 +1,8 @@
 import { normalizeInsurance, type ParsedHangar, type ParsedPledge, type ParsedUpgrade, type PriceStatus } from "../hangar/parseHangar";
 import { collapsePledgeValues } from "./pledgeValue";
 import { isPriceCatalog } from "./rsiCatalog";
-import { matchShip } from "./shipMatch";
+import { referenceStandalonePrice } from "./referencePrices";
+import { matchShip, normalizeName } from "./shipMatch";
 import type { AppliedUpgrade, HangarPledge, OwnedCcu, PriceCatalog, Ship } from "./types";
 
 export type HangarDiagnostics = {
@@ -201,6 +202,8 @@ export function parseTransfer(textValue: string): { hangar: ParsedHangar; prices
 }
 
 function resolveShip(name: string, explicitId: string | null, ships: Ship[], byId: Map<string, Ship>): Ship | null {
+  const exact = ships.find((ship) => normalizeName(ship.name) === normalizeName(name)) ?? null;
+  if (referenceStandalonePrice(name) !== null && !exact) return null;
   const named = matchShip(name, ships);
   if (explicitId && byId.has(explicitId)) {
     const identified = byId.get(explicitId) ?? null;

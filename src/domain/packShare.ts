@@ -1,11 +1,13 @@
 import { formatUsd } from "./money";
-import { matchShip } from "./shipMatch";
+import { referenceStandalonePrice } from "./referencePrices";
+import { matchShip, normalizeName } from "./shipMatch";
 import type { AppliedUpgrade, HangarPledge, Ship } from "./types";
 
-export type ShareBasis = "upgrade-log" | "catalog";
+export type ShareBasis = "upgrade-log" | "catalog" | "reference" | "fallback";
 
 export type HullBasis = {
   weight: number;
+  /** Price used for savings. Zero when the weight is only a pack average. */
   catalog: number;
   basis: ShareBasis;
   /** Set when this hull's weight includes an applied upgrade's paid cost. */
@@ -20,49 +22,64 @@ export function isPackPledge(pledge: { name: string; multiShip?: boolean; hullCo
 
 /**
  * Split a pack's melt into integer cents that add back to `total`.
- * Largest fractional remainders get the leftover cents. When the pack can
- * afford it, no hull is left at zero.
+ * Largest fractional remainders get the leftover cents.
+ * A zero weight stays zero. Callers replace a missing price before this runs.
+ * Giving that hull one leftover cent is what showed up as ~$0.01.
  */
 export function allocateCents(total: number, weights: number[]): number[] {
   const count = weights.length;
   if (count === 0) return [];
   if (total <= 0) return weights.map(() => 0);
-  const positive = weights.map((weight) => (weight > 0 ? weight : 0));
-  const base = positive.some((weight) => weight > 0) ? positive : weights.map(() => 1);
+  const base = weights.map((weight) => (weight > 0 ? weight : 0));
   const sum = base.reduce((totalWeight, weight) => totalWeight + weight, 0);
+  if (sum <= 0) return allocateCents(total, weights.map(() => 1));
   const exact = base.map((weight) => (total * weight) / sum);
   const shares = exact.map((value) => Math.floor(value));
   let left = total - shares.reduce((totalShare, share) => totalShare + share, 0);
   const order = exact
     .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
     .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
-  for (const item of order) {
-    if (left <= 0) break;
-    shares[item.index] += 1;
+  let cursor = 0;
+  while (left > 0 && order.length > 0) {
+    shares[order[cursor % order.length].index] += 1;
     left -= 1;
-  }
-  if (total >= count) {
-    for (let index = 0; index < count; index += 1) {
-      if (shares[index] > 0) continue;
-      let donor = 0;
-      for (let other = 1; other < count; other += 1) {
-        if (shares[other] > shares[donor]) donor = other;
-      }
-      if (shares[donor] <= 1) break;
-      shares[donor] -= 1;
-      shares[index] += 1;
-    }
+    cursor += 1;
   }
   return shares;
+}
+
+/** Missing prices take the average of the known weights, or an equal share when none are known. */
+export function fillMissingWeights(bases: HullBasis[]): HullBasis[] {
+  const known = bases.filter((basis) => basis.weight > 0);
+  const average = known.length > 0 ? Math.round(known.reduce((sum, basis) => sum + basis.weight, 0) / known.length) : 1;
+  return bases.map((basis) => {
+    if (basis.weight > 0) return basis;
+    return { ...basis, weight: Math.max(average, 1), basis: "fallback", catalog: 0, upgradeNote: null };
+  });
 }
 
 function shipByName(name: string, ships: Ship[]): Ship | null {
   return matchShip(name, ships);
 }
 
+function exactCatalogShip(name: string, ships: Ship[]): Ship | null {
+  const key = normalizeName(name);
+  return ships.find((ship) => normalizeName(ship.name) === key) ?? null;
+}
+
 /** Catalog price of the hull as it is now. The upgrade log can replace this as the melt weight. */
 export function hullBasis(pledge: HangarPledge, ships: Ship[]): HullBasis {
-  const current = (pledge.shipId ? ships.find((ship) => ship.id === pledge.shipId) : undefined) ?? shipByName(pledge.shipName, ships);
+  const reference = referenceStandalonePrice(pledge.shipName);
+  const exact = exactCatalogShip(pledge.shipName, ships);
+  if (reference !== null && !exact) {
+    return {
+      weight: reference,
+      catalog: reference,
+      basis: "reference",
+      upgradeNote: `${pledge.shipName} uses its ${formatUsd(reference)} standalone price`,
+    };
+  }
+  const current = exact ?? (pledge.shipId ? ships.find((ship) => ship.id === pledge.shipId) : undefined) ?? shipByName(pledge.shipName, ships);
   const catalog = current?.price ?? 0;
   const steps = pledge.appliedUpgrades ?? [];
   if (!current || steps.length === 0) return { weight: catalog, catalog, basis: "catalog", upgradeNote: null };
