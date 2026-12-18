@@ -1,4 +1,5 @@
 import { buildGraph } from "./edges";
+/** Older joint planner kept for tests. The builder screen uses planFleet. */
 import type { ApplyPlan, PlanStep } from "./applyPlan";
 import { edgeKey, shortestPath } from "./pathfind";
 import type { CustomOffer, Edge, HangarPledge, OwnedCcu, Route, Ship, WarbondEdition } from "./types";

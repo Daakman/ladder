@@ -24,6 +24,8 @@ export function CcusView(props: {
   onBuybackPrice: (id: string, cents: number | null) => void;
   onAddOwned: (item: OwnedCcu) => void;
   onDeleteOwned: (id: string) => void;
+  warnings?: string[];
+  onDismissWarnings?: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [chip, setChip] = useState<"all" | "hangar" | "buyback" | "custom" | "unpriced">("hangar");
@@ -96,6 +98,18 @@ export function CcusView(props: {
   return (
     <section id="view-ccus">
       <h2>CCUs</h2>
+      {props.warnings && props.warnings.length > 0 ? (
+        <div className="notice" id="ccu-import-notices">
+          <ul className="warnings">
+            {props.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+          <button type="button" onClick={props.onDismissWarnings}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
       <p className="lede">Hangar upgrades you already hold. Unpriced buy-backs ask for a price on the row.</p>
       <div className="chips" role="group" aria-label="CCU filters">
         {chips.map((item) => (

@@ -131,7 +131,11 @@ export function ChainBuilder(
           </details>
         </div>
         <div>
-          {props.planMode === "joint" && props.joint ? <FleetResults result={props.joint} /> : <PlanResults result={props.plan} />}
+          {props.planMode === "joint" && props.joint ? (
+            <FleetResults result={props.joint} pledges={props.pledges} goal={props.ownedAsZero ? "new-money" : "total"} />
+          ) : (
+            <PlanResults result={props.plan} goal={props.ownedAsZero ? "new-money" : "total"} />
+          )}
           <div className="save-bar">
             {props.note ? (
               <p id="save-confirmation" role="status">
@@ -154,7 +158,7 @@ export function ChainBuilder(
                     <input id="save-chain-name" value={name} onChange={(event) => setName(event.target.value)} />
                   </label>
                   <button id="save-chain" type="submit">
-                    Save chain
+                    {props.planMode === "joint" ? "Save fleet" : "Save chain"}
                   </button>
                   <button type="button" className="ghost" onClick={() => setNaming(false)}>
                     Cancel
@@ -169,7 +173,7 @@ export function ChainBuilder(
                     setNaming(true);
                   }}
                 >
-                  Save chain
+                  {props.planMode === "joint" ? "Save fleet" : "Save chain"}
                 </button>
               )
             ) : (
@@ -177,6 +181,16 @@ export function ChainBuilder(
             )}
           </div>
         </div>
+      </div>
+      <div className="builder-sticky">
+        <strong className="mono">
+          {props.planMode === "joint" && props.joint
+            ? formatUsd(props.ownedAsZero ? props.joint.newMoney : props.joint.totalCost)
+            : props.plan.best
+              ? formatUsd(props.ownedAsZero ? props.plan.best.newMoney : props.plan.best.totalCost)
+              : "—"}
+        </strong>
+        <a href={props.planMode === "joint" ? "#fleet-panel" : "#chain-panel"}>View chain</a>
       </div>
     </section>
   );

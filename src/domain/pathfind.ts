@@ -176,6 +176,64 @@ export function shortestPath(
   return null;
 }
 
+/** Every cheapest route from one start. One pass replaces a search per target. */
+export function routesFrom(graph: Map<string, Edge[]>, startId: string, banned: Set<string> = new Set()): Map<string, Route> {
+  const found = new Map<string, Route>();
+  if (!graph.has(startId)) return found;
+  const best = new Map<string, Metrics>();
+  const came = new Map<string, CameFrom>();
+  const settled = new Set<string>();
+  const heap = new MinHeap<QueueItem>(beforeQueue);
+  const start = { total: 0, hops: 0, rank: 0 };
+  best.set(startId, start);
+  heap.push({ shipId: startId, ...start });
+
+  while (heap.size) {
+    const current = heap.pop();
+    if (!current) break;
+    const known = best.get(current.shipId);
+    if (!known || current.total !== known.total || current.hops !== known.hops || current.rank !== known.rank) continue;
+    if (settled.has(current.shipId)) continue;
+    settled.add(current.shipId);
+    if (current.shipId !== startId) {
+      const steps: Step[] = [];
+      const seen = new Set<string>();
+      let cursor = current.shipId;
+      let broken = false;
+      while (cursor !== startId) {
+        if (seen.has(cursor)) {
+          broken = true;
+          break;
+        }
+        seen.add(cursor);
+        const link = came.get(cursor);
+        if (!link) {
+          broken = true;
+          break;
+        }
+        steps.push(toStep(link.edge));
+        cursor = link.edge.fromId;
+      }
+      if (!broken) {
+        steps.reverse();
+        found.set(current.shipId, { steps, total: current.total, hops: current.hops, rank: current.rank });
+      }
+    }
+    const onPath = shipsOnPath(came, current.shipId, startId);
+    for (const edge of graph.get(current.shipId) ?? []) {
+      if (edge.toId === edge.fromId || onPath.has(edge.toId)) continue;
+      if (banned.has(edgeKey(edge))) continue;
+      const next = { total: current.total + edge.cost, hops: current.hops + 1, rank: current.rank + edge.rank };
+      const previous = best.get(edge.toId);
+      if (previous && !betterMetrics(next, previous)) continue;
+      best.set(edge.toId, next);
+      came.set(edge.toId, { edge });
+      heap.push({ shipId: edge.toId, ...next });
+    }
+  }
+  return found;
+}
+
 function routeKey(route: Route): string {
   return route.steps.map((step) => edgeKey(step)).join("|");
 }

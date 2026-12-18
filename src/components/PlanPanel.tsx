@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { type JointTarget } from "../domain/jointPlan";
 import { formatUsd } from "../domain/money";
 import { shipForSale } from "../domain/sale";
@@ -37,7 +36,6 @@ function blankTarget(): JointTarget {
 export type { PlanPanelProps };
 
 export function PlanPanel(props: PlanPanelProps) {
-  const [includeBuybackShips, setIncludeBuybackShips] = useState(false);
   const hangarPledges = props.pledges.filter((pledge) => pledge.shipName);
   const choosingBest = props.optimizePledge && props.startSource !== "catalog" && hangarPledges.length > 0;
   const chosenPledge = !choosingBest && props.startPledgeId ? hangarPledges.find((pledge) => pledge.id === props.startPledgeId) ?? null : null;
@@ -52,7 +50,7 @@ export function PlanPanel(props: PlanPanelProps) {
   return (
     <section className="card" id="plan-panel">
       <h2>Plan</h2>
-      <fieldset className="toggle">
+      <fieldset className="toggle segmented">
         <legend>Mode</legend>
         <label>
           <input id="plan-mode-one" type="radio" name="plan-mode" checked={props.planMode === "one"} onChange={() => props.onPlanMode("one")} />
@@ -77,17 +75,6 @@ export function PlanPanel(props: PlanPanelProps) {
               />
               From my hangar
             </label>
-            {source === "hangar" ? (
-              <label className="check nested" htmlFor="include-buyback-ships">
-                <input
-                  id="include-buyback-ships"
-                  type="checkbox"
-                  checked={includeBuybackShips}
-                  onChange={(event) => setIncludeBuybackShips(event.target.checked)}
-                />
-                Include buy-backs
-              </label>
-            ) : null}
             <label>
               <input
                 id="start-source-catalog"
@@ -103,7 +90,7 @@ export function PlanPanel(props: PlanPanelProps) {
             <StartSelect
               pledges={hangarPledges}
               ships={props.ships}
-              includeBuybacks={includeBuybackShips}
+              includeBuybacks={props.useBuybacks}
               mode={mode}
               pledgeId={chosenPledge?.id ?? null}
               shipId={null}
@@ -159,7 +146,7 @@ export function PlanPanel(props: PlanPanelProps) {
           </button>
         </>
       )}
-      <fieldset className="toggle">
+      <fieldset className="toggle segmented">
         <legend>Calculation</legend>
         <label>
           <input id="goal-new-money" type="radio" name="owned-cost" checked={props.ownedAsZero} onChange={() => props.onOwnedAsZero(true)} />
@@ -173,22 +160,16 @@ export function PlanPanel(props: PlanPanelProps) {
       <p className="hint">
         Minimize new money spends as little new cash as possible and uses hangar CCUs you already paid for. Minimize total cost can buy a new CCU when an owned one makes the whole path more expensive.
       </p>
-      {props.planMode === "one" ? (
-        <>
-          <label className="check">
-            <input
-              id="include-buybacks"
-              type="checkbox"
-              checked={props.useBuybacks}
-              onChange={(event) => props.onUseBuybacks(event.target.checked)}
-            />
-            Include buy-back CCUs in the chain
-          </label>
-          <p className="hint">Buy-back ships appear in From my hangar only when Include buy-backs is on. Buy-back CCUs stay out of the chain until you include them, or until you start from a buy-back ship.</p>
-        </>
-      ) : (
-        <p className="hint">Build Entire Fleet always uses hangar ships, buy-back ships, hangar CCUs, and buy-back CCUs.</p>
-      )}
+      <label className="check">
+        <input
+          id="include-buybacks"
+          type="checkbox"
+          checked={props.useBuybacks}
+          onChange={(event) => props.onUseBuybacks(event.target.checked)}
+        />
+        Include buy-backs
+      </label>
+      <p className="hint">Covers buy-back ships and buy-back CCUs in Single Chain and Build Entire Fleet. They are tagged Buy-back in the ladder.</p>
     </section>
   );
 }

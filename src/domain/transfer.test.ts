@@ -195,4 +195,19 @@ describe("hangar transfer", () => {
     expect(priced.diagnostics?.pages?.hangar).toEqual({ seen: 79, last: 79 });
     expect(priced.diagnostics?.outcome).toBe("ok");
   });
+
+  it("rejects negative pledge and CCU prices", () => {
+    const parsed = parseTransfer(
+      JSON.stringify({
+        pledges: [{ ship: "Aurora Mk I MR", name: "Aurora", value: -500, id: "neg" }],
+        upgrades: [{ from: "Aurora Mk I MR", to: "300i", paid: -10, id: "bad" }],
+      }),
+    );
+    expect("error" in parsed).toBe(false);
+    if ("error" in parsed) return;
+    const imported = importHangar(parsed.hangar, ships);
+    expect(imported.pledges[0]?.value).toBeNull();
+    expect(imported.owned.find((item) => item.id === "bad")).toBeUndefined();
+    expect(imported.warnings.some((warning) => warning.includes("negative"))).toBe(true);
+  });
 });

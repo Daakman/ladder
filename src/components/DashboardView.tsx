@@ -35,6 +35,7 @@ export function DashboardView(props: {
   pledges: HangarPledge[];
   owned: OwnedCcu[];
   warnings: string[];
+  onDismissWarnings?: () => void;
   sync: SyncPhase;
   diagnostics: string | null;
   coverage: string | null;
@@ -62,6 +63,7 @@ export function DashboardView(props: {
   const [copied, setCopied] = useState(false);
   const [diagnosticsFallback, setDiagnosticsFallback] = useState<string | null>(null);
   const [dataOpen, setDataOpen] = useState(!loaded);
+  const [confirmClear, setConfirmClear] = useState(false);
   useEffect(() => {
     if (loaded) setDataOpen(false);
   }, [loaded]);
@@ -157,9 +159,8 @@ export function DashboardView(props: {
         </article>
       </div>
       <div id="sync-status" aria-live="polite">
-        {view.tone === "problem" || props.sync.phase === "error" || props.sync.phase === "signed-out" ? (
+        {props.sync.phase === "signed-out" || (props.sync.phase === "error" && props.shown > 0) ? (
           <p className="banner problem">
-            <strong>{view.title}</strong>
             {props.sync.phase === "signed-out" ? (
               <span>
                 Sign in at{" "}
@@ -208,6 +209,23 @@ export function DashboardView(props: {
           Refresh prices
         </button>
       </p>
+      {props.warnings.length > 0 ? (
+        <div className="notice" id="import-notices">
+          <p>
+            {props.warnings.length} import {props.warnings.length === 1 ? "notice" : "notices"}
+          </p>
+          <ul className="warnings">
+            {props.warnings.map((warning, index) => (
+              <li key={`${warning}-${index}`}>{warning}</li>
+            ))}
+          </ul>
+          {props.onDismissWarnings ? (
+            <button type="button" onClick={props.onDismissWarnings}>
+              Dismiss
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <details className="data-drawer" open={dataOpen} onToggle={(event) => setDataOpen((event.target as HTMLDetailsElement).open)}>
         <summary>Data & extension</summary>
         <div className="row-actions">
@@ -225,31 +243,37 @@ export function DashboardView(props: {
             />
           </label>
           <ExtensionDownload id="download-extension" />
-          <button
-            type="button"
-            className="ghost"
-            onClick={props.onClearHangar}
-            disabled={props.pledges.length === 0 && props.owned.every((item) => item.origin !== "hangar")}
-          >
-            Clear hangar
-          </button>
+          {confirmClear ? (
+            <>
+              <span>Erase the hangar?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmClear(false);
+                  props.onClearHangar();
+                }}
+              >
+                Confirm clear
+              </button>
+              <button type="button" className="ghost" onClick={() => setConfirmClear(false)}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => setConfirmClear(true)}
+              disabled={props.pledges.length === 0 && props.owned.every((item) => item.origin !== "hangar")}
+            >
+              Clear hangar
+            </button>
+          )}
         </div>
         {view.showSteps || props.outdated ? <ExtensionSteps /> : null}
         <p className="hint" id="xplorer-note">
           Hangar XPLORer can redraw the hangar on RSI. Ladder downloads RSI&apos;s own page, so that redraw is not what gets imported.
         </p>
-        {props.warnings.length > 0 ? (
-          <details className="import-notices" id="import-notices">
-            <summary>
-              {props.warnings.length} import {props.warnings.length === 1 ? "notice" : "notices"} — Show details
-            </summary>
-            <ul className="warnings">
-              {props.warnings.map((warning, index) => (
-                <li key={`${warning}-${index}`}>{warning}</li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
         <label className="stack" htmlFor="hangar-json">
           Paste JSON. Prices in the file are US cents.
           <textarea

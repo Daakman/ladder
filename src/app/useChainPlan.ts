@@ -61,8 +61,9 @@ export function useChainPlan(input: ChainInput) {
       targets: jointRows.flatMap((row) => (row.targetId ? [{ id: row.id, targetId: row.targetId }] : [])),
       goal,
       useEstimates: input.useStoreEstimates,
+      useBuybacks: input.useBuybacks,
     });
-  }, [planMode, jointRows, input.catalog, input.custom, input.owned, input.pledges, goal, input.useStoreEstimates]);
+  }, [planMode, jointRows, input.catalog, input.custom, input.owned, input.pledges, goal, input.useStoreEstimates, input.useBuybacks]);
   const plan = useMemo(
     () =>
       planUpgrade({
@@ -180,6 +181,7 @@ export function useChainPlan(input: ChainInput) {
         jointRows,
         startSource,
         goal,
+        useBuybacks: input.useBuybacks,
       },
     };
     setSavedChains((current) => [chain, ...current]);
@@ -195,6 +197,7 @@ export function useChainPlan(input: ChainInput) {
     setJointRows(chain.draft.jointRows);
     setStartSource(chain.draft.startSource ?? (chain.draft.startPledgeId ? "hangar" : chain.draft.startId ? "catalog" : "hangar"));
     if (chain.draft.goal) input.setOwnedAsZero(chain.draft.goal === "new-money");
+    if (typeof chain.draft.useBuybacks === "boolean") input.setUseBuybacks(chain.draft.useBuybacks);
     input.setView("builder");
     setBuilderNote(`Loaded “${chain.name}”.`);
   }

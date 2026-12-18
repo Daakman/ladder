@@ -228,8 +228,14 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       unnamedPacks.push(pledge.name || pledge.pledgeId);
       continue;
     }
+    let listed = pledge.value;
+    let priceStatus = pledge.priceStatus ?? (listed === null ? "unknown" : "known");
+    if (listed !== null && listed < 0) {
+      warnings.push(`“${pledge.shipName || pledge.name}” had a negative price. Ladder ignored that price.`);
+      listed = null;
+      priceStatus = "unknown";
+    }
     const ship = resolveShip(pledge.shipName, null, ships, byId);
-    const priceStatus = pledge.priceStatus ?? (pledge.value === null ? "unknown" : "known");
     if (pledge.inBuyback && priceStatus === "unknown") unknownBuybackShips += 1;
     if (!ship) {
       pledges.push({
@@ -241,7 +247,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
         inBuyback: pledge.inBuyback,
         buybackEligible: pledge.buybackEligible,
         upgraded: pledge.upgraded,
-        value: pledge.samePledge ? null : pledge.value,
+        value: pledge.samePledge ? null : listed,
         priceStatus: pledge.samePledge ? "known" : priceStatus,
         estimate: null,
         multiShip: pledge.multiShip,
@@ -265,7 +271,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       inBuyback: pledge.inBuyback,
       buybackEligible: pledge.buybackEligible,
       upgraded: pledge.upgraded,
-      value: pledge.samePledge ? null : pledge.value,
+      value: pledge.samePledge ? null : listed,
       priceStatus: pledge.samePledge ? "known" : priceStatus,
       estimate: null,
       multiShip: pledge.multiShip,
@@ -288,6 +294,10 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
     }
     if (from.id === to.id) continue;
     let paid: number | null = upgrade.priceStatus === "estimated" ? upgrade.estimate ?? null : upgrade.value;
+    if (paid !== null && paid < 0) {
+      warnings.push(`CCU “${upgrade.name}” had a negative price. Ladder left it out.`);
+      continue;
+    }
     let estimated = upgrade.priceStatus === "estimated";
     let unpriced = false;
     if (paid === null) {

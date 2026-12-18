@@ -51,11 +51,12 @@ const pledges: HangarPledge[] = [
 function Harness() {
   const [startPledgeId, setStartPledgeId] = useState<string | null>(null);
   const [startId, setStartId] = useState<string | null>(null);
+  const [useBuybacks, setUseBuybacks] = useState(false);
   return (
     <PlanPanel
       ships={ships}
       pledges={pledges}
-      useBuybacks={false}
+      useBuybacks={useBuybacks}
       ownedAsZero
       optimizePledge={false}
       startId={startId}
@@ -67,7 +68,7 @@ function Harness() {
       onStartSource={() => undefined}
       onPlanMode={() => undefined}
       onJointRows={() => undefined}
-      onUseBuybacks={() => undefined}
+      onUseBuybacks={setUseBuybacks}
       onOwnedAsZero={() => undefined}
       onBest={() => {
         setStartPledgeId(null);
@@ -118,7 +119,7 @@ describe("From my hangar dropdown", () => {
   }
 
   it("hides non-CCU ships and status pills until buy-backs are included", () => {
-    const checkbox = host.querySelector<HTMLInputElement>("#include-buyback-ships");
+    const checkbox = host.querySelector<HTMLInputElement>("#include-buybacks");
     expect(checkbox).not.toBeNull();
     expect(checkbox?.checked).toBe(false);
 
@@ -152,9 +153,9 @@ describe("From my hangar dropdown", () => {
     expect(input?.value).toContain("Cutter");
 
     act(() => {
-      host.querySelector<HTMLInputElement>("#include-buyback-ships")?.click();
+      host.querySelector<HTMLInputElement>("#include-buybacks")?.click();
     });
-    expect(host.querySelector<HTMLInputElement>("#include-buyback-ships")?.checked).toBe(false);
+    expect(host.querySelector<HTMLInputElement>("#include-buybacks")?.checked).toBe(false);
     expect(host.querySelector<HTMLInputElement>("#plan-panel input[role=combobox]")?.value).toBe("");
   });
 });

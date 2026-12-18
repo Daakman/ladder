@@ -31,7 +31,7 @@ export function App() {
   const [startId, setStartId] = useState<string | null>(saved.startId);
   const [startPledgeId, setStartPledgeId] = useState<string | null>(saved.startPledgeId);
   const [targetId, setTargetId] = useState<string | null>(saved.targetId);
-  const [warnings, setWarnings] = useState<string[]>([]);
+  const [warnings, setWarnings] = useState<string[]>(saved.notices);
   const [hangarSync, setHangarSync] = useState(saved.hangarSync);
   const [view, setView] = useState<ViewId>("dashboard");
 
@@ -94,9 +94,10 @@ export function App() {
       targetId,
       priceCache: prices.priceCache,
       hangarSync,
+      notices: warnings,
     };
     savePersisted(state);
-  }, [custom, owned, pledges, useBuybacks, useStoreEstimates, ownedAsZero, optimizePledge, startId, startPledgeId, targetId, prices.priceCache, hangarSync]);
+  }, [custom, owned, pledges, useBuybacks, useStoreEstimates, ownedAsZero, optimizePledge, startId, startPledgeId, targetId, prices.priceCache, hangarSync, warnings]);
 
   function onImportText(text: string) {
     const parsed = parseTransfer(text);
@@ -166,6 +167,7 @@ export function App() {
             pledges={pledges}
             owned={owned}
             warnings={warnings}
+            onDismissWarnings={() => setWarnings([])}
             sync={sync.syncPhase}
             diagnostics={sync.diagnostics}
             coverage={sync.coverage}
@@ -230,6 +232,8 @@ export function App() {
             }
             onAddOwned={(item) => setOwned((current) => [...current, item])}
             onDeleteOwned={(id) => setOwned((current) => current.filter((item) => item.id !== id))}
+            warnings={warnings}
+            onDismissWarnings={() => setWarnings([])}
           />
         ) : null}
         {view === "builder" ? (

@@ -10,7 +10,7 @@ function watch(page: Page): string[] {
   page.on("console", (message) => {
     if (message.type() !== "error") return;
     const text = message.text();
-    if (/favicon|live-prices/i.test(text)) return;
+    if (/favicon/i.test(text)) return;
     problems.push(text);
   });
   page.on("pageerror", (error) => {
@@ -57,6 +57,13 @@ async function reset(page: Page): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.route("**/api/live-prices**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: false }),
+    }),
+  );
   await reset(page);
 });
 
@@ -111,7 +118,30 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await expect(page.locator("#view-ships")).toContainText(heavyHangar.ltiName);
   await expectClean(page, problems);
 
+  await openTab(page, "builder");
+  const toggleElapsed = await page.evaluate(async () => {
+    const click = (selector: string) => {
+      const node = document.querySelector(selector);
+      if (node instanceof HTMLElement) node.click();
+    };
+    const start = performance.now();
+    click("#plan-mode-joint");
+    click("#include-buybacks");
+    click("#goal-total");
+    click("#goal-new-money");
+    click("#plan-mode-one");
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    return performance.now() - start;
+  });
+  expect(toggleElapsed).toBeLessThan(300);
+
   await openTab(page, "ccus");
+  if (isPhone(info)) {
+    const chipOverflow = await page.locator(".chips").evaluate((node) => node.scrollWidth <= node.clientWidth + 1);
+    expect(chipOverflow, "CCU filter chips overflow").toBe(true);
+  }
   await page.locator("#chip-ccu-all").click();
   await page.locator("#chip-ccu-hangar").click();
   await page.locator("#toggle-ccu-buyback").click();

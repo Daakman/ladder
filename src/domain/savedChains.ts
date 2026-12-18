@@ -32,6 +32,8 @@ export type SavedDraft = {
   startSource?: "hangar" | "catalog";
   /** Minimize new money, or count what owned CCUs cost. Older saves omit this. */
   goal?: "new-money" | "total";
+  /** Include buy-back ships and buy-back CCUs. Older saves omit this. */
+  useBuybacks?: boolean;
   jointRows: Array<{
     id: string;
     targetId: string | null;

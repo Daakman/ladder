@@ -14,11 +14,14 @@ function SavedRow({
   onDelete: (id: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [name, setName] = useState(chain.name);
   return (
     <article className="saved-chain" id={`saved-${chain.id}`}>
       <header>
-        <h3>{chain.name}</h3>
+        <h3>
+          {chain.name} <span className="badge">{chain.mode === "joint" ? "Fleet" : "Chain"}</span>
+        </h3>
         <p className="hint">Saved {formatWhen(chain.savedAt)}</p>
       </header>
       <p className="route">{chainRoute(chain)}</p>
@@ -75,9 +78,21 @@ function SavedRow({
             Rename
           </button>
         )}
-        <button type="button" className="ghost" id={`delete-chain-${chain.id}`} onClick={() => onDelete(chain.id)}>
-          Delete
-        </button>
+        {confirmDelete ? (
+          <>
+            <span>Delete this {chain.mode === "joint" ? "fleet" : "chain"}?</span>
+            <button type="button" id={`confirm-delete-${chain.id}`} onClick={() => onDelete(chain.id)}>
+              Confirm delete
+            </button>
+            <button type="button" className="ghost" onClick={() => setConfirmDelete(false)}>
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button type="button" className="ghost" id={`delete-chain-${chain.id}`} onClick={() => setConfirmDelete(true)}>
+            Delete
+          </button>
+        )}
       </div>
     </article>
   );

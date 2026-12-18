@@ -1,4 +1,5 @@
 import { buildGraph } from "./edges";
+import { rememberPlan } from "./planCache";
 import { findRoutes, shortestPath } from "./pathfind";
 import { planningCosts, type PlanningCost } from "./packShare";
 import { OFF_SALE_NOTE, shipForSale } from "./sale";
@@ -146,7 +147,29 @@ function betterPlan(next: ApplyPlan, current: ApplyPlan, goal: ChainGoal): boole
   return (next.pledge?.id ?? "").localeCompare(current.pledge?.id ?? "") < 0;
 }
 
+function upgradeKey(input: PlanInput): string {
+  return [
+    input.goal ?? "",
+    input.ownedAsZero ? "1" : "0",
+    input.useBuybacks ? "1" : "0",
+    input.catalogStart ? "1" : "0",
+    input.useEstimates ? "1" : "0",
+    input.targetId ?? "",
+    input.startId ?? "",
+    input.pledgeId ?? "",
+    input.ships.map((ship) => `${ship.id}:${ship.price}`).join(","),
+    input.pledges.map((pledge) => `${pledge.id}:${pledge.shipId}:${pledge.value ?? ""}:${pledge.inBuyback ? 1 : 0}`).join(","),
+    input.owned.map((item) => `${item.id}:${item.fromId}:${item.toId}:${item.paid}:${item.inBuyback ? 1 : 0}:${item.estimated ? 1 : 0}`).join(","),
+    input.warbonds.map((deal) => `${deal.shipId}:${deal.price}`).join(","),
+    input.custom.map((offer) => `${offer.id}:${offer.price}`).join(","),
+  ].join("\n");
+}
+
 export function planUpgrade(input: PlanInput): PlanResult {
+  return rememberPlan(upgradeKey(input), () => computeUpgrade(input));
+}
+
+function computeUpgrade(input: PlanInput): PlanResult {
   const ships = new Map(input.ships.map((ship) => [ship.id, ship]));
   const names = new Map(input.ships.map((ship) => [ship.id, ship.name]));
   if (!input.targetId) return { best: null, alternatives: [], note: null };

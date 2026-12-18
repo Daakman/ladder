@@ -25,6 +25,8 @@ export type Persisted = {
   targetId: string | null;
   priceCache: PriceCatalog | null;
   hangarSync: HangarSyncRecord | null;
+  /** Import warnings kept until the reader dismisses them. */
+  notices: string[];
 };
 
 export function emptyPersisted(): Persisted {
@@ -42,6 +44,7 @@ export function emptyPersisted(): Persisted {
     targetId: null,
     priceCache: null,
     hangarSync: null,
+    notices: [],
   };
 }
 
@@ -92,6 +95,7 @@ export function loadPersisted(): Persisted {
       targetId: typeof parsed.targetId === "string" ? parsed.targetId : null,
       priceCache: isPriceCatalog(parsed.priceCache) ? parsed.priceCache : null,
       hangarSync: isSyncRecord(parsed.hangarSync) ? parsed.hangarSync : null,
+      notices: Array.isArray(parsed.notices) ? parsed.notices.filter((item): item is string => typeof item === "string") : [],
     };
   } catch {
     return emptyPersisted();

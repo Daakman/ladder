@@ -1,9 +1,10 @@
 import type { ChainGoal, PlanStep } from "./applyPlan";
 import { buildGraph } from "./edges";
-import { edgeKey, shortestPath } from "./pathfind";
+import { rememberPlan } from "./planCache";
+import { edgeKey, routesFrom, shortestPath } from "./pathfind";
 import { planningCosts } from "./packShare";
 import { shipForSale } from "./sale";
-import type { CustomOffer, HangarPledge, OwnedCcu, Ship, WarbondEdition } from "./types";
+import type { CustomOffer, HangarPledge, OwnedCcu, Route, Ship, WarbondEdition } from "./types";
 
 export type StepOrigin = "Hangar" | "Buy-back" | "New purchase";
 
@@ -66,6 +67,30 @@ function rankMoney(money: Pick<FleetChain, "newMoney" | "credit" | "totalCost">,
   return goal === "new-money" ? money.newMoney + money.credit : money.totalCost;
 }
 
+function fleetKey(input: {
+  ships: Ship[];
+  warbonds: WarbondEdition[];
+  custom: CustomOffer[];
+  owned: OwnedCcu[];
+  pledges: HangarPledge[];
+  targets: FleetTarget[];
+  goal: ChainGoal;
+  useEstimates?: boolean;
+  useBuybacks?: boolean;
+}): string {
+  return [
+    input.goal,
+    input.useBuybacks === false ? "0" : "1",
+    input.useEstimates === true ? "1" : "0",
+    input.ships.map((ship) => `${ship.id}:${ship.price}`).join(","),
+    input.pledges.map((pledge) => `${pledge.id}:${pledge.shipId}:${pledge.value ?? ""}:${pledge.inBuyback ? 1 : 0}:${pledge.ccuEligible === false ? 0 : 1}`).join(","),
+    input.owned.map((item) => `${item.id}:${item.fromId}:${item.toId}:${item.paid}:${item.inBuyback ? 1 : 0}:${item.unpriced ? 1 : 0}:${item.estimated ? 1 : 0}`).join(","),
+    input.targets.map((target) => `${target.id}:${target.targetId}`).join(","),
+    input.warbonds.map((deal) => `${deal.shipId}:${deal.price}:${deal.skuId}`).join(","),
+    input.custom.map((offer) => `${offer.id}:${offer.fromId}:${offer.toId}:${offer.price}`).join(","),
+  ].join("\n");
+}
+
 export function planFleet(input: {
   ships: Ship[];
   warbonds: WarbondEdition[];
@@ -75,19 +100,38 @@ export function planFleet(input: {
   targets: FleetTarget[];
   goal: ChainGoal;
   useEstimates?: boolean;
+  useBuybacks?: boolean;
+}): FleetPlan {
+  return rememberPlan(fleetKey(input), () => computeFleet(input));
+}
+
+function computeFleet(input: {
+  ships: Ship[];
+  warbonds: WarbondEdition[];
+  custom: CustomOffer[];
+  owned: OwnedCcu[];
+  pledges: HangarPledge[];
+  targets: FleetTarget[];
+  goal: ChainGoal;
+  useEstimates?: boolean;
+  useBuybacks?: boolean;
 }): FleetPlan {
   const ships = new Map(input.ships.map((ship) => [ship.id, ship]));
   const names = new Map(input.ships.map((ship) => [ship.id, ship.name]));
+  const includeBuybacks = input.useBuybacks !== false;
+  const ownedForGraph = includeBuybacks ? input.owned : input.owned.filter((item) => !item.inBuyback);
   const graph = buildGraph({
     ships: input.ships,
     warbonds: input.warbonds,
     custom: input.custom,
-    owned: input.owned,
+    owned: ownedForGraph,
     ownedAsZero: input.goal === "new-money",
     useEstimates: true,
   });
   const hullCosts = planningCosts(input.pledges, input.ships);
-  const pledges = input.pledges.filter((pledge) => pledge.ccuEligible !== false && ships.has(pledge.shipId));
+  const pledges = input.pledges.filter(
+    (pledge) => pledge.ccuEligible !== false && ships.has(pledge.shipId) && (includeBuybacks || !pledge.inBuyback),
+  );
   const usedPledges = new Set<string>();
   const banned = new Set<string>();
   const starters = [...ships.values()].sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
@@ -105,12 +149,25 @@ export function planFleet(input: {
       continue;
     }
     let winner: { pledge: HangarPledge | null; start: Ship; source: FleetChain["startSource"]; steps: PlanStep[]; score: number } | null = null;
+    const tables = new Map<string, Map<string, Route>>();
+    const hulls = new Map<string, HangarPledge[]>();
     for (const pledge of pledges) {
       if (usedPledges.has(pledge.id)) continue;
-      const start = ships.get(pledge.shipId);
+      const group = hulls.get(pledge.shipId) ?? [];
+      group.push(pledge);
+      hulls.set(pledge.shipId, group);
+    }
+    for (const [shipId, group] of hulls) {
+      const start = ships.get(shipId);
       if (!start || target.price <= start.price) continue;
-      const route = shortestPath(graph, start.id, target.id, banned);
+      let table = tables.get(shipId);
+      if (!table) {
+        table = routesFrom(graph, shipId, banned);
+        tables.set(shipId, table);
+      }
+      const route = table.get(target.id);
       if (!route) continue;
+      for (const pledge of group) {
       const candidate = {
         pledge,
         start,
@@ -141,6 +198,7 @@ export function planFleet(input: {
         ? rankMoney(moneyOf(winner.steps, { source: winner.source, cost: bestHull }), input.goal)
         : Number.POSITIVE_INFINITY;
       if (score < bestScore) winner = { ...candidate, score };
+      }
     }
     let catalogWinner: { start: Ship; steps: PlanStep[]; score: number } | null = null;
     for (const start of starters) {

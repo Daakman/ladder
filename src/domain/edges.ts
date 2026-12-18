@@ -27,15 +27,22 @@ export type GraphInput = {
  * Standard hops between rising prices always exist. Their costs telescope,
  * so a chain of them equals one straight CCU.
  */
-export function buildGraph(input: GraphInput): Map<string, Edge[]> {
-  const byId = new Map(input.ships.map((ship) => [ship.id, ship]));
-  const graph = new Map<string, Edge[]>();
-  for (const ship of input.ships) graph.set(ship.id, []);
+let standardMemo: { key: string; lists: Map<string, readonly Edge[]> } | null = null;
 
-  for (const from of input.ships) {
-    const edges = graph.get(from.id);
+function standardKey(ships: Ship[]): string {
+  return ships.map((ship) => `${ship.id}:${ship.price}`).join("|");
+}
+
+/** Standard hops depend only on catalog prices, so toggles reuse this table. */
+function standardEdges(ships: Ship[]): Map<string, readonly Edge[]> {
+  const key = standardKey(ships);
+  if (standardMemo?.key === key) return standardMemo.lists;
+  const lists = new Map<string, Edge[]>();
+  for (const ship of ships) lists.set(ship.id, []);
+  for (const from of ships) {
+    const edges = lists.get(from.id);
     if (!edges) continue;
-    for (const to of input.ships) {
+    for (const to of ships) {
       if (to.price <= from.price) continue;
       edges.push({
         fromId: from.id,
@@ -47,6 +54,15 @@ export function buildGraph(input: GraphInput): Map<string, Edge[]> {
       });
     }
   }
+  standardMemo = { key, lists };
+  return lists;
+}
+
+export function buildGraph(input: GraphInput): Map<string, Edge[]> {
+  const byId = new Map(input.ships.map((ship) => [ship.id, ship]));
+  const shared = standardEdges(input.ships);
+  const graph = new Map<string, Edge[]>();
+  for (const ship of input.ships) graph.set(ship.id, [...(shared.get(ship.id) ?? [])]);
 
   for (const deal of input.warbonds) {
     const to = byId.get(deal.shipId);

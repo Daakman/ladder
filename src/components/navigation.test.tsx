@@ -296,6 +296,10 @@ describe("five views", () => {
     act(() => {
       host.querySelector<HTMLButtonElement>("#delete-chain-saved-1")?.click();
     });
+    expect(deleted).toBe(false);
+    act(() => {
+      host.querySelector<HTMLButtonElement>("#confirm-delete-saved-1")?.click();
+    });
     expect(deleted).toBe(true);
     expect(host.querySelector("#view-saved")?.textContent).toContain("Owned melt");
   });
