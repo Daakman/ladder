@@ -11,7 +11,9 @@ import { ShipsView } from "./components/ShipsView";
 import type { ViewId } from "./components/views";
 import { BUNDLED_EXTENSION_VERSION, isExtensionOutdated } from "./domain/extensionVersion";
 import { RSI_SHIP_UPGRADES_PAGE } from "./domain/rsiQuery";
+import { suggestNextChains } from "./domain/portfolio";
 import { loadPersisted, savePersisted, type Persisted } from "./domain/storage";
+import { hangarRows } from "./hangar/hangarView";
 import { importHangar, isLadderExport, parseTransfer } from "./domain/transfer";
 import type { CustomOffer, OwnedCcu } from "./domain/types";
 import type { SyncPhase } from "./hangar/syncTypes";
@@ -133,6 +135,14 @@ export function App() {
     setStartPledgeId(null);
     setStartId(null);
   }, []);
+  const suggestions = useMemo(
+    () => suggestNextChains({ ships: prices.catalog.ships, pledges, owned }),
+    [prices.catalog.ships, pledges, owned],
+  );
+  const shipRows = useMemo(
+    () => hangarRows(pledges, owned, prices.catalog.ships).filter((row) => row.kind === "ship" && !row.buyback),
+    [pledges, owned, prices.catalog.ships],
+  );
   const rowsForCounts = pledges.length + owned.filter((item) => item.origin === "hangar").length;
   const shipCount = pledges.length;
   const ccuCount = owned.filter((item) => item.origin === "hangar").length;
@@ -170,6 +180,8 @@ export function App() {
             onImportText={onImportText}
             onRefreshPrices={() => void prices.refreshPrices()}
             ships={prices.catalog.ships}
+            suggestions={suggestions}
+            shipRows={shipRows}
             savedChains={chain.savedChains}
             onPlanTarget={(targetId) => openBuilder(targetId)}
             onPlanChain={() => openBuilder(null)}

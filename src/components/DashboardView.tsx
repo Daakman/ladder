@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatUsd, formatWhen } from "../domain/money";
-import { suggestNextChains } from "../domain/portfolio";
+import type { PortfolioSuggestions } from "../domain/portfolio";
 import type { SavedChain } from "../domain/savedChains";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
-import { hangarRows, pledgeValueTotal } from "../hangar/hangarView";
+import { pledgeValueTotal, type HangarRow } from "../hangar/hangarView";
 import { describeSync, type SyncView } from "../hangar/syncCopy";
 import type { SyncPhase } from "../hangar/syncTypes";
 
@@ -50,6 +50,8 @@ export function DashboardView(props: {
   onRefreshPrices: () => void;
   checkingPrices: boolean;
   ships?: Ship[];
+  suggestions?: PortfolioSuggestions;
+  shipRows?: HangarRow[];
   savedChains?: SavedChain[];
   onPlanTarget?: (targetId: string) => void;
   onPlanChain?: () => void;
@@ -66,14 +68,8 @@ export function DashboardView(props: {
   const view: SyncView = describeSync(props.sync, props.shown);
   const syncing = props.sync.phase === "syncing";
   const syncedAt = props.sync.phase === "synced" ? formatWhen(props.sync.at) : null;
-  const suggestions = useMemo(
-    () => suggestNextChains({ ships: props.ships ?? [], pledges: props.pledges, owned: props.owned }),
-    [props.ships, props.pledges, props.owned],
-  );
-  const shipRows = useMemo(
-    () => hangarRows(props.pledges, props.owned, props.ships ?? []).filter((row) => row.kind === "ship" && !row.buyback),
-    [props.pledges, props.owned, props.ships],
-  );
+  const suggestions = props.suggestions ?? { ownedSavings: 0, chains: [] };
+  const shipRows = props.shipRows ?? [];
   const ccuValue = shipRows.reduce((sum, row) => sum + (row.ccuValue ?? 0), 0);
   const knownSavings = shipRows.reduce((sum, row) => {
     if (row.value === null || row.ccuValue === null || row.ccuValue === undefined) return sum;
