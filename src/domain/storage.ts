@@ -87,7 +87,7 @@ export function loadPersisted(): Persisted {
       owned: Array.isArray(parsed.owned) ? parsed.owned.filter(isOwned) : [],
       pledges: Array.isArray(parsed.pledges) ? parsed.pledges.filter(isPledge) : [],
       useBuybacks: parsed.useBuybacks === true,
-      useStoreEstimates: parsed.useStoreEstimates === true,
+      useStoreEstimates: parsed.useStoreEstimates !== false,
       ownedAsZero: parsed.ownedAsZero !== false,
       optimizePledge: parsed.optimizePledge === true,
       startId: typeof parsed.startId === "string" ? parsed.startId : null,

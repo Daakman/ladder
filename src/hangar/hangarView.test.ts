@@ -189,4 +189,37 @@ describe("hangar panel rows", () => {
     expect(pledgeValueLabel(hidden.find((row) => row.id === "ccu-gap")!)).toBe("Unknown");
     expect(hidden.filter((row) => row.buyback && row.value === null)).toHaveLength(2);
   });
+
+  it("keeps a warbond buy-back in the buy-back and unpriced filters", () => {
+    const ships = [
+      { id: "from", name: "From", manufacturer: "", focus: null, status: null, price: 4000 },
+      { id: "to", name: "To", manufacturer: "", focus: null, status: null, price: 9000 },
+    ];
+    const owned = [
+      { id: "wb", fromId: "from", toId: "to", paid: 2000, origin: "hangar" as const, inBuyback: true, estimated: true, warbond: true, label: "Warbond" },
+    ];
+    const rows = hangarRows([], owned, ships, { useRetailEstimates: false });
+    const buyback = filterCcuRows(rows, { buyback: true, warbond: false, standard: false, priceShifted: false, query: "" });
+    expect(buyback.map((row) => row.id)).toEqual(["ccu-wb"]);
+    expect(countCcuBuybacks(rows)).toBe(buyback.length);
+    expect(buyback.every((row) => row.value === null)).toBe(true);
+    const priced = hangarRows([], owned, ships, { useRetailEstimates: true });
+    expect(pledgeValueLabel(priced[0]!)).toBe("$20");
+    expect(priced[0]?.value).toBeGreaterThanOrEqual(0);
+  });
+
+  it("labels an inverted catalog gap and clamps the buy-back price at $0", () => {
+    const ships = [
+      { id: "hull", name: "Hull B", manufacturer: "", focus: null, status: null, price: 20000 },
+      { id: "hornet", name: "F7C-R Hornet Tracker", manufacturer: "", focus: null, status: null, price: 7000 },
+    ];
+    const owned = [
+      { id: "inv", fromId: "hull", toId: "hornet", paid: 0, origin: "hangar" as const, inBuyback: true, estimated: true, label: "Inverted" },
+    ];
+    const row = hangarRows([], owned, ships, { useRetailEstimates: true })[0];
+    expect(pledgeValueLabel(row!)).toBe("$0");
+    expect(row?.value).toBe(0);
+    expect(ccuValueLabel(row!)).toBe("-$130");
+    expect(row?.tags).toContain("Price shifted");
+  });
 });

@@ -298,10 +298,13 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
       upgrades: [
         { id: "up", from: "Aurora Mk I MR", to: "300i", inBuyback: true },
         { id: "down", from: "300i", to: "Aurora Mk I MR", inBuyback: true },
+        { id: "wb", from: "Aurora Mk I MR", to: "300i", inBuyback: true, warbond: true, name: "Warbond Aurora to 300i" },
       ],
     }),
   );
   await page.getByRole("button", { name: "Import paste" }).click();
+  await openTab(page, "ccus");
+  await expect(page.locator("#use-store-estimates")).toBeChecked();
   await openTab(page, "ships");
   await page.locator("#toggle-buyback-ships").click();
   const ship = page.locator(".ship-row", { hasText: "Aurora Mk I MR" });
@@ -317,11 +320,13 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
 
   await openTab(page, "ccus");
   await page.locator("#toggle-ccu-buyback").click();
-  const priced = page.locator(".ccu-row", { hasText: "Aurora Mk I MR → 300i" });
+  const priced = page.locator(".ccu-row", { hasText: "Aurora Mk I MR → 300i" }).filter({ hasNotText: "Warbond" });
   const zero = page.locator(".ccu-row", { hasText: "300i → Aurora Mk I MR" });
+  const warbond = page.locator(".ccu-row", { hasText: "Warbond" });
   await expect(priced).toContainText("Store estimate");
   await expect(priced).not.toContainText("Unknown");
   await expect(zero).toContainText("$0");
+  await expect(warbond).toBeVisible();
   await expect(page.locator("#ccu-estimate-notice")).toBeVisible();
   const badge = await page.locator("#toggle-ccu-buyback").innerText();
   const rows = await page.locator(".ccu-row").count();
@@ -329,6 +334,8 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   await page.locator("#chip-ccu-unpriced").click();
   await expect(page.locator(".ccu-row")).toHaveCount(0);
   await page.locator("#use-store-estimates").uncheck();
+  await page.locator("#chip-ccu-unpriced").click();
+  await expect(warbond).toBeVisible();
   await page.locator("#toggle-ccu-buyback").click();
   await expect(priced).toContainText("Unknown");
   await expect(page.locator("#ccu-estimate-notice")).toHaveCount(0);

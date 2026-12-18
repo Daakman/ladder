@@ -59,4 +59,12 @@ describe("local storage", () => {
     setItem.mockRestore();
     expect(loadPersisted().startId).toBe("4");
   });
+
+  it("turns retail estimates on until the reader saves them off", () => {
+    expect(emptyPersisted().useStoreEstimates).toBe(true);
+    savePersisted({ ...emptyPersisted(), useStoreEstimates: false });
+    expect(loadPersisted().useStoreEstimates).toBe(false);
+    localStorage.setItem("ladder.v1", JSON.stringify({ version: 1, custom: [], owned: [], pledges: [] }));
+    expect(loadPersisted().useStoreEstimates).toBe(true);
+  });
 });

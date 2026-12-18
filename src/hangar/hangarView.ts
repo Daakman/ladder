@@ -125,11 +125,12 @@ export function hangarRows(
     const gap = Math.max(0, to.price - from.price);
     const priceShifted = !item.inBuyback && to.price <= from.price;
     const tags = rowTags(item);
-    if (priceShifted) tags.push("Price shifted");
+    if (priceShifted || to.price < from.price) tags.push("Price shifted");
     const ccuValue = to.price - from.price;
     const userEntered = !item.unpriced && item.estimated !== true;
     const showEstimate = item.inBuyback && !userEntered && useRetailEstimates && (item.estimated === true || item.paid === 0);
-    const pledgeValue = userEntered ? item.paid : showEstimate ? (item.estimated ? item.paid : gap) : item.inBuyback ? null : item.unpriced ? null : item.paid;
+    const rawPledge = userEntered ? item.paid : showEstimate ? (item.estimated ? item.paid : gap) : item.inBuyback ? null : item.unpriced ? null : item.paid;
+    const pledgeValue = rawPledge === null ? null : Math.max(0, rawPledge);
     rows.push({
       id: `ccu-${item.id}`,
       category: item.inBuyback ? "buybacks" : "ccus",
@@ -202,7 +203,7 @@ export function filterCcuRows(
     const warbond = row.warbond === true || row.tags.includes("Warbond");
     const priceShifted = row.priceShifted === true || row.tags.includes("Price shifted");
     const standard = !buyback && !warbond && !priceShifted;
-    if (buyback && !options.buyback) return false;
+    if (buyback) return options.buyback && matchesQuery(row, options.query);
     if (warbond && !options.warbond) return false;
     if (priceShifted && !options.priceShifted) return false;
     if (standard && !options.standard) return false;
