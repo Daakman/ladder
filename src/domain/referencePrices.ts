@@ -29,6 +29,14 @@ const STANDALONE_PRICES: ReadonlyArray<readonly [string, number]> = [
   ["Hull E", 75000],
   ["Sabre Raven", 20000],
   ["Mustang Omega", 5500],
+  ["Pulse", 2500],
+  ["Pulse LX", 3500],
+  ["ATLS", 4000],
+  ["ATLS GEO", 5500],
+  ["MPUV Tractor", 4000],
+  ["Ursa Medivac", 5000],
+  ["Ursa Rover Fortuna", 5500],
+  ["P-72 Archimedes Emerald", 4000],
 ];
 
 /** Wording that is the same hull as a name above, after normalizeName. */
@@ -36,6 +44,7 @@ const PRICE_ALIASES: ReadonlyArray<readonly [string, string]> = [
   ["Carrack Expedition w/ Pisces Expedition", "Carrack Expedition with Pisces Expedition"],
   ["Carrack Expedition with C8X Pisces Expedition", "Carrack Expedition with Pisces Expedition"],
   ["Carrack Expedition w/C8X Pisces", "Carrack Expedition with Pisces Expedition"],
+  ["F7A Mk II", "F7A Hornet Mk II"],
 ];
 
 const BY_KEY = new Map<string, number>();

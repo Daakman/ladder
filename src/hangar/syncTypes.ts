@@ -37,7 +37,7 @@ export function syncDiagnostics(value: unknown): SyncDiagnostic[] {
 }
 
 export type SyncProgress = {
-  section: "hangar" | "buy-back";
+  section: "hangar" | "buy-back" | "billing";
   page: number;
   last: number | null;
 };

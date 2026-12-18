@@ -71,6 +71,8 @@ test("empty dashboard, brand, and navigation stay clean", async ({ page }, info)
   const problems = watch(page);
   await reset(page);
   await expect(page.getByRole("button", { name: "Sync hangar" })).toBeVisible();
+  await expect(page.locator("#include-billing")).toBeChecked();
+  await expect(page.locator("#billing-privacy")).toContainText("order ids are discarded");
   await expect(page.locator("#hangar-json")).toBeVisible();
   await expect(page.locator(".data-drawer")).toHaveJSProperty("open", true);
   if (isPhone(info)) {
@@ -327,7 +329,9 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   await expect(priced).not.toContainText("Unknown");
   await expect(zero).toContainText("$0");
   await expect(warbond).toBeVisible();
-  await expect(page.locator("#ccu-estimate-notice")).toBeVisible();
+  await expect(page.locator("#ccu-buyback-note")).toContainText("Melted CCUs buy back at the current retail price difference.");
+  await expect(page.locator("#ccu-estimate-notice")).toHaveCount(0);
+  await expect(page.getByText(/use the current retail price difference as a store estimate/)).toHaveCount(0);
   const badge = await page.locator("#toggle-ccu-buyback").innerText();
   const rows = await page.locator(".ccu-row").count();
   expect(badge).toContain(String(rows));
@@ -338,6 +342,48 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   await expect(warbond).toBeVisible();
   await page.locator("#toggle-ccu-buyback").click();
   await expect(priced).toContainText("Unknown");
+  await expect(page.locator("#ccu-buyback-note")).toBeVisible();
   await expect(page.locator("#ccu-estimate-notice")).toHaveCount(0);
+  await expectClean(page, problems);
+});
+
+test("a saved hangar drops the old buy-back notice and prices a blank hull", async ({ page }) => {
+  const problems = watch(page);
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "ladder.v1",
+      JSON.stringify({
+        version: 1,
+        custom: [],
+        owned: [],
+        pledges: [
+          {
+            id: "f8",
+            name: "F8C Lightning",
+            shipId: "",
+            shipName: "F8C Lightning",
+            inBuyback: true,
+            buybackEligible: true,
+            upgraded: false,
+            value: null,
+            priceStatus: "unknown",
+          },
+        ],
+        notices: [
+          "1 buy-back CCU uses the current retail price difference as a store estimate (not your paid price). Enter the price you paid on the row if you bought it for less.",
+        ],
+        useStoreEstimates: true,
+        includeBilling: true,
+      }),
+    );
+  });
+  await page.reload();
+  await expect(page.locator("#import-notices")).toHaveCount(0);
+  await expect(page.getByText(/retail price difference as a store estimate/)).toHaveCount(0);
+  await openTab(page, "ships");
+  await page.locator("#toggle-buyback-ships").click();
+  const row = page.locator(".ship-row", { hasText: "F8C Lightning" });
+  await expect(row).toContainText("Store estimate");
+  await expect(row).toContainText("$300");
   await expectClean(page, problems);
 });

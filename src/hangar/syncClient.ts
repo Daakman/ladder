@@ -21,7 +21,7 @@ export function fromThisPage(
 function readProgress(value: unknown): SyncProgress | undefined {
   if (!value || typeof value !== "object") return undefined;
   const progress = value as { section?: unknown; page?: unknown; last?: unknown };
-  if (progress.section !== "hangar" && progress.section !== "buy-back") return undefined;
+  if (progress.section !== "hangar" && progress.section !== "buy-back" && progress.section !== "billing") return undefined;
   if (typeof progress.page !== "number") return undefined;
   return { section: progress.section, page: progress.page, last: typeof progress.last === "number" ? progress.last : null };
 }
@@ -58,6 +58,7 @@ export function cancelHangarSync(): void {
 export function requestHangarSync(options?: {
   pingMs?: number;
   syncMs?: number;
+  includeBilling?: boolean;
   onProgress?: (progress: SyncProgress) => void;
 }): Promise<HangarSyncResult> {
   const pingMs = options?.pingMs ?? 800;
@@ -81,7 +82,10 @@ export function requestHangarSync(options?: {
         else finish({ status: "error", message: "The extension returned a hangar Ladder could not read." });
       };
       window.addEventListener("message", onMessage);
-      window.postMessage({ source: REQUEST, type: "sync-hangar" }, window.location.origin);
+      window.postMessage(
+        { source: REQUEST, type: "sync-hangar", includeBilling: options?.includeBilling !== false },
+        window.location.origin,
+      );
       window.setTimeout(
         () => finish({ status: "error", message: "The extension didn't finish the sync. Reload it, then try Sync hangar again." }),
         syncMs,

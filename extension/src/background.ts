@@ -48,14 +48,17 @@ function trustedSender(sender: chrome.runtime.MessageSender): boolean {
 }
 
 let syncTabId: number | undefined;
+let includeBilling = true;
 
 const syncHangar = createSyncGate(async (): Promise<SyncBody & { diagnostics: SyncDiagnostic[] }> => {
   const tabId = syncTabId;
+  const withBilling = includeBilling;
   let controller: AbortController | null = null;
   try {
     controller = new AbortController();
     activeSync = controller;
     const result = await syncAllPledgePages(fetchRsiGet, {
+      includeBilling: withBilling,
       signal: controller.signal,
       onProgress: (progress: SyncProgress) => {
         if (tabId === undefined) return;
@@ -148,6 +151,7 @@ chrome.runtime.onMessage.addListener((message: { type?: string }, sender, sendRe
     return true;
   }
   if (message?.type === "sync-hangar") {
+    includeBilling = (message as { includeBilling?: boolean }).includeBilling !== false;
     syncTabId = sender.tab?.id;
     void syncHangar().then(sendResponse, (error: unknown) => {
       sendResponse({

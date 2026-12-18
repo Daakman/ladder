@@ -44,6 +44,8 @@ export function DashboardView(props: {
   counts: { ships: number; ccus: number; buybacks: number };
   priceStatus: string;
   priceNote: string | null;
+  includeBilling?: boolean;
+  onIncludeBilling?: (value: boolean) => void;
   onSync: () => void;
   onCancelSync?: () => void;
   onImportText: (text: string) => void;
@@ -102,6 +104,18 @@ export function DashboardView(props: {
           ) : null}
         </div>
       </div>
+      <label className="check">
+        <input
+          id="include-billing"
+          type="checkbox"
+          checked={props.includeBilling !== false}
+          onChange={(event) => props.onIncludeBilling?.(event.target.checked)}
+        />
+        Use billing history for buy-back prices
+      </label>
+      <p className="hint" id="billing-privacy">
+        Matching uses the ship title, paid amount, and order date in this browser. Addresses, payment methods, names, and order ids are discarded.
+      </p>
       <article className="hero-card">
         <div>
           <span>Hangar value</span>

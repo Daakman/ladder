@@ -13,6 +13,7 @@ import { BUNDLED_EXTENSION_VERSION, isExtensionOutdated } from "./domain/extensi
 import { RSI_SHIP_UPGRADES_PAGE } from "./domain/rsiQuery";
 import { suggestNextChains } from "./domain/portfolio";
 import { referenceStandalonePrice } from "./domain/referencePrices";
+import { dropStaleNotices, refreshSavedBuybacks } from "./domain/billing";
 import { loadPersisted, savePersisted, type Persisted } from "./domain/storage";
 import { hangarRows } from "./hangar/hangarView";
 import { importHangar, isLadderExport, parseTransfer } from "./domain/transfer";
@@ -27,6 +28,7 @@ export function App() {
   const [pledges, setPledges] = useState(saved.pledges);
   const [useBuybacks, setUseBuybacks] = useState(saved.useBuybacks);
   const [useStoreEstimates, setUseStoreEstimates] = useState(saved.useStoreEstimates);
+  const [includeBilling, setIncludeBilling] = useState(saved.includeBilling);
   const [ownedAsZero, setOwnedAsZero] = useState(saved.ownedAsZero);
   const [optimizePledge, setOptimizePledge] = useState(saved.optimizePledge);
   const [startId, setStartId] = useState<string | null>(saved.startId);
@@ -53,7 +55,7 @@ export function App() {
     const imported = importHangar({ pledges: result.pledges, upgrades: result.upgrades }, prices.catalog.ships);
     setPledges(imported.pledges);
     setOwned((current) => [...current.filter((item) => item.origin === "manual"), ...imported.owned]);
-    setWarnings([...result.warnings, ...imported.warnings]);
+    setWarnings(dropStaleNotices([...result.warnings, ...imported.warnings]));
     setHangarSync({ at: result.syncedAt, ...result.counts });
     setStartPledgeId(null);
     if (!startId && imported.pledges.some((pledge) => !pledge.inBuyback)) setOptimizePledge(true);
@@ -89,6 +91,7 @@ export function App() {
       pledges,
       useBuybacks,
       useStoreEstimates,
+      includeBilling,
       ownedAsZero,
       optimizePledge,
       startId,
@@ -96,10 +99,10 @@ export function App() {
       targetId,
       priceCache: prices.priceCache,
       hangarSync,
-      notices: warnings,
+      notices: dropStaleNotices(warnings),
     };
     savePersisted(state);
-  }, [custom, owned, pledges, useBuybacks, useStoreEstimates, ownedAsZero, optimizePledge, startId, startPledgeId, targetId, prices.priceCache, hangarSync, warnings]);
+  }, [custom, owned, pledges, useBuybacks, useStoreEstimates, includeBilling, ownedAsZero, optimizePledge, startId, startPledgeId, targetId, prices.priceCache, hangarSync, warnings]);
 
   function onImportText(text: string) {
     const parsed = parseTransfer(text);
@@ -124,6 +127,14 @@ export function App() {
       prices.setNote(null);
     }
   }
+
+  useEffect(() => {
+    setPledges((current) => refreshSavedBuybacks(current, prices.catalog.ships));
+    setWarnings((current) => {
+      const next = dropStaleNotices(current);
+      return next.length === current.length ? current : next;
+    });
+  }, [prices.catalog.ships]);
 
   const openBuilder = useCallback((targetId: string | null) => {
     chain.setPlanMode("one");
@@ -184,7 +195,9 @@ export function App() {
             priceStatus={prices.status}
             priceNote={prices.note}
             checkingPrices={prices.checking}
-            onSync={() => void sync.onSyncHangar()}
+            includeBilling={includeBilling}
+            onIncludeBilling={setIncludeBilling}
+            onSync={() => void sync.onSyncHangar(includeBilling)}
             onCancelSync={sync.onCancelSync}
             onImportText={onImportText}
             onRefreshPrices={() => void prices.refreshPrices()}
@@ -219,10 +232,10 @@ export function App() {
                   if (pledge.id !== id) return pledge;
                   if (cents === null) {
                     const retail = prices.catalog.ships.find((ship) => ship.id === pledge.shipId)?.price ?? referenceStandalonePrice(pledge.shipName);
-                    if (retail !== null && retail > 0) return { ...pledge, value: retail, priceStatus: "estimated", estimate: retail };
-                    return { ...pledge, value: null, priceStatus: "unknown", estimate: null };
+                    if (retail !== null && retail > 0) return { ...pledge, value: retail, priceStatus: "estimated", estimate: retail, priceNote: null };
+                    return { ...pledge, value: null, priceStatus: "unknown", estimate: null, priceNote: null };
                   }
-                  return { ...pledge, value: cents, priceStatus: "known", estimate: pledge.estimate ?? (pledge.priceStatus === "estimated" ? pledge.value : null) };
+                  return { ...pledge, value: cents, priceStatus: "known", estimate: pledge.estimate ?? (pledge.priceStatus === "estimated" ? pledge.value : null), priceNote: null };
                 }),
               )
             }

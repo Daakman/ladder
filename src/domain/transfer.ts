@@ -221,7 +221,6 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
   const pledges: HangarPledge[] = [];
   const owned: OwnedCcu[] = [];
   let unknownBuybackShips = 0;
-  let unknownBuybackCcus = 0;
   const unnamedPacks: string[] = [];
 
   for (const pledge of hangar.pledges) {
@@ -273,6 +272,8 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
         warbond: pledge.warbond,
         ccuEligible: false,
         appliedUpgrades: pledge.appliedUpgrades,
+        reclaimAt: pledge.reclaimAt ?? null,
+        priceNote: pledge.priceNote ?? null,
       });
       continue;
     }
@@ -296,6 +297,8 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       giftable: pledge.giftable,
       warbond: pledge.warbond,
       appliedUpgrades: pledge.appliedUpgrades,
+      reclaimAt: pledge.reclaimAt ?? null,
+      priceNote: pledge.priceNote ?? null,
     });
   }
 
@@ -325,7 +328,6 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       unpriced = false;
     }
     if (paid < 0) continue;
-    if (estimated) unknownBuybackCcus += 1;
     owned.push({
       id: upgrade.id,
       fromId: from.id,
@@ -342,11 +344,6 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
     });
   }
 
-  if (unknownBuybackCcus > 0) {
-    warnings.push(
-      `${unknownBuybackCcus} buy-back ${unknownBuybackCcus === 1 ? "CCU uses" : "CCUs use"} the current retail price difference as a store estimate (not your paid price). Enter the price you paid on the row if you bought it for less.`,
-    );
-  }
   if (unknownBuybackShips > 0) {
     warnings.push(
       `${unknownBuybackShips} buy-back ${unknownBuybackShips === 1 ? "ship has" : "ships have"} no price on RSI's list. ${unknownBuybackShips === 1 ? "Its value stays" : "Their values stay"} unknown.`,
@@ -396,5 +393,7 @@ function expandOfficialPack(pledge: ParsedPledge, shipNames: string[], retail: n
     warbond: pledge.warbond,
     ccuEligible: Boolean(hull.ship),
     appliedUpgrades: pledge.appliedUpgrades,
+    reclaimAt: pledge.reclaimAt ?? null,
+    priceNote: pledge.priceNote ?? null,
   }));
 }

@@ -59,7 +59,8 @@ function PriceEditor({
 function quietLine(row: HangarRow): string {
   const bits: string[] = [];
   if (row.pledge && row.pledge !== row.name) bits.push(row.pledge);
-  if (row.packEstimate) bits.push("Pack est.");
+  if (row.priceNote) bits.push(row.priceNote);
+  else if (row.packEstimate) bits.push("Pack est.");
   if (row.reward) bits.push(row.reward);
   if (row.tags.length > 0) bits.push(row.tags.join(" · "));
   if (row.estimated) bits.push("Store estimate");

@@ -176,7 +176,7 @@ describe("hangar transfer", () => {
     expect(imported.owned.some((item) => item.paid === 0)).toBe(false);
     expect(imported.pledges[0].value).toBe(3000);
     expect(imported.pledges[0].priceStatus).toBe("estimated");
-    expect(imported.warnings.some((warning) => warning.includes("store estimate (not your paid price)"))).toBe(true);
+    expect(imported.warnings.some((warning) => warning.includes("retail price difference"))).toBe(false);
     expect(imported.warnings.some((warning) => warning.includes("stays unknown") || warning.includes("stay unknown"))).toBe(false);
   });
 

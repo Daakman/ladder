@@ -96,7 +96,7 @@ describe("built extension files", () => {
       host_permissions: string[];
       content_scripts: unknown;
     };
-    expect(manifest.version).toBe("1.3.6");
+    expect(manifest.version).toBe("1.3.7");
     const bridge = readFileSync(join(dist, "bridge.js"), "utf8");
     const shipped = [background, rsi, bridge, JSON.stringify(manifest)].join("\n");
     expect(shipped).not.toContain("127.0.0.1");
@@ -172,7 +172,7 @@ describe("built extension files", () => {
         runtime: {
           lastError: undefined,
           id: "ladder-extension",
-          getManifest: () => ({ version: "1.3.6" }),
+          getManifest: () => ({ version: "1.3.7" }),
           onMessage: { addListener(fn: typeof listener) { listener = fn; } },
           sendMessage(message: unknown, callback: (value: unknown) => void) {
             if (!listener) {

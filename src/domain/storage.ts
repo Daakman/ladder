@@ -1,3 +1,4 @@
+import { dropStaleNotices } from "./billing";
 import { isPriceCatalog } from "./rsiCatalog";
 import type { CustomOffer, HangarPledge, OwnedCcu, PriceCatalog } from "./types";
 
@@ -27,6 +28,8 @@ export type Persisted = {
   hangarSync: HangarSyncRecord | null;
   /** Import warnings kept until the reader dismisses them. */
   notices: string[];
+  /** When true, a hangar sync also reads paid billing line items for buy-back prices. */
+  includeBilling: boolean;
 };
 
 export function emptyPersisted(): Persisted {
@@ -45,6 +48,7 @@ export function emptyPersisted(): Persisted {
     priceCache: null,
     hangarSync: null,
     notices: [],
+    includeBilling: true,
   };
 }
 
@@ -95,7 +99,8 @@ export function loadPersisted(): Persisted {
       targetId: typeof parsed.targetId === "string" ? parsed.targetId : null,
       priceCache: isPriceCatalog(parsed.priceCache) ? parsed.priceCache : null,
       hangarSync: isSyncRecord(parsed.hangarSync) ? parsed.hangarSync : null,
-      notices: Array.isArray(parsed.notices) ? parsed.notices.filter((item): item is string => typeof item === "string") : [],
+      notices: dropStaleNotices(Array.isArray(parsed.notices) ? parsed.notices.filter((item): item is string => typeof item === "string") : []),
+      includeBilling: parsed.includeBilling !== false,
     };
   } catch {
     return emptyPersisted();

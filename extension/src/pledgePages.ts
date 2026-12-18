@@ -9,11 +9,14 @@ import {
   type ParsedUpgrade,
 } from "../../src/hangar/parseHangar";
 import { catalogHangar, unresolvedEndpointNames, unresolvedEndpointWarning } from "../../src/hangar/catalogHangar";
+import { applyBillingPrices, billingPageHasOrders, parseBillingHtml, type BillingLine } from "../../src/domain/billing";
 import { syncCounts, type SyncCounts, type SyncDiagnostic } from "../../src/hangar/syncTypes";
 
 /** Native pager links omit the locale and the page size. RSI still returns that page. */
 export const HANGAR_LIST_URL = "https://robertsspaceindustries.com/account/pledges";
 export const BUYBACK_LIST_URL = "https://robertsspaceindustries.com/en/account/buy-back-pledges";
+export const BILLING_LIST_URL = "https://robertsspaceindustries.com/en/account/billing";
+export const BILLING_PAGE_SIZE = 100;
 /** The owner's hangar was 79 pages and buy-backs 32. Leave room for a larger hangar. */
 export const MAX_PAGES = 100;
 export const PAGE_GAP_MS = 400;
@@ -336,6 +339,80 @@ function shortPageWarning(label: string, list: ListedPages): string | null {
   return `${label} pages seen ${list.pagesSeen} of ${list.lastPage}.`;
 }
 
+/**
+ * Billing pages are read in the browser. Only closed, paid line items are kept, and only as
+ * title plus unit price plus a date. The HTML is discarded before the caller sees a result.
+ */
+async function readBillingHistory(options: {
+  fetchPage: PageFetch;
+  delay: (ms: number) => Promise<void>;
+  maxPages?: number;
+  gapMs?: number;
+  signal?: AbortSignal;
+  onProgress?: (page: number, last: number | null) => void;
+}): Promise<{ lines: BillingLine[]; steps: SyncDiagnostic[]; cancelled: boolean; warning: string | null }> {
+  const maxPages = options.maxPages ?? MAX_PAGES;
+  const gapMs = options.gapMs ?? PAGE_GAP_MS;
+  const lines: BillingLine[] = [];
+  const steps: SyncDiagnostic[] = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    if (options.signal?.aborted) return { lines: [], steps, cancelled: true, warning: null };
+    options.onProgress?.(page, null);
+    if (page > 1) await options.delay(gapMs);
+    if (options.signal?.aborted) return { lines: [], steps, cancelled: true, warning: null };
+    const url = pledgePageUrl(BILLING_LIST_URL, page, BILLING_PAGE_SIZE);
+    const step = `billing page ${page}`;
+    let response: FetchedPage;
+    try {
+      response = await options.fetchPage(url);
+    } catch {
+      steps.push({ step: `fetch ${step}`, url, httpStatus: null, outcome: "network" });
+      const warning = page === 1 ? "Billing history could not be read. Unmatched buy-backs use the store estimate." : null;
+      return { lines, steps, cancelled: false, warning };
+    }
+    steps.push({ step: `fetch ${step}`, url, httpStatus: response.status, outcome: response.ok ? "ok" : "http" });
+    if (options.signal?.aborted) return { lines: [], steps, cancelled: true, warning: null };
+    if (isSignInUrl(response.url) || response.status === 401 || response.status === 403) {
+      steps.push({ step: `read ${step}`, url: null, httpStatus: response.status, outcome: "sign-in" });
+      return {
+        lines: [],
+        steps,
+        cancelled: false,
+        warning: "Billing history asked for a sign-in. Unmatched buy-backs use the store estimate.",
+      };
+    }
+    if (!response.ok) {
+      if (page === 1) {
+        return {
+          lines: [],
+          steps,
+          cancelled: false,
+          warning: "Billing history could not be read. Unmatched buy-backs use the store estimate.",
+        };
+      }
+      break;
+    }
+    let html = "";
+    try {
+      html = await response.text();
+    } catch {
+      steps.push({ step: `read ${step}`, url: null, httpStatus: response.status, outcome: "network" });
+      return {
+        lines,
+        steps,
+        cancelled: false,
+        warning: "Billing history could not be read. Unmatched buy-backs use the store estimate.",
+      };
+    }
+    const pageLines = parseBillingHtml(html);
+    const more = billingPageHasOrders(html);
+    lines.push(...pageLines);
+    steps.push({ step: `read ${step}`, url: null, httpStatus: response.status, outcome: pageLines.length ? "priced" : "empty" });
+    if (!more) break;
+  }
+  return { lines, steps, cancelled: false, warning: null };
+}
+
 /** One hangar read: pledge pages, then the buy-back pages. A hangar page of only paints does not skip buy-backs. */
 export async function syncAllPledgePages(
   fetchPage: PageFetch,
@@ -344,7 +421,8 @@ export async function syncAllPledgePages(
     maxPages?: number;
     gapMs?: number;
     signal?: AbortSignal;
-    onProgress?: (progress: { section: "hangar" | "buy-back"; page: number; last: number | null }) => void;
+    includeBilling?: boolean;
+    onProgress?: (progress: { section: "hangar" | "buy-back" | "billing"; page: number; last: number | null }) => void;
   },
 ): Promise<PledgeSync> {
   const delay = options?.delay ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -471,15 +549,44 @@ export async function syncAllPledgePages(
       pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
     };
   }
+  const steps = [...hangar.steps, ...buyback.steps];
+  let pricedBuyback = buybackItems;
+  if (options?.includeBilling !== false && !buyback.failure && !buyback.signedOut) {
+    const billing = await readBillingHistory({
+      fetchPage,
+      delay,
+      maxPages: options?.maxPages,
+      gapMs: options?.gapMs,
+      signal: options?.signal,
+      onProgress: (page, last) => options?.onProgress?.({ section: "billing", page, last }),
+    });
+    steps.push(...billing.steps);
+    if (billing.cancelled) {
+      return {
+        status: "cancelled",
+        outcome: "warning",
+        hangar: hangarItems,
+        buyback: buybackItems,
+        warnings: [],
+        counts: { ships: 0, ccus: 0, buybacks: 0 },
+        message: "Sync cancelled.",
+        steps,
+        pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
+      };
+    }
+    if (billing.warning) warnings.push(billing.warning);
+    pricedBuyback = { ...buybackItems, pledges: applyBillingPrices(buybackItems.pledges, billing.lines) };
+  }
+  const finalOutcome = warnings.length > 0 ? "warning" : outcome;
   return {
     status: "ok",
-    outcome,
+    outcome: finalOutcome,
     hangar: hangarItems,
-    buyback: buybackItems,
+    buyback: pricedBuyback,
     warnings,
     counts,
-    message: outcome === "warning" ? warnings.join(" ") || "The hangar read looks incomplete." : null,
-    steps: [...hangar.steps, ...buyback.steps],
+    message: finalOutcome === "warning" ? warnings.join(" ") || "The hangar read looks incomplete." : null,
+    steps,
     pages: { hangar: coverage(hangar), buyback: coverage(buyback) },
   };
 }

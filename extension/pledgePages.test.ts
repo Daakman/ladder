@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  BILLING_LIST_URL,
   BUYBACK_LIST_URL,
   HANGAR_LIST_URL,
   MAX_PAGES,
@@ -61,6 +62,7 @@ describe("pledge page sync", () => {
     };
     const { fetchPage, calls, gaps } = scripted(urls);
     const result = await syncAllPledgePages(fetchPage, {
+      includeBilling: false,
       delay: async (ms) => {
         gaps.push(ms);
       },
@@ -107,7 +109,7 @@ describe("pledge page sync", () => {
           : `<ul class="list-items"></ul>`;
       return page(url, html);
     };
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("ok");
     expect(result.counts.ships).toBe(79);
     expect(reads).toBe(81);
@@ -161,7 +163,7 @@ describe("pledge page sync", () => {
     buyback(1);
     buyback(2);
     const { fetchPage, calls } = scripted(urls);
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("ok");
     expect(result.outcome).toBe("ok");
     expect(calls).toEqual([
@@ -195,7 +197,7 @@ describe("pledge page sync", () => {
       [hangarUrl]: page(hangarUrl, hangar),
       [buybackUrl]: page(buybackUrl, buyback),
     });
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.outcome).toBe("warning");
     expect(result.warnings.some((warning) => warning.includes("2 CCU endpoints are not in the catalog"))).toBe(true);
     expect(result.message).toContain("Not A Real Ship");
@@ -215,7 +217,7 @@ describe("pledge page sync", () => {
         `<div class="pager"><a class="raquo btn" href="/en/account/buy-back-pledges?page=1&pagesize=10"></a></div><ul class="pledges"></ul>`,
       ),
     });
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.outcome).toBe("warning");
     expect(result.pages.hangar).toEqual({ seen: 2, last: 4 });
     expect(calls).not.toContain(pledgePageUrl(HANGAR_LIST_URL, 3, null));
@@ -239,7 +241,7 @@ describe("pledge page sync", () => {
           `<div class="pager"><a class="raquo btn" href="/account/pledges?page=1"></a></div><ul class="list-items"><li><input class="js-pledge-id" value="1" /><input class="js-pledge-name" value="Standalone Ships - Cutter" /><div class="item"><div class="kind">Ship</div><div class="title">Cutter</div></div></li></ul>`,
       };
     };
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.steps.find((step) => step.step === "fetch hangar page 1")?.url).toBe(request);
     expect(result.hangar.pledges.map((item) => item.shipName)).toEqual(["Cutter"]);
   });
@@ -250,7 +252,7 @@ describe("pledge page sync", () => {
       calls.push(url);
       return page("https://robertsspaceindustries.com/connect?jumpto=%2Faccount%2Fpledges", "<html>Sign in</html>");
     };
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("signed-out");
     expect(calls).toEqual([pledgePageUrl(HANGAR_LIST_URL, 1, null)]);
     expect(isSignInUrl(calls[0] ?? "")).toBe(false);
@@ -263,7 +265,7 @@ describe("pledge page sync", () => {
       calls.push(url);
       return page(url, `<html><body><h1>Sign in</h1><form action="/connect"><input type="password" /></form></body></html>`);
     };
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("signed-out");
     expect(calls).toHaveLength(1);
   });
@@ -274,7 +276,7 @@ describe("pledge page sync", () => {
       calls.push(url);
       return page(url, `<html><head><title>502 Bad Gateway</title></head><body><h1>Bad Gateway</h1></body></html>`);
     };
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("unreadable");
     expect(result.message).toMatch(/parse failure/);
     expect(result.message).toMatch(/hangar page 1/);
@@ -283,7 +285,7 @@ describe("pledge page sync", () => {
 
   it("reports an HTTP status separately from a parse failure", async () => {
     const fetchPage: PageFetch = async (url) => page(url, "", 503);
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("failed");
     expect(result.message).toMatch(/HTTP 503/);
     expect(result.message).toMatch(/hangar page 1/);
@@ -294,7 +296,7 @@ describe("pledge page sync", () => {
     const fetchPage: PageFetch = async () => {
       throw new TypeError("Failed to fetch");
     };
-    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(result.status).toBe("failed");
     expect(result.message).toMatch(/Network error/);
     expect(result.message).toContain(pledgePageUrl(HANGAR_LIST_URL, 1, null));
@@ -311,7 +313,7 @@ describe("pledge page sync", () => {
       if (pageNumber !== "1") return page(url, "<div></div>");
       return page(url, html);
     };
-    const once = createSyncGate(() => syncAllPledgePages(fetchPage, { delay: async () => undefined }));
+    const once = createSyncGate(() => syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false }));
     const [first, second] = await Promise.all([once(), once()]);
     expect(first).toBe(second);
     expect(reads).toBe(3);
@@ -325,6 +327,7 @@ describe("pledge page sync", () => {
       return page(url, path.endsWith("/pledges") ? hangarHtml : buybackHtml);
     };
     const result = await syncAllPledgePages(fetchPage, {
+      includeBilling: false,
       delay: async () => undefined,
       signal: controller.signal,
       onProgress: (progress) => {
@@ -336,5 +339,65 @@ describe("pledge page sync", () => {
     expect(result.message).toBe("Sync cancelled.");
     expect(seen[0]).toBe("hangar 1");
     expect(result.counts).toEqual({ ships: 0, ccus: 0, buybacks: 0 });
+  });
+});
+
+const SECRETS = ["Avery Quinn", "742 Evergreen Terrace", "avery.quinn@example.com", "555-014-8831", "ORD-88421", "Visa ending 4242", "PayPal"];
+
+const privateBilling = `
+<ul class="orders-item"><li>
+  <div class="basic-infos">
+    <span class="status-C">Closed</span>
+    <span class="payment-green">Paid</span>
+    <time datetime="2024-01-15"></time>
+    <div>Avery Quinn</div>
+    <div>742 Evergreen Terrace</div>
+    <div>avery.quinn@example.com</div>
+    <div>555-014-8831</div>
+    <div>ORD-88421</div>
+    <div>Visa ending 4242</div>
+    <div>PayPal</div>
+  </div>
+  <div class="amount">$0.00</div>
+  <div class="more js-more"><table class="billing-summary">
+    <tr><td>Standalone Ships - Cutlass Black</td><td>$200.00</td><td>1</td><td>$0.00</td><td>$200.00</td></tr>
+  </table></div>
+</li></ul>`;
+
+describe("billing sync privacy", () => {
+  it("prices the buy-back from the line total and leaves personal data out of the payload", async () => {
+    const calls: string[] = [];
+    const fetchPage: PageFetch = async (url) => {
+      calls.push(url);
+      const parsed = new URL(url);
+      if (parsed.searchParams.get("page") !== "1") return page(url, "<div></div>");
+      if (parsed.pathname.endsWith("/billing")) return page(url, privateBilling);
+      if (parsed.pathname.endsWith("/buy-back-pledges")) {
+        return page(
+          url,
+          `<ul class="pledges"><li><article class="pledge"><h1>Standalone Ships - Cutlass Black</h1><dl><dt>Contained</dt><dd>Cutlass Black</dd><dt>Reclaim Date</dt><dd>March 2, 2024</dd></dl></article></li></ul>`,
+        );
+      }
+      return page(url, `<ul class="list-items"></ul>`);
+    };
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    expect(result.status).toBe("ok");
+    const cutlass = result.buyback.pledges.find((item) => item.shipName === "Cutlass Black");
+    expect(cutlass).toMatchObject({ value: 20000, priceStatus: "known", priceNote: "Billing price" });
+    expect(calls.some((url) => url.startsWith(BILLING_LIST_URL) && url.includes("pagesize=100"))).toBe(true);
+    const encoded = JSON.stringify(result);
+    for (const secret of SECRETS) expect(encoded, secret).not.toContain(secret);
+    expect(encoded).not.toContain("$0.00");
+    expect(result.warnings.join(" ")).not.toMatch(/Avery|Evergreen|ORD-|PayPal|Visa/);
+  });
+
+  it("skips billing when the reader turns it off", async () => {
+    const calls: string[] = [];
+    const fetchPage: PageFetch = async (url) => {
+      calls.push(url);
+      return page(url, `<ul class="list-items"></ul>`);
+    };
+    await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
+    expect(calls.some((url) => url.includes("/billing"))).toBe(false);
   });
 });

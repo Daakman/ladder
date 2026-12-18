@@ -28,6 +28,10 @@ export type ParsedPledge = {
   warbond: boolean;
   /** Upgrade steps printed inside this pledge. Absent when the page only shows the current hull. */
   appliedUpgrades?: AppliedUpgrade[];
+  /** YYYY-MM-DD from the buy-back card, when RSI printed a reclaim date. */
+  reclaimAt?: string | null;
+  /** "Billing price" or "Pack · Billing price" when a paid order supplied the melt. */
+  priceNote?: string | null;
 };
 
 export type ParsedUpgrade = {
@@ -512,6 +516,8 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
   const priced = priceOf(listedValue);
   const appliedUpgrades = appliedUpgradesFromCard(card);
   const applied = appliedUpgrades.length ? { appliedUpgrades } : {};
+  const reclaimAt = reclaimIso(labeledValue(card, "Reclaim Date") || labeledValue(card, "Reclaim"));
+  const dated = reclaimAt ? { reclaimAt } : {};
   if (!hulls.length && contained.unnamed !== null) {
     const id = identity.id || name;
     pledges.push({
@@ -531,6 +537,7 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
       giftable,
       warbond,
       ...applied,
+      ...dated,
     });
     return;
   }
@@ -554,8 +561,27 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
       giftable,
       warbond,
       ...applied,
+      ...dated,
     });
   });
+}
+
+function reclaimIso(value: string): string | null {
+  const text = value.trim();
+  if (!text) return null;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const named =
+    /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(
+      text,
+    );
+  if (!named) return null;
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const token = (named[1] ?? "").toLowerCase().slice(0, 3);
+  const month = months.indexOf(token);
+  const day = Number(named[2]);
+  if (month < 0 || !Number.isInteger(day) || day < 1 || day > 31) return null;
+  return `${named[3]}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
 export function parseHangarHtml(html: string): ParsedHangar {

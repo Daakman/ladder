@@ -71,12 +71,7 @@ export function CcusView(props: {
           </button>
         </div>
       ) : null}
-      <p className="lede">Hangar upgrades you already hold. A buy-back with no RSI price uses the current retail difference, tagged as an estimate.</p>
-      {props.useStoreEstimates && rows.filter((row) => row.kind === "ccu" && row.buyback && row.estimated).length > 0 ? (
-        <p className="notice" id="ccu-estimate-notice">
-          {rows.filter((row) => row.kind === "ccu" && row.buyback && row.estimated).length} buy-back CCUs use the current retail price difference as a store estimate (not your paid price). Enter the price you paid on the row if you bought it for less.
-        </p>
-      ) : null}
+      <p className="lede">Hangar upgrades you already hold.</p>
       <div className="chips" role="group" aria-label="CCU filters">
         {chips.map((item) => (
           <button
@@ -103,7 +98,7 @@ export function CcusView(props: {
         />
         Use retail estimates for buy-back CCUs
       </label>
-      <p className="hint">RSI reprices a melted CCU to the current retail difference. Enter the price you paid if you want that number instead.</p>
+      <p className="hint" id="ccu-buyback-note">Melted CCUs buy back at the current retail price difference.</p>
       <label className="stack" htmlFor="ccu-search">
         Search
         <input id="ccu-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="From or to ship" />

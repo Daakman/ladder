@@ -1,7 +1,7 @@
 import { isLadderOrigin } from "./ladderOrigins";
 import { relayPageMessage } from "./syncRelay";
 
-function sendRuntime(message: { type: string }): Promise<unknown> {
+function sendRuntime(message: { type: string; includeBilling?: boolean }): Promise<unknown> {
   return new Promise((resolve, reject) => {
     chrome.runtime.sendMessage(message, (response) => {
       const error = chrome.runtime.lastError;

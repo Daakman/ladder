@@ -91,6 +91,10 @@ export type HangarPledge = {
   warbond?: boolean;
   /** False when RSI's upgrade catalog has no ship by this name. The hull stays in the hangar and out of the planners. */
   ccuEligible?: boolean;
+  /** YYYY-MM-DD reclaim date from the buy-back card. */
+  reclaimAt?: string | null;
+  /** Set when a paid billing line supplied this melt. */
+  priceNote?: string | null;
 };
 
 export type Edge = {

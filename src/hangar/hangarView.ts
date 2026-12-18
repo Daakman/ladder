@@ -36,6 +36,8 @@ export type HangarRow = {
   packBasis?: ShareBasis | null;
   /** Set when this hull is a reward. A known $0 melt shows this instead of 100% savings. */
   reward?: RewardKind | null;
+  /** "Billing price" or "Pack · Billing price" when a paid order supplied the melt. */
+  priceNote?: string | null;
 };
 
 function rowTags(item: { insurance?: string | null; giftable?: boolean; warbond?: boolean }): string[] {
@@ -115,6 +117,7 @@ export function hangarRows(
       packNote: share?.packNote ?? null,
       packBasis: share?.packBasis ?? null,
       reward,
+      priceNote: pledge.priceNote ?? null,
     });
   }
   for (const item of owned) {

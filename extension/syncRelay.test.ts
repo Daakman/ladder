@@ -24,7 +24,7 @@ describe("extension messaging", () => {
       calls.push(message);
       return body;
     });
-    expect(calls).toEqual([{ type: "sync-hangar" }]);
+    expect(calls).toEqual([{ type: "sync-hangar", includeBilling: true }]);
     expect(reply).toEqual({ source: "ladder-extension", type: "sync-result", result: body });
   });
 

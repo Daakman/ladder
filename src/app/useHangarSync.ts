@@ -20,12 +20,13 @@ export function useHangarSync(initial: SyncPhase, onImported: (result: OkSync) =
     });
   }, []);
 
-  async function onSyncHangar() {
+  async function onSyncHangar(includeBilling = true) {
     if (syncing.current) return;
     syncing.current = true;
     setSyncPhase({ phase: "syncing", progress: null });
     try {
       const result = await requestHangarSync({
+        includeBilling,
         onProgress: (progress) => setSyncPhase({ phase: "syncing", progress }),
       });
       if (result.status === "missing") {
