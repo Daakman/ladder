@@ -22,37 +22,47 @@ function PaidPrice({
 }) {
   const [text, setText] = useState(estimated || cents === null ? "" : (cents / 100).toString());
   return (
-    <label className="paid-entry">
-      Price you paid
-      <input
-        id={`paid-${ownedId}`}
-        inputMode="decimal"
-        placeholder="USD"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={() => {
-          const trimmed = text.trim();
-          if (!trimmed) {
-            onCommit(null);
-            return;
-          }
-          const next = readCents(trimmed);
-          if (next !== null && next > 0) onCommit(next);
-        }}
-      />
-    </label>
+    <input
+      className="paid-inline"
+      id={`paid-${ownedId}`}
+      inputMode="decimal"
+      aria-label="Enter price"
+      placeholder="Enter price"
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      onBlur={() => {
+        const trimmed = text.trim();
+        if (!trimmed) {
+          onCommit(null);
+          return;
+        }
+        const next = readCents(trimmed);
+        if (next !== null && next > 0) onCommit(next);
+      }}
+    />
   );
 }
 
-function Metric({ label, value, title }: { label: string; value: string; title?: string | null }) {
-  return (
-    <span className="metric">
-      <small>{label}</small>
-      <span className="mono" title={title || undefined}>
-        {value}
-      </span>
-    </span>
-  );
+function quietLine(row: HangarRow): string {
+  const bits: string[] = [];
+  if (row.pledge && row.pledge !== row.name) bits.push(row.pledge);
+  if (row.packEstimate) bits.push("Pack est.");
+  if (row.reward) bits.push(row.reward);
+  if (row.tags.length > 0) bits.push(row.tags.join(" · "));
+  if (row.estimated) bits.push("Store estimate");
+  if (row.savings != null && row.savings < 0) bits.push("Pack cost above hull value");
+  return bits.join(" · ");
+}
+
+function savingsTitle(row: HangarRow): string | undefined {
+  if (row.reward && row.value === 0) return rewardTooltip(row.reward);
+  if (row.savings != null && row.savings < 0) return "Pack cost above hull value";
+  return row.packNote ?? undefined;
+}
+
+function savingsCell(row: HangarRow): string {
+  if (row.reward && row.value === 0) return row.reward;
+  return savingsLabel(row);
 }
 
 export function HangarList({
@@ -61,60 +71,82 @@ export function HangarList({
   variant,
   showPaidInput,
   onBuybackPrice,
+  sortKey,
+  sortDirection,
+  onSort,
 }: {
   rows: HangarRow[];
   empty: string;
   variant: "ships" | "ccus";
   showPaidInput?: boolean;
   onBuybackPrice?: (id: string, cents: number | null) => void;
+  sortKey?: SortKey;
+  sortDirection?: SortDirection;
+  onSort?: (key: SortKey) => void;
 }) {
   if (rows.length === 0) return <p className="empty">{empty}</p>;
+  const nameHeader = variant === "ccus" ? "CCU" : "Ship";
+  const columns: Array<{ id: SortKey; label: string; buttonId: string }> = [
+    { id: "value", label: "Pledge value", buttonId: variant === "ships" ? "sort-ship-pledge" : "sort-pledge" },
+    { id: "ccu", label: "CCU value", buttonId: variant === "ships" ? "sort-ship-ccu" : "sort-ccu" },
+    { id: "savings", label: "Savings", buttonId: variant === "ships" ? "sort-ship-savings" : "sort-savings" },
+  ];
   return (
-    <ul className="hangar-list">
-      {rows.map((row) => (
-        <li key={row.id} className={variant === "ccus" ? "ccu-row" : "ship-row"}>
-          <div>
-            <strong>{row.name}</strong>
-            {row.pledge ? <small>{row.pledge}</small> : <small>{variant === "ccus" ? "CCU" : row.buyback ? "Buy-back" : "Hangar"}</small>}
-            {row.tags.length > 0 ? <small>{row.tags.join(" · ")}</small> : null}
-            {row.reward && row.reward !== "Reward" && row.value != null && row.value > 0 ? (
-              <span className="badge reward" title={row.reward}>
-                {row.reward}
-              </span>
-            ) : null}
-            {row.packEstimate ? (
-              <span className="badge pack" title={row.packNote ?? "Estimated share of the pack"}>
-                Pack est.
-              </span>
-            ) : null}
-            {row.estimated ? <small>store estimate (not your paid price)</small> : null}
-          </div>
-          <div className="metrics">
-            <Metric label="Pledge value" value={pledgeValueLabel(row)} title={row.packNote} />
-            <Metric label="CCU value" value={ccuValueLabel(row)} />
-            {row.reward && row.value === 0 ? (
-              <span className="metric">
-                <small>Savings</small>
-                <span className="badge reward" title={rewardTooltip(row.reward)}>
-                  {row.reward}
+    <div className={`ledger ledger-${variant}`}>
+      <div className="ledger-head">
+        <button type="button" id={variant === "ships" ? "sort-ship-name" : "sort-name"} onClick={() => onSort?.("name")}>
+          {nameHeader}
+          {sortKey === "name" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}
+        </button>
+        {columns.map((column) => (
+          <button type="button" id={column.buttonId} key={column.id} onClick={() => onSort?.(column.id)}>
+            {column.label}
+            {sortKey === column.id ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}
+          </button>
+        ))}
+      </div>
+      <ul className="hangar-list">
+        {rows.map((row) => {
+          const note = quietLine(row);
+          const unpriced = Boolean(showPaidInput && row.ownedId && onBuybackPrice && (row.estimated || row.value === null));
+          return (
+            <li key={row.id} className={variant === "ccus" ? "ccu-row" : "ship-row"}>
+              <div className="ledger-name">
+                <strong>{row.name}</strong>
+                {note ? <small>{note}</small> : null}
+              </div>
+              <div className="metrics">
+                <span className="metric">
+                  <small className="metric-label">Pledge</small>
+                  <span className="mono" title={row.packNote ?? undefined}>
+                    {pledgeValueLabel(row)}
+                  </span>
                 </span>
-              </span>
-            ) : (
-              <Metric label="Savings" value={savingsLabel(row)} />
-            )}
-          </div>
-          {showPaidInput && row.ownedId && onBuybackPrice ? (
-            <PaidPrice
-              key={`${row.ownedId}-${row.estimated}-${row.value ?? "none"}`}
-              ownedId={row.ownedId}
-              estimated={row.estimated}
-              cents={row.value}
-              onCommit={(cents) => onBuybackPrice(row.ownedId as string, cents)}
-            />
-          ) : null}
-        </li>
-      ))}
-    </ul>
+                <span className="metric">
+                  <small className="metric-label">CCU value</small>
+                  <span className="mono">{ccuValueLabel(row)}</span>
+                </span>
+                <span className="metric">
+                  <small className="metric-label">Savings</small>
+                  <span className={`mono ${row.savings != null && row.savings < 0 ? "down" : row.savings != null && row.savings > 0 ? "save" : ""}`} title={savingsTitle(row)}>
+                    {savingsCell(row)}
+                  </span>
+                </span>
+              </div>
+              {unpriced && row.ownedId && onBuybackPrice ? (
+                <PaidPrice
+                  key={`${row.ownedId}-${row.estimated}-${row.value ?? "none"}`}
+                  ownedId={row.ownedId}
+                  estimated={row.estimated}
+                  cents={row.value}
+                  onCommit={(cents) => onBuybackPrice(row.ownedId as string, cents)}
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

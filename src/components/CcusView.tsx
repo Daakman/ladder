@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { dollarsToCents, formatUsd } from "../domain/money";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
 import { countCcuBuybacks, filterCcuRows, hangarRows, sortHangarRows, type SortDirection, type SortKey } from "../hangar/hangarView";
-import { HangarList, SortBar } from "./HangarList";
+import { HangarList } from "./HangarList";
 import { ShipSelect } from "./ShipSelect";
 
 function readCents(value: string): number | null {
@@ -26,10 +26,8 @@ export function CcusView(props: {
   onDeleteOwned: (id: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [buyback, setBuyback] = useState(false);
-  const [warbond, setWarbond] = useState(true);
-  const [standard, setStandard] = useState(true);
-  const [priceShifted, setPriceShifted] = useState(true);
+  const [chip, setChip] = useState<"all" | "hangar" | "buyback" | "custom" | "unpriced">("hangar");
+  const [groupFrom, setGroupFrom] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [fromId, setFromId] = useState<string | null>(null);
@@ -39,7 +37,18 @@ export function CcusView(props: {
   const rows = useMemo(() => hangarRows(props.pledges, props.owned, props.ships), [props.pledges, props.owned, props.ships]);
   const ccuRows = rows.filter((row) => row.kind === "ccu");
   const buybackCount = countCcuBuybacks(rows);
-  const visible = sortHangarRows(filterCcuRows(rows, { buyback, warbond, standard, priceShifted, query }), sortKey, sortDirection);
+  const buyback = chip === "all" || chip === "buyback" || chip === "unpriced";
+  const visible = sortHangarRows(
+    filterCcuRows(rows, { buyback, warbond: chip !== "buyback" && chip !== "unpriced" && chip !== "custom", standard: chip === "all" || chip === "hangar", priceShifted: chip === "all" || chip === "hangar", query }).filter((row) => {
+      if (chip === "buyback") return row.buyback === true || row.category === "buybacks";
+      if (chip === "unpriced") return row.buyback === true && (row.estimated || row.value === null);
+      if (chip === "custom") return false;
+      if (chip === "hangar") return row.buyback !== true && row.category !== "buybacks";
+      return true;
+    }),
+    groupFrom ? "name" : sortKey,
+    groupFrom ? "asc" : sortDirection,
+  );
   const manual = props.owned.filter((item) => item.origin === "manual");
 
   function sortBy(key: SortKey) {
@@ -75,22 +84,34 @@ export function CcusView(props: {
     setFormNote(null);
   }
 
+  const showManual = chip === "all" || chip === "custom";
+  const chips: Array<{ id: typeof chip; label: string; buttonId: string }> = [
+    { id: "all", label: "All", buttonId: "chip-ccu-all" },
+    { id: "hangar", label: "Hangar", buttonId: "chip-ccu-hangar" },
+    { id: "buyback", label: `Buy-back (${buybackCount})`, buttonId: "toggle-ccu-buyback" },
+    { id: "custom", label: "Custom", buttonId: "chip-ccu-custom" },
+    { id: "unpriced", label: "Unpriced", buttonId: "chip-ccu-unpriced" },
+  ];
+
   return (
     <section id="view-ccus">
       <h2>CCUs</h2>
-      <p className="lede">Active hangar CCUs. Buy-back CCUs stay out until you include them, and that is when each one asks for the price you paid.</p>
-      <div className="segments" role="group" aria-label="CCU filters">
-        <button type="button" id="toggle-ccu-buyback" aria-pressed={buyback} onClick={() => setBuyback((value) => !value)}>
-          Include buy-back CCUs ({buybackCount})
-        </button>
-        <button type="button" id="toggle-ccu-warbond" aria-pressed={warbond} onClick={() => setWarbond((value) => !value)}>
-          Warbond
-        </button>
-        <button type="button" id="toggle-ccu-standard" aria-pressed={standard} onClick={() => setStandard((value) => !value)}>
-          Standard
-        </button>
-        <button type="button" id="toggle-ccu-shifted" aria-pressed={priceShifted} onClick={() => setPriceShifted((value) => !value)}>
-          Price-shifted
+      <p className="lede">Hangar upgrades you already hold. Unpriced buy-backs ask for a price on the row.</p>
+      <div className="chips" role="group" aria-label="CCU filters">
+        {chips.map((item) => (
+          <button
+            type="button"
+            key={item.id}
+            id={item.buttonId}
+            className={chip === item.id ? "chip on" : "chip"}
+            aria-pressed={chip === item.id}
+            onClick={() => setChip(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+        <button type="button" id="group-ccu-from" className={groupFrom ? "chip on" : "chip"} aria-pressed={groupFrom} onClick={() => setGroupFrom((value) => !value)}>
+          Group by from
         </button>
       </div>
       <label className="check">
@@ -102,59 +123,55 @@ export function CcusView(props: {
         />
         Use store estimates for buy-back CCUs
       </label>
-      <p className="hint">
-        A buy-back CCU with no price you entered stays out of the plan. Type the price you paid on that CCU, or turn this on. A store estimate (not your paid price) is the current standard store difference, and it is never $0.
-      </p>
+      <p className="hint">Enter the price you paid on an unpriced buy-back, or turn on store estimates. An estimate is never $0.</p>
       <label className="stack" htmlFor="ccu-search">
         Search
         <input id="ccu-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="From or to ship" />
       </label>
-      <SortBar
-        keys={[
-          { id: "name", label: "Name", buttonId: "sort-name" },
-          { id: "value", label: "Pledge value", buttonId: "sort-pledge" },
-          { id: "ccu", label: "CCU value", buttonId: "sort-ccu" },
-          { id: "savings", label: "Savings", buttonId: "sort-savings" },
-        ]}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSort={sortBy}
-      />
       <HangarList
         variant="ccus"
         rows={visible}
-        showPaidInput={buyback}
+        showPaidInput={chip === "buyback" || chip === "unpriced" || chip === "all"}
+        sortKey={groupFrom ? "name" : sortKey}
+        sortDirection={groupFrom ? "asc" : sortDirection}
+        onSort={sortBy}
         empty={ccuRows.length === 0 ? "No CCUs yet. Sync the hangar from the dashboard." : "No CCUs match."}
         onBuybackPrice={props.onBuybackPrice}
       />
-      <h3>CCUs you added</h3>
-      <div className="form-grid">
-        <ShipSelect label="From" ships={props.ships} value={fromId} onChange={setFromId} />
-        <ShipSelect label="To" ships={props.ships} value={toId} onChange={setToId} />
-        <label>
-          Price paid (USD)
-          <input inputMode="decimal" value={paid} onChange={(event) => setPaid(event.target.value)} placeholder="0" />
-        </label>
-      </div>
-      <button type="button" onClick={addOwned}>
-        Add owned CCU
-      </button>
-      {formNote ? <p className="warnings">{formNote}</p> : null}
-      <ul className="plain">
-        {manual.map((item) => (
-          <li key={item.id}>
-            <div>
-              <strong>
-                {shipName(props.ships, item.fromId)} → {shipName(props.ships, item.toId)}
-              </strong>
-              <small>Paid {formatUsd(item.paid)} · added here</small>
-            </div>
-            <button type="button" className="text" onClick={() => props.onDeleteOwned(item.id)}>
-              Remove
-            </button>
-          </li>
-        ))}
-      </ul>
+      <details className="add-drawer">
+        <summary>+ Add CCU</summary>
+        <div className="add-ccu-body">
+          <div className="form-grid">
+            <ShipSelect label="From" ships={props.ships} value={fromId} onChange={setFromId} />
+            <ShipSelect label="To" ships={props.ships} value={toId} onChange={setToId} />
+            <label>
+              Price paid (USD)
+              <input inputMode="decimal" value={paid} onChange={(event) => setPaid(event.target.value)} placeholder="0" />
+            </label>
+          </div>
+          <button type="button" onClick={addOwned}>
+            Add owned CCU
+          </button>
+          {formNote ? <p className="warnings">{formNote}</p> : null}
+          {showManual ? (
+            <ul className="plain">
+              {manual.map((item) => (
+                <li key={item.id}>
+                  <div>
+                    <strong>
+                      {shipName(props.ships, item.fromId)} → {shipName(props.ships, item.toId)}
+                    </strong>
+                    <small>Paid {formatUsd(item.paid)} · Custom</small>
+                  </div>
+                  <button type="button" className="text" onClick={() => props.onDeleteOwned(item.id)}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </details>
     </section>
   );
 }

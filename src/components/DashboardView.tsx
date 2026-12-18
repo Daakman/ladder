@@ -1,7 +1,9 @@
-import { useState } from "react";
-import { formatUsd } from "../domain/money";
-import type { HangarPledge, OwnedCcu } from "../domain/types";
-import { pledgeValueTotal } from "../hangar/hangarView";
+import { useEffect, useMemo, useState } from "react";
+import { formatUsd, formatWhen } from "../domain/money";
+import { suggestNextChains } from "../domain/portfolio";
+import type { SavedChain } from "../domain/savedChains";
+import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
+import { hangarRows, pledgeValueTotal } from "../hangar/hangarView";
 import { describeSync, type SyncView } from "../hangar/syncCopy";
 import type { SyncPhase } from "../hangar/syncTypes";
 
@@ -47,169 +49,232 @@ export function DashboardView(props: {
   onClearHangar: () => void;
   onRefreshPrices: () => void;
   checkingPrices: boolean;
+  ships?: Ship[];
+  savedChains?: SavedChain[];
+  onPlanTarget?: (targetId: string) => void;
+  onPlanChain?: () => void;
+  onOpenChain?: (chain: SavedChain) => void;
 }) {
+  const loaded = props.shown > 0 || props.pledges.length > 0;
   const [paste, setPaste] = useState("");
   const [copied, setCopied] = useState(false);
   const [diagnosticsFallback, setDiagnosticsFallback] = useState<string | null>(null);
+  const [dataOpen, setDataOpen] = useState(!loaded);
+  useEffect(() => {
+    if (loaded) setDataOpen(false);
+  }, [loaded]);
   const view: SyncView = describeSync(props.sync, props.shown);
-  const lastSynced = props.sync.phase === "synced" ? view.title : props.sync.phase === "idle" && props.shown > 0 ? "Imported from a file" : view.title;
+  const syncing = props.sync.phase === "syncing";
+  const syncedAt = props.sync.phase === "synced" ? formatWhen(props.sync.at) : null;
+  const suggestions = useMemo(
+    () => suggestNextChains({ ships: props.ships ?? [], pledges: props.pledges, owned: props.owned }),
+    [props.ships, props.pledges, props.owned],
+  );
+  const shipRows = useMemo(
+    () => hangarRows(props.pledges, props.owned, props.ships ?? []).filter((row) => row.kind === "ship" && !row.buyback),
+    [props.pledges, props.owned, props.ships],
+  );
+  const ccuValue = shipRows.reduce((sum, row) => sum + (row.ccuValue ?? 0), 0);
+  const knownSavings = shipRows.reduce((sum, row) => {
+    if (row.value === null || row.ccuValue === null || row.ccuValue === undefined) return sum;
+    return sum + (row.ccuValue - row.value);
+  }, 0);
+  const recent = (props.savedChains ?? []).slice(0, 3);
 
   return (
     <section id="view-dashboard">
-      <h2>Dashboard</h2>
-      <p className="lede">Sync the hangar, or bring in a JSON file. Ladder never asks for your RSI password.</p>
-      <div className="overview">
-        <article className="stat">
+      <div className="sync-bar">
+        <div>
+          <strong>{syncing ? view.title : syncedAt ? `Last synced ${syncedAt}` : view.title}</strong>
+          {props.coverage ? <span id="page-coverage">{props.coverage}</span> : null}
+        </div>
+        <div className="row-actions">
+          <button type="button" id="sync-hangar" onClick={props.onSync} disabled={syncing}>
+            {syncing ? "Syncing hangar…" : "Sync hangar"}
+          </button>
+          {syncing ? (
+            <button type="button" id="cancel-sync" className="ghost" onClick={props.onCancelSync}>
+              Cancel
+            </button>
+          ) : null}
+        </div>
+      </div>
+      <article className="hero-card">
+        <div>
           <span>Hangar value</span>
-          <strong className="mono" id="pledge-value">
+          <strong className="mono hero-total" id="pledge-value">
             {formatUsd(pledgeValueTotal(props.pledges))}
           </strong>
-          <small>Counted once per pledge</small>
-        </article>
-        <article className="stat">
-          <span>Ships</span>
-          <strong className="mono">{props.counts.ships}</strong>
-        </article>
-        <article className="stat">
-          <span>CCUs</span>
-          <strong className="mono">{props.counts.ccus}</strong>
-        </article>
-        <article className="stat">
-          <span>Buy-backs</span>
-          <strong className="mono">{props.counts.buybacks}</strong>
-          <small>Ships and CCUs</small>
-        </article>
-        <article className="stat">
-          <span>Last synced</span>
-          <strong className="stat-text" id="last-synced">
-            {lastSynced}
-          </strong>
-        </article>
-        <article className="stat wide">
-          <span>Live prices</span>
-          <strong className="stat-text" id="price-status">
-            {props.priceStatus}
-          </strong>
-          {props.priceNote ? <small>{props.priceNote}</small> : null}
-          <button type="button" className="ghost" onClick={props.onRefreshPrices} disabled={props.checkingPrices}>
-            Refresh prices
+          <small>
+            CCU value {formatUsd(ccuValue)}
+            {shipRows.some((row) => row.value !== null && row.ccuValue != null) ? ` · Savings ${formatUsd(knownSavings)}` : ""}
+          </small>
+        </div>
+        <div className="hero-counts">
+          <span>Ships <strong className="mono">{props.counts.ships}</strong></span>
+          <span>CCUs <strong className="mono">{props.counts.ccus}</strong></span>
+          <span>Buy-backs <strong className="mono">{props.counts.buybacks}</strong></span>
+        </div>
+      </article>
+      <div className="home-grid">
+        <article className="card">
+          <h2>Savings potential</h2>
+          <p className="lede">
+            Owned CCUs can save <strong className="mono save">{formatUsd(suggestions.ownedSavings)}</strong> versus catalog hops.
+          </p>
+          {suggestions.chains.length === 0 ? <p className="hint">Sync a hangar with an owned CCU to see reachable targets.</p> : null}
+          <ul className="plain">
+            {suggestions.chains.map((chain) => (
+              <li key={chain.targetId}>
+                <div>
+                  <strong>{chain.targetName}</strong>
+                  <small>
+                    From {chain.startName} · New money {formatUsd(chain.newMoney)} · Save {formatUsd(chain.savings)}
+                  </small>
+                </div>
+                <button type="button" onClick={() => props.onPlanTarget?.(chain.targetId)}>
+                  Plan
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="ghost" onClick={() => props.onPlanChain?.()}>
+            Plan a chain
           </button>
         </article>
-      </div>
-      <div className="row-actions">
-        <button type="button" id="sync-hangar" onClick={props.onSync} disabled={props.sync.phase === "syncing"}>
-          {props.sync.phase === "syncing" ? "Syncing hangar…" : "Sync hangar"}
-        </button>
-        {props.sync.phase === "syncing" ? (
-          <button type="button" id="cancel-sync" className="ghost" onClick={props.onCancelSync}>
-            Cancel
-          </button>
-        ) : null}
-        <label className="file">
-          Import file
-          <input
-            type="file"
-            accept="application/json,.json"
-            onChange={async (event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              if (!file) return;
-              props.onImportText(await file.text());
-            }}
-          />
-        </label>
-        <ExtensionDownload id="download-extension" />
-        <button
-          type="button"
-          className="ghost"
-          onClick={props.onClearHangar}
-          disabled={props.pledges.length === 0 && props.owned.every((item) => item.origin !== "hangar")}
-        >
-          Clear hangar
-        </button>
+        <article className="card">
+          <h2>Recent chains</h2>
+          {recent.length === 0 ? <p className="hint">Saved chains show up here after you keep one from Create CCU Chains.</p> : null}
+          <ul className="plain">
+            {recent.map((chain) => (
+              <li key={chain.id}>
+                <div>
+                  <strong>{chain.name}</strong>
+                  <small>{formatWhen(chain.savedAt)}</small>
+                </div>
+                <button type="button" className="ghost" onClick={() => props.onOpenChain?.(chain)}>
+                  Open
+                </button>
+              </li>
+            ))}
+          </ul>
+        </article>
       </div>
       <div id="sync-status" aria-live="polite">
-        <p className={`banner ${view.tone === "ok" ? "ok" : view.tone === "problem" ? "problem" : ""}`}>
-          <strong>{view.title}</strong>
-          {props.sync.phase === "signed-out" ? (
-            <span>
-              Sign in at{" "}
-              <a href="https://robertsspaceindustries.com/" target="_blank" rel="noreferrer">
-                robertsspaceindustries.com
-              </a>
-              , then click Sync hangar again.
-            </span>
-          ) : null}
-          {props.sync.phase === "error" && props.shown > 0 ? <span>Showing the hangar from the last successful sync.</span> : null}
-          {props.coverage ? <span id="page-coverage">{props.coverage}</span> : null}
-          {props.diagnostics ? (
-            <>
-              <button
-                type="button"
-                className="ghost"
-                id="copy-diagnostics"
-                onClick={() => {
-                  const text = props.diagnostics ?? "";
-                  void navigator.clipboard.writeText(text).then(
-                    () => {
-                      setCopied(true);
-                      setDiagnosticsFallback(null);
-                    },
-                    () => {
-                      setCopied(false);
-                      setDiagnosticsFallback(text);
-                    },
-                  );
-                }}
-              >
-                {copied ? "Copied" : "Copy diagnostics"}
-              </button>
-              {diagnosticsFallback ? <textarea id="sync-diagnostics" readOnly rows={6} value={diagnosticsFallback} /> : null}
-            </>
-          ) : null}
-        </p>
-        {view.showSteps || props.outdated ? <ExtensionSteps /> : null}
+        {view.tone === "problem" || props.sync.phase === "error" || props.sync.phase === "signed-out" ? (
+          <p className="banner problem">
+            <strong>{view.title}</strong>
+            {props.sync.phase === "signed-out" ? (
+              <span>
+                Sign in at{" "}
+                <a href="https://robertsspaceindustries.com/" target="_blank" rel="noreferrer">
+                  robertsspaceindustries.com
+                </a>
+                , then click Sync hangar again.
+              </span>
+            ) : null}
+            {props.sync.phase === "error" && props.shown > 0 ? <span>Showing the hangar from the last successful sync.</span> : null}
+          </p>
+        ) : null}
+        {props.diagnostics ? (
+          <button
+            type="button"
+            className="ghost"
+            id="copy-diagnostics"
+            onClick={() => {
+              const text = props.diagnostics ?? "";
+              void navigator.clipboard.writeText(text).then(
+                () => {
+                  setCopied(true);
+                  setDiagnosticsFallback(null);
+                },
+                () => {
+                  setCopied(false);
+                  setDiagnosticsFallback(text);
+                },
+              );
+            }}
+          >
+            {copied ? "Copied" : "Copy diagnostics"}
+          </button>
+        ) : null}
+        {diagnosticsFallback ? <textarea id="sync-diagnostics" readOnly rows={6} value={diagnosticsFallback} /> : null}
         {props.outdated ? (
           <p className="notice" id="extension-outdated">
-            Your extension is out of date. Download the current one above, replace the folder, and reload it in Chrome.
+            Your extension is out of date. Download the current one below, replace the folder, and reload it in Chrome.
           </p>
         ) : null}
       </div>
-      <p className="hint" id="xplorer-note">
-        Hangar XPLORer can redraw the hangar on RSI. Ladder downloads RSI&apos;s own page, so that redraw is not what gets imported.
+      <p className="hint" id="price-status">
+        {props.priceStatus}
+        {props.priceNote ? ` ${props.priceNote}` : ""}{" "}
+        <button type="button" className="text" onClick={props.onRefreshPrices} disabled={props.checkingPrices}>
+          Refresh prices
+        </button>
       </p>
-      {props.warnings.length > 0 ? (
-        <details className="import-notices" id="import-notices">
-          <summary>
-            {props.warnings.length} import {props.warnings.length === 1 ? "notice" : "notices"} — Show details
-          </summary>
-          <ul className="warnings">
-            {props.warnings.map((warning, index) => (
-              <li key={`${warning}-${index}`}>{warning}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-      <label className="stack" htmlFor="hangar-json">
-        Paste JSON. Prices in the file are US cents.
-        <textarea
-          id="hangar-json"
-          rows={5}
-          value={paste}
-          placeholder='{"pledges":[{"ship":"Aurora Mk I MR","name":"Aurora"}],"upgrades":[{"from":"Aurora Mk I MR","to":"300i","paid":2500}]}'
-          onChange={(event) => setPaste(event.target.value)}
-        />
-      </label>
-      <button
-        type="button"
-        onClick={() => {
-          props.onImportText(paste);
-          setPaste("");
-        }}
-        disabled={!paste.trim()}
-      >
-        Import paste
-      </button>
+      <details className="data-drawer" open={dataOpen} onToggle={(event) => setDataOpen((event.target as HTMLDetailsElement).open)}>
+        <summary>Data & extension</summary>
+        <div className="row-actions">
+          <label className="file">
+            Import file
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                props.onImportText(await file.text());
+              }}
+            />
+          </label>
+          <ExtensionDownload id="download-extension" />
+          <button
+            type="button"
+            className="ghost"
+            onClick={props.onClearHangar}
+            disabled={props.pledges.length === 0 && props.owned.every((item) => item.origin !== "hangar")}
+          >
+            Clear hangar
+          </button>
+        </div>
+        {view.showSteps || props.outdated ? <ExtensionSteps /> : null}
+        <p className="hint" id="xplorer-note">
+          Hangar XPLORer can redraw the hangar on RSI. Ladder downloads RSI&apos;s own page, so that redraw is not what gets imported.
+        </p>
+        {props.warnings.length > 0 ? (
+          <details className="import-notices" id="import-notices">
+            <summary>
+              {props.warnings.length} import {props.warnings.length === 1 ? "notice" : "notices"} — Show details
+            </summary>
+            <ul className="warnings">
+              {props.warnings.map((warning, index) => (
+                <li key={`${warning}-${index}`}>{warning}</li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        <label className="stack" htmlFor="hangar-json">
+          Paste JSON. Prices in the file are US cents.
+          <textarea
+            id="hangar-json"
+            rows={5}
+            value={paste}
+            placeholder='{"pledges":[{"ship":"Aurora Mk I MR","name":"Aurora"}],"upgrades":[{"from":"Aurora Mk I MR","to":"300i","paid":2500}]}'
+            onChange={(event) => setPaste(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            props.onImportText(paste);
+            setPaste("");
+          }}
+          disabled={!paste.trim()}
+        >
+          Import paste
+        </button>
+      </details>
     </section>
   );
 }

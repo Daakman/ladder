@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
+import { formatUsd } from "../domain/money";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
 import { countShipBuybacks, filterShipRows, hangarRows, sortHangarRows, type SortDirection, type SortKey } from "../hangar/hangarView";
-import { HangarList, SortBar } from "./HangarList";
+import { HangarList } from "./HangarList";
 
 export function ShipsView(props: { ships: Ship[]; pledges: HangarPledge[]; owned: OwnedCcu[] }) {
   const [query, setQuery] = useState("");
@@ -13,6 +14,8 @@ export function ShipsView(props: { ships: Ship[]; pledges: HangarPledge[]; owned
   const shipRows = rows.filter((row) => row.kind === "ship");
   const buybackCount = countShipBuybacks(rows);
   const visible = sortHangarRows(filterShipRows(rows, { buybacks, packs, query }), sortKey, sortDirection);
+  const pledgeTotal = visible.reduce((sum, row) => sum + (row.value ?? 0), 0);
+  const ccuTotal = visible.reduce((sum, row) => sum + (row.ccuValue ?? 0), 0);
 
   function sortBy(key: SortKey) {
     if (sortKey === key) setSortDirection((direction) => (direction === "asc" ? "desc" : "asc"));
@@ -38,20 +41,17 @@ export function ShipsView(props: { ships: Ship[]; pledges: HangarPledge[]; owned
         Search
         <input id="ship-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ship or pledge" />
       </label>
-      <SortBar
-        keys={[
-          { id: "name", label: "Name", buttonId: "sort-ship-name" },
-          { id: "value", label: "Pledge value", buttonId: "sort-ship-pledge" },
-          { id: "ccu", label: "CCU value", buttonId: "sort-ship-ccu" },
-          { id: "savings", label: "Savings", buttonId: "sort-ship-savings" },
-        ]}
-        sortKey={sortKey}
-        sortDirection={sortDirection}
-        onSort={sortBy}
-      />
+      <div className="summary-strip" id="ship-summary">
+        <span>Pledge cost <strong className="mono">{formatUsd(pledgeTotal)}</strong></span>
+        <span>CCU value <strong className="mono">{formatUsd(ccuTotal)}</strong></span>
+        <span>Ships <strong className="mono">{visible.length}</strong></span>
+      </div>
       <HangarList
         variant="ships"
         rows={visible}
+        sortKey={sortKey}
+        sortDirection={sortDirection}
+        onSort={sortBy}
         empty={shipRows.length === 0 ? "No ships yet. Sync the hangar from the dashboard." : "No ships match."}
       />
     </section>

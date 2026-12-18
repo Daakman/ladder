@@ -74,7 +74,7 @@ describe("active hangar filters", () => {
     });
     const toggle = host.querySelector<HTMLButtonElement>("#toggle-ccu-buyback");
     expect(toggle?.getAttribute("aria-pressed")).toBe("false");
-    expect(toggle?.textContent).toBe("Include buy-back CCUs (1)");
+    expect(toggle?.textContent).toContain("Buy-back");
     const text = host.querySelector("#view-ccus")?.textContent ?? "";
     expect(text).toContain("Aurora → Avenger Titan");
     expect(text).toContain("$10");

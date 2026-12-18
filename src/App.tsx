@@ -15,6 +15,7 @@ import { loadPersisted, savePersisted, type Persisted } from "./domain/storage";
 import { importHangar, isLadderExport, parseTransfer } from "./domain/transfer";
 import type { CustomOffer, OwnedCcu } from "./domain/types";
 import type { SyncPhase } from "./hangar/syncTypes";
+import type { SavedChain } from "./domain/savedChains";
 
 export function App() {
   const saved = useMemo(() => loadPersisted(), []);
@@ -119,6 +120,14 @@ export function App() {
     }
   }
 
+  const openBuilder = useCallback((targetId: string | null) => {
+    chain.setPlanMode("one");
+    chain.setStartSource("hangar");
+    setOptimizePledge(true);
+    setStartPledgeId(null);
+    if (targetId) setTargetId(targetId);
+    setView("builder");
+  }, [chain]);
   const clearStart = useCallback(() => {
     setOptimizePledge(false);
     setStartPledgeId(null);
@@ -160,6 +169,11 @@ export function App() {
             onCancelSync={sync.onCancelSync}
             onImportText={onImportText}
             onRefreshPrices={() => void prices.refreshPrices()}
+            ships={prices.catalog.ships}
+            savedChains={chain.savedChains}
+            onPlanTarget={(targetId) => openBuilder(targetId)}
+            onPlanChain={() => openBuilder(null)}
+            onOpenChain={(saved: SavedChain) => chain.onOpenChain(saved)}
             onClearHangar={() => {
               setPledges([]);
               setOwned((current) => current.filter((item) => item.origin === "manual"));

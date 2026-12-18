@@ -1,20 +1,29 @@
 import { NavIcon } from "./icons";
 import { VIEWS, type ViewId } from "./views";
 
+function Brand({ className = "" }: { className?: string }) {
+  return (
+    <div className={`brand ${className}`}>
+      <span className="rungs" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      <div>
+        <strong>LADDER</strong>
+        <small>CCU chain planner</small>
+      </div>
+    </div>
+  );
+}
+
 export function AppNav({ view, onView }: { view: ViewId; onView: (view: ViewId) => void }) {
   return (
+    <>
+    <Brand className="mobile-brand" />
     <nav className="sidebar" id="app-nav" aria-label="Ladder">
-      <div className="brand">
-        <span className="rungs" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <div>
-          <strong>LADDER</strong>
-          <small>CCU chain planner</small>
-        </div>
-      </div>
+      <Brand className="desktop-brand" />
+      <div className="nav-row">
       {VIEWS.map((item) => (
         <button
           key={item.id}
@@ -30,6 +39,8 @@ export function AppNav({ view, onView }: { view: ViewId; onView: (view: ViewId) 
           <span className="nav-label-short">{item.short}</span>
         </button>
       ))}
+      </div>
     </nav>
+    </>
   );
 }
