@@ -69,7 +69,7 @@ describe("hangar transfer", () => {
     if ("error" in parsed) return;
     const imported = importHangar(parsed.hangar, ships);
     expect(imported.owned).toEqual([
-      expect.objectContaining({ id: "bb-down", fromId: "7", toId: "4", inBuyback: true, unpriced: true, estimated: false, paid: 0 }),
+      expect.objectContaining({ id: "bb-down", fromId: "7", toId: "4", inBuyback: true, unpriced: false, estimated: false, paid: 0 }),
     ]);
     expect(imported.warnings.some((warning) => warning.includes("$0") || warning.includes("higher-priced"))).toBe(false);
   });
@@ -173,9 +173,10 @@ describe("hangar transfer", () => {
       expect.objectContaining({ id: "b", paid: 3000, estimated: true, inBuyback: true }),
     ]);
     expect(imported.owned.some((item) => item.paid === 0)).toBe(false);
-    expect(imported.pledges[0].value).toBeNull();
-    expect(imported.warnings.some((warning) => warning.includes("store estimate (not your paid price)") && warning.includes("does not use $0"))).toBe(true);
-    expect(imported.warnings.some((warning) => warning.includes("stays unknown") || warning.includes("stay unknown"))).toBe(true);
+    expect(imported.pledges[0].value).toBe(3000);
+    expect(imported.pledges[0].priceStatus).toBe("estimated");
+    expect(imported.warnings.some((warning) => warning.includes("store estimate (not your paid price)"))).toBe(true);
+    expect(imported.warnings.some((warning) => warning.includes("stays unknown") || warning.includes("stay unknown"))).toBe(false);
   });
 
   it("keeps diagnostics when a price refresh is merged", () => {
@@ -210,6 +211,90 @@ describe("hangar transfer", () => {
     expect(imported.pledges[0]?.value).toBeNull();
     expect(imported.owned.find((item) => item.id === "bad")).toBeUndefined();
     expect(imported.warnings.some((warning) => warning.includes("negative"))).toBe(true);
+  });
+
+  it("prices an off-sale buy-back ship from the public retail table", () => {
+    const imported = importHangar(
+      {
+        pledges: [
+          {
+            id: "f8",
+            pledgeId: "f8",
+            name: "F8C Lightning",
+            shipName: "F8C Lightning",
+            value: null,
+            priceStatus: "unknown",
+            buybackEligible: true,
+            inBuyback: true,
+            upgraded: false,
+            insurance: null,
+            giftable: false,
+            warbond: false,
+          },
+        ],
+        upgrades: [],
+      },
+      ships,
+    );
+    expect(imported.pledges[0]).toMatchObject({ value: 30000, priceStatus: "estimated", inBuyback: true });
+  });
+
+  it("resolves a named pack into its ships and prices an unpriced buy-back pack from retail", () => {
+    const priced = importHangar(
+      {
+        pledges: [
+          {
+            id: "explore",
+            pledgeId: "explore",
+            name: "UEE Exploration 2948 Pack",
+            shipName: "5 ships",
+            value: 50000,
+            priceStatus: "known",
+            unknownHulls: true,
+            hullCount: 5,
+            buybackEligible: true,
+            inBuyback: false,
+            upgraded: false,
+            insurance: null,
+            giftable: false,
+            warbond: false,
+          },
+        ],
+        upgrades: [],
+      },
+      bundledCatalog.ships,
+    );
+    const names = priced.pledges.map((item) => item.shipName).sort();
+    expect(names).toEqual(["Carrack", "Cyclone RN", "Dragonfly Black", "Freelancer DUR", "Terrapin"]);
+    expect(priced.warnings.some((warning) => warning.includes("unnamed"))).toBe(false);
+
+    const buyback = importHangar(
+      {
+        pledges: [
+          {
+            id: "explore-bb",
+            pledgeId: "explore-bb",
+            name: "UEE Exploration 2948 Pack",
+            shipName: "5 ships",
+            value: null,
+            priceStatus: "unknown",
+            unknownHulls: true,
+            hullCount: 5,
+            buybackEligible: true,
+            inBuyback: true,
+            upgraded: false,
+            insurance: null,
+            giftable: false,
+            warbond: false,
+          },
+        ],
+        upgrades: [],
+      },
+      bundledCatalog.ships,
+    );
+    expect(buyback.pledges[0]?.priceStatus).toBe("estimated");
+    expect(buyback.pledges.find((item) => item.value !== null)?.value).toBe(69500);
+    expect(buyback.pledges).toHaveLength(5);
   });
 
   it("leaves an unmatched CCU out of the CCU totals", () => {

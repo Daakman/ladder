@@ -1,7 +1,8 @@
 import { normalizeInsurance, type ParsedHangar, type ParsedPledge, type ParsedUpgrade, type PriceStatus } from "../hangar/parseHangar";
+import { findOfficialPack } from "./packCatalog";
 import { collapsePledgeValues } from "./pledgeValue";
-import { isPriceCatalog } from "./rsiCatalog";
 import { referenceStandalonePrice } from "./referencePrices";
+import { isPriceCatalog } from "./rsiCatalog";
 import { matchShip, normalizeName } from "./shipMatch";
 import type { AppliedUpgrade, HangarPledge, OwnedCcu, PriceCatalog, Ship } from "./types";
 
@@ -225,6 +226,12 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
 
   for (const pledge of hangar.pledges) {
     if (pledge.unknownHulls || /^\d+\s+ships?$/i.test(pledge.shipName)) {
+      const pack = findOfficialPack(pledge.name) ?? findOfficialPack(pledge.shipName);
+      const expanded = pack ? expandOfficialPack(pledge, pack.ships, pack.retail, ships) : [];
+      if (expanded.length) {
+        pledges.push(...expanded);
+        continue;
+      }
       unnamedPacks.push(pledge.name || pledge.pledgeId);
       continue;
     }
@@ -236,6 +243,13 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       priceStatus = "unknown";
     }
     const ship = resolveShip(pledge.shipName, null, ships, byId);
+    if (pledge.inBuyback && (listed === null || priceStatus === "unknown")) {
+      const retail = ship && ship.price > 0 ? ship.price : referenceStandalonePrice(pledge.shipName);
+      if (retail !== null && retail > 0) {
+        listed = retail;
+        priceStatus = "estimated";
+      }
+    }
     if (pledge.inBuyback && priceStatus === "unknown") unknownBuybackShips += 1;
     if (!ship) {
       pledges.push({
@@ -249,7 +263,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
         upgraded: pledge.upgraded,
         value: pledge.samePledge ? null : listed,
         priceStatus: pledge.samePledge ? "known" : priceStatus,
-        estimate: null,
+        estimate: priceStatus === "estimated" ? listed : null,
         multiShip: pledge.multiShip,
         unknownHulls: false,
         hullCount: pledge.hullCount,
@@ -273,7 +287,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       upgraded: pledge.upgraded,
       value: pledge.samePledge ? null : listed,
       priceStatus: pledge.samePledge ? "known" : priceStatus,
-      estimate: null,
+      estimate: priceStatus === "estimated" ? listed : null,
       multiShip: pledge.multiShip,
       unknownHulls: false,
       hullCount: pledge.hullCount,
@@ -305,21 +319,12 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
         warnings.push(`CCU “${upgrade.name}” has no price. Ladder left it out rather than use $0.`);
         continue;
       }
-      const gap = to.price - from.price;
-      if (gap > 0) {
-        paid = gap;
-        estimated = true;
-      } else {
-        // Bought before a price change. It is still in the buy-back list; do not invent $0.
-        paid = 0;
-        estimated = false;
-        unpriced = true;
-      }
+      const gap = Math.max(0, to.price - from.price);
+      paid = gap;
+      estimated = gap > 0;
+      unpriced = false;
     }
-    if (paid <= 0 && (estimated || upgrade.priceStatus === "unknown") && !unpriced) {
-      warnings.push(`Buy-back CCU “${upgrade.name}” has no price on RSI's list. Ladder left it out rather than use $0.`);
-      continue;
-    }
+    if (paid < 0) continue;
     if (estimated) unknownBuybackCcus += 1;
     owned.push({
       id: upgrade.id,
@@ -339,7 +344,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
 
   if (unknownBuybackCcus > 0) {
     warnings.push(
-      `${unknownBuybackCcus} buy-back ${unknownBuybackCcus === 1 ? "CCU has" : "CCUs have"} no price on RSI's list. Ladder records a store estimate (not your paid price) and leaves ${unknownBuybackCcus === 1 ? "it" : "them"} out of the plan until you enter a price or turn store estimates on. It does not use $0.`,
+      `${unknownBuybackCcus} buy-back ${unknownBuybackCcus === 1 ? "CCU uses" : "CCUs use"} the current retail price difference as a store estimate (not your paid price). Enter the price you paid on the row if you bought it for less.`,
     );
   }
   if (unknownBuybackShips > 0) {
@@ -354,4 +359,41 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
   }
 
   return { pledges: collapsePledgeValues(pledges), owned, warnings };
+}
+
+function expandOfficialPack(pledge: ParsedPledge, shipNames: string[], retail: number, ships: Ship[]): HangarPledge[] {
+  const hulls = shipNames.map((name) => ({ name, ship: matchShip(name, ships) }));
+  if (!hulls.some((hull) => hull.ship)) return [];
+  let listed = pledge.value;
+  let priceStatus = pledge.priceStatus ?? (listed === null ? "unknown" : "known");
+  if (listed !== null && listed < 0) {
+    listed = null;
+    priceStatus = "unknown";
+  }
+  if (listed === null || priceStatus === "unknown") {
+    listed = retail;
+    priceStatus = "estimated";
+  }
+  return hulls.map((hull, index) => ({
+    id: `${pledge.id}#${index + 1}`,
+    pledgeId: pledge.pledgeId || pledge.id,
+    name: pledge.name,
+    shipId: hull.ship?.id ?? "",
+    shipName: hull.ship?.name ?? hull.name,
+    inBuyback: pledge.inBuyback,
+    buybackEligible: pledge.buybackEligible,
+    upgraded: pledge.upgraded,
+    value: index === 0 ? listed : null,
+    priceStatus,
+    estimate: priceStatus === "estimated" ? listed : null,
+    multiShip: true,
+    unknownHulls: false,
+    hullCount: hulls.length,
+    samePledge: index > 0,
+    insurance: pledge.insurance,
+    giftable: pledge.giftable,
+    warbond: pledge.warbond,
+    ccuEligible: Boolean(hull.ship),
+    appliedUpgrades: pledge.appliedUpgrades,
+  }));
 }

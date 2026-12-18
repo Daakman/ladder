@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { bundledCatalog } from "../bundledCatalog";
-import { chooseCatalog, type PriceVia } from "../domain/chooseCatalog";
+import { chooseCatalog, completeCatalog, type PriceVia } from "../domain/chooseCatalog";
 import { formatWhen } from "../domain/money";
 import { isPriceCatalog } from "../domain/rsiCatalog";
 import { loadPersisted } from "../domain/storage";
@@ -64,6 +64,7 @@ function loadPrices(refresh: boolean, cached: PriceCatalog | null): Promise<Pric
         cached,
         bundled: bundledCatalog,
       });
+      choice.catalog = completeCatalog(choice.catalog, bundledCatalog);
       const note =
         wantLive && !live && choice.via !== "extension"
           ? choice.via === "bundled"

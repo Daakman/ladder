@@ -100,18 +100,28 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
   const alternatives = visibleAlternatives(result, useBuybacks);
   const hero = goal === "total" ? plan.totalCost : plan.newMoney;
   const heroLabel = goal === "total" ? "Total cost" : "New money";
+  const other = goal === "total" ? plan.newMoney : plan.totalCost;
+  const otherLabel = goal === "total" ? "New money" : "Total cost";
   const hull = plan.hullEstimated ? `~${formatUsd(plan.hullCost)} est.` : formatUsd(plan.hullCost);
 
   return (
     <section className="card results" id="chain-panel" aria-live="polite">
       <h2>Chain</h2>
-      <div className="hero-total-row">
+      <div className="hero-total-row cost-metrics">
         <div>
           <span>{heroLabel}</span>
           <strong className="mono hero-total" id={goal === "total" ? "total-cost" : "new-money"}>
             {formatUsd(hero)}
           </strong>
         </div>
+        <p className="cost-secondary">
+          <span className="mono" id={goal === "total" ? "new-money" : "total-cost"}>
+            {otherLabel} {formatUsd(other)}
+          </span>
+          <span className="mono" id="total-savings">
+            Total savings {formatUsd(plan.savings)}
+          </span>
+        </p>
         <details
           className="cost-info"
           onKeyDown={(event) => {
@@ -125,7 +135,7 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
           <p id="spend-split">
             New money {formatUsd(plan.newMoney)} is cash still to pay. Total cost {formatUsd(plan.totalCost)} also counts the starting ship ({hull}) and CCUs you already paid for. Buy-back credit {formatUsd(plan.credit)}. Straight CCU {formatUsd(plan.direct)}.
           </p>
-          <p className="mono" id={goal === "total" ? "new-money" : "total-cost"}>
+          <p className="mono">
             {goal === "total" ? `New money ${formatUsd(plan.newMoney)}` : `Total cost ${formatUsd(plan.totalCost)}`}
           </p>
           <p className="mono" id="buyback-credit">

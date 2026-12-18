@@ -96,7 +96,7 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
       value,
       ccuValue: catalog,
       savings: freeReward ? null : savingsPercent(value, catalog),
-      estimated: false,
+      estimated: pledge.priceStatus === "estimated",
       tags,
       buyback: pledge.inBuyback,
       warbond: pledge.warbond === true,

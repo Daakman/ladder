@@ -203,7 +203,7 @@ export function planningCosts(pledges: HangarPledge[], ships: Ship[]): Map<strin
     const share = shares.get(pledge.id);
     const catalog = ships.find((ship) => ship.id === pledge.shipId)?.price ?? share?.catalog ?? 0;
     if (share?.packEstimate && share.value !== null) {
-      costs.set(pledge.id, { cost: share.value, estimated: false, pack: true });
+      costs.set(pledge.id, { cost: share.value, estimated: pledge.priceStatus === "estimated", pack: true });
       continue;
     }
     const listed = listedMelt(pledge);

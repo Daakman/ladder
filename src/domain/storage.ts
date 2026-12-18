@@ -36,7 +36,7 @@ export function emptyPersisted(): Persisted {
     owned: [],
     pledges: [],
     useBuybacks: false,
-    useStoreEstimates: false,
+    useStoreEstimates: true,
     ownedAsZero: true,
     optimizePledge: false,
     startId: null,

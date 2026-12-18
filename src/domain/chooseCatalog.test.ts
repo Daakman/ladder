@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseCatalog } from "./chooseCatalog";
+import { chooseCatalog, completeCatalog } from "./chooseCatalog";
 import type { PriceCatalog } from "./types";
 
 function catalog(id: string, retrievedAt: string): PriceCatalog {
@@ -29,6 +29,18 @@ describe("chooseCatalog", () => {
     const choice = chooseCatalog({ live: null, extensionCatalog: older, cached, bundled });
     expect(choice.via).toBe("cache");
     expect(choice.catalog.ships[0].id).toBe("cached");
+  });
+
+  it("keeps bundled ships that a live catalog does not list and lets the live price win", () => {
+    const live = catalog("Aurora", "2026-12-01T00:00:00.000Z");
+    live.ships[0].name = "Aurora Mk I MR";
+    live.ships[0].price = 2500;
+    const bundled = catalog("Nomad", "2026-01-01T00:00:00.000Z");
+    bundled.ships[0].name = "Nomad";
+    bundled.ships.push({ id: "aurora", name: "Aurora Mk I MR", manufacturer: "RSI", focus: null, status: null, price: 3000 });
+    const merged = completeCatalog(live, bundled);
+    expect(merged.ships.find((ship) => ship.name === "Aurora Mk I MR")?.price).toBe(2500);
+    expect(merged.ships.find((ship) => ship.name === "Nomad")?.price).toBe(100);
   });
 
   it("falls through to the saved catalog, then the bundled file", () => {

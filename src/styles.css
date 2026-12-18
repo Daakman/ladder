@@ -230,6 +230,18 @@ textarea { resize: vertical; }
   background: var(--accent);
   color: var(--amber-ink);
 }
+.toggle.segmented input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .ladder { list-style: none; margin: 12px 0 0; padding: 0 0 0 18px; border-left: 2px solid var(--line); }
 .ladder .rung { position: relative; padding: 0 0 14px 14px; }
 .ladder .rung-mark {
@@ -244,6 +256,8 @@ textarea { resize: vertical; }
 .ladder .rung.owned .rung-mark, .ladder .rung.start .rung-mark { background: var(--owned); }
 .ladder .rung.buyback .rung-mark { background: var(--warn); }
 .ladder .rung.target .rung-mark { background: var(--save); }
+.cost-metrics { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
+.cost-secondary { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
 .cost-info summary {
   width: 44px;
   height: 44px;

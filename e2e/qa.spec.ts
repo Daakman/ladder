@@ -142,6 +142,7 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
     const chipOverflow = await page.locator(".chips").evaluate((node) => node.scrollWidth <= node.clientWidth + 1);
     expect(chipOverflow, "CCU filter chips overflow").toBe(true);
   }
+  await expect(page.locator("#chip-ccu-custom")).toHaveCount(0);
   await page.locator("#chip-ccu-all").click();
   await page.locator("#chip-ccu-hangar").click();
   await page.locator("#toggle-ccu-buyback").click();
@@ -166,6 +167,12 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await target.fill(heavyHangar.chainTarget);
   await optionNamed(page, heavyHangar.chainTarget).click();
   await expect(page.locator("#new-money")).toBeVisible();
+  await expect(page.locator("#total-cost")).toBeVisible();
+  await expect(page.locator("#total-savings")).toContainText("Total savings");
+  const modeRadio = await page.locator("#plan-mode-one").evaluate((node) => node.getBoundingClientRect().width < 2);
+  const goalRadio = await page.locator("#goal-new-money").evaluate((node) => node.getBoundingClientRect().width < 2);
+  expect(modeRadio).toBe(true);
+  expect(goalRadio).toBe(true);
   await page.locator(".cost-info summary").click();
   await expect(page.locator(".cost-info")).toHaveJSProperty("open", true);
   await page.locator(".cost-info").press("Escape");
@@ -179,7 +186,7 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await openTab(page, "builder");
   await expect(page.locator("#save-confirmation")).toHaveCount(0);
 
-  await page.locator("#plan-mode-joint").check();
+  await page.locator("label", { has: page.locator("#plan-mode-joint") }).click();
   await page.locator("#add-joint-target").click();
   const fleetNames = ["Target 1", "Target 2"] as const;
   for (const [index, label] of fleetNames.entries()) {
