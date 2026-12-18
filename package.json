@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:e2e": "env -u NO_COLOR playwright test",
     "refresh-ships": "tsx scripts/refresh-ships.ts",
     "build:extension": "tsx scripts/build-extension.ts",
     "build:ext:dev": "tsx scripts/build-extension.ts --dev"
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
+    "@playwright/test": "^1.66.1",
     "@types/chrome": "^0.0.326",
     "@types/node": "^22.20.8",
     "@types/react": "^19.1.0",

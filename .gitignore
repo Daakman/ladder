@@ -9,3 +9,6 @@ public/ladder-extension.zip
 .env
 .env.*
 uploads/
+playwright-report/
+test-results/
+blob-report/
