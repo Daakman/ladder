@@ -22,6 +22,8 @@ export type HangarRow = {
   savings?: number | null;
   estimated: boolean;
   ownedId?: string;
+  /** Pledge or CCU id for an inline price override. */
+  priceEditId?: string;
   tags: string[];
   buyback?: boolean;
   warbond?: boolean;
@@ -74,7 +76,13 @@ export function savingsLabel(row: HangarRow): string {
   return `${row.savings}%`;
 }
 
-export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Ship[]): HangarRow[] {
+export function hangarRows(
+  pledges: HangarPledge[],
+  owned: OwnedCcu[],
+  ships: Ship[],
+  options?: { useRetailEstimates?: boolean },
+): HangarRow[] {
+  const useRetailEstimates = options?.useRetailEstimates === true;
   const nameOf = (id: string) => ships.find((ship) => ship.id === id)?.name ?? id;
   const shares = shipShares(pledges, ships);
   const rows: HangarRow[] = [];
@@ -97,6 +105,7 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
       ccuValue: catalog,
       savings: freeReward ? null : savingsPercent(value, catalog),
       estimated: pledge.priceStatus === "estimated",
+      priceEditId: pledge.inBuyback ? pledge.id : undefined,
       tags,
       buyback: pledge.inBuyback,
       warbond: pledge.warbond === true,
@@ -113,12 +122,14 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
     const from = ships.find((ship) => ship.id === item.fromId);
     const to = ships.find((ship) => ship.id === item.toId);
     if (!from || !to) continue;
-    const priceShifted = Boolean(from && to && to.price <= from.price);
+    const gap = Math.max(0, to.price - from.price);
+    const priceShifted = !item.inBuyback && to.price <= from.price;
     const tags = rowTags(item);
     if (priceShifted) tags.push("Price shifted");
-    const ccuValue = from && to ? to.price - from.price : null;
-    const pledgeKnown = !item.unpriced && item.estimated !== true;
-    const pledgeValue = pledgeKnown ? item.paid : null;
+    const ccuValue = to.price - from.price;
+    const userEntered = !item.unpriced && item.estimated !== true;
+    const showEstimate = item.inBuyback && !userEntered && useRetailEstimates && (item.estimated === true || item.paid === 0);
+    const pledgeValue = userEntered ? item.paid : showEstimate ? (item.estimated ? item.paid : gap) : item.inBuyback ? null : item.unpriced ? null : item.paid;
     rows.push({
       id: `ccu-${item.id}`,
       category: item.inBuyback ? "buybacks" : "ccus",
@@ -128,7 +139,7 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
       value: pledgeValue,
       ccuValue,
       savings: savingsPercent(pledgeValue, ccuValue),
-      estimated: item.estimated === true,
+      estimated: showEstimate,
       ownedId: item.inBuyback ? item.id : undefined,
       tags,
       buyback: item.inBuyback,

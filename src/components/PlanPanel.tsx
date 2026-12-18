@@ -51,8 +51,8 @@ export function PlanPanel(props: PlanPanelProps) {
   return (
     <section className="card" id="plan-panel">
       <h2>Plan</h2>
-      <fieldset className="toggle segmented">
-        <legend>Mode</legend>
+      <fieldset className="toggle segmented" role="radiogroup" aria-labelledby="plan-mode-legend">
+        <legend id="plan-mode-legend">Mode</legend>
         <label>
           <input id="plan-mode-one" type="radio" name="plan-mode" checked={props.planMode === "one"} onChange={() => props.onPlanMode("one")} />
           Single Chain
@@ -150,8 +150,8 @@ export function PlanPanel(props: PlanPanelProps) {
           </button>
         </>
       )}
-      <fieldset className="toggle segmented">
-        <legend>Calculation</legend>
+      <fieldset className="toggle segmented" role="radiogroup" aria-labelledby="plan-goal-legend">
+        <legend id="plan-goal-legend">Calculation</legend>
         <label>
           <input id="goal-new-money" type="radio" name="owned-cost" checked={props.ownedAsZero} onChange={() => props.onOwnedAsZero(true)} />
           Minimize new money

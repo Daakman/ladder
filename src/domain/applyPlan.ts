@@ -115,6 +115,7 @@ function toPlan(
     else if (step.kind === "buyback") credit += step.cost;
     else newMoney += step.cost;
   }
+  const totalCost = newMoney + credit + ownedPaid + hangarHull;
   return {
     startId: start.id,
     startName: start.name,
@@ -125,9 +126,9 @@ function toPlan(
     steps,
     total: route.total,
     direct,
-    savings: direct - route.total,
+    savings: direct - totalCost,
     newMoney,
-    totalCost: newMoney + credit + ownedPaid + hangarHull,
+    totalCost,
     credit,
     hullCost,
     hullEstimated: hull?.estimated === true,

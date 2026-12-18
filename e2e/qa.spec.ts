@@ -146,7 +146,7 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await page.locator("#chip-ccu-all").click();
   await page.locator("#chip-ccu-hangar").click();
   await page.locator("#toggle-ccu-buyback").click();
-  await page.locator("#chip-ccu-unpriced").click();
+  await page.locator(`#edit-price-${heavyHangar.unpricedId}`).click();
   const price = page.locator(`#paid-${heavyHangar.unpricedId}`);
   await expect(price).toBeVisible();
   await price.fill("25");
@@ -286,5 +286,51 @@ test("dropped CCU value stays out of the summary and clear stays above the nav",
     expect(nav).not.toBeNull();
     if (cancel && nav) expect(cancel.y + cancel.height).toBeLessThanOrEqual(nav.y + 1);
   }
+  await expectClean(page, problems);
+});
+
+test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async ({ page }) => {
+  const problems = watch(page);
+  await reset(page);
+  await page.locator("#hangar-json").fill(
+    JSON.stringify({
+      pledges: [{ id: "aurora-bb", ship: "Aurora Mk I MR", name: "Aurora buy-back", value: null, priceStatus: "unknown", inBuyback: true }],
+      upgrades: [
+        { id: "up", from: "Aurora Mk I MR", to: "300i", inBuyback: true },
+        { id: "down", from: "300i", to: "Aurora Mk I MR", inBuyback: true },
+      ],
+    }),
+  );
+  await page.getByRole("button", { name: "Import paste" }).click();
+  await openTab(page, "ships");
+  await page.locator("#toggle-buyback-ships").click();
+  const ship = page.locator(".ship-row", { hasText: "Aurora Mk I MR" });
+  await expect(ship).toContainText("Store estimate");
+  await ship.locator("#edit-price-aurora-bb").click();
+  await page.locator("#paid-aurora-bb").fill("12");
+  await page.locator("#paid-aurora-bb").press("Tab");
+  await page.reload();
+  await openTab(page, "ships");
+  await page.locator("#toggle-buyback-ships").click();
+  await expect(page.locator(".ship-row", { hasText: "Aurora Mk I MR" })).toContainText("$12");
+  await expect(page.locator(".ship-row", { hasText: "Aurora Mk I MR" })).not.toContainText("Store estimate");
+
+  await openTab(page, "ccus");
+  await page.locator("#toggle-ccu-buyback").click();
+  const priced = page.locator(".ccu-row", { hasText: "Aurora Mk I MR → 300i" });
+  const zero = page.locator(".ccu-row", { hasText: "300i → Aurora Mk I MR" });
+  await expect(priced).toContainText("Store estimate");
+  await expect(priced).not.toContainText("Unknown");
+  await expect(zero).toContainText("$0");
+  await expect(page.locator("#ccu-estimate-notice")).toBeVisible();
+  const badge = await page.locator("#toggle-ccu-buyback").innerText();
+  const rows = await page.locator(".ccu-row").count();
+  expect(badge).toContain(String(rows));
+  await page.locator("#chip-ccu-unpriced").click();
+  await expect(page.locator(".ccu-row")).toHaveCount(0);
+  await page.locator("#use-store-estimates").uncheck();
+  await page.locator("#toggle-ccu-buyback").click();
+  await expect(priced).toContainText("Unknown");
+  await expect(page.locator("#ccu-estimate-notice")).toHaveCount(0);
   await expectClean(page, problems);
 });

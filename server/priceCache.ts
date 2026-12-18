@@ -8,6 +8,11 @@ let cached: { at: number; body: PriceCatalog } | null = null;
 let failedAt = 0;
 let pending: Promise<PriceCatalog> | null = null;
 
+/** Last successful catalog, if this process has one. */
+export function lastRsiCatalog(): PriceCatalog | null {
+  return cached?.body ?? null;
+}
+
 /** One in-flight RSI read. A warm result lasts 10 minutes; a manual refresh waits 15 seconds. */
 export async function loadRsiCatalog(force: boolean): Promise<PriceCatalog> {
   const now = Date.now();

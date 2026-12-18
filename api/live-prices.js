@@ -139,6 +139,9 @@ var RETRY_GAP = 15e3;
 var cached = null;
 var failedAt = 0;
 var pending = null;
+function lastRsiCatalog() {
+  return cached?.body ?? null;
+}
 async function loadRsiCatalog(force) {
   const now = Date.now();
   if (cached && now - cached.at < TEN_MINUTES && (!force || now - cached.at < RETRY_GAP)) {
@@ -163,25 +166,53 @@ async function loadRsiCatalog(force) {
 }
 
 // server/livePricesHandler.ts
-function send(res, status, body) {
-  res.statusCode = status;
-  res.setHeader("content-type", "application/json; charset=utf-8");
-  res.setHeader("cache-control", "private, max-age=0");
-  res.end(JSON.stringify(body));
+function fallbackBody() {
+  const last = lastRsiCatalog();
+  if (last) return { ...last, fallback: true };
+  return {
+    fallback: true,
+    source: "RSI price fetch failed",
+    sourceUrl: RSI_UPGRADE_ENDPOINT,
+    retrievedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    ships: [],
+    warbonds: []
+  };
+}
+function reply(res, status, body) {
+  const json = JSON.stringify(body);
+  if (res && typeof res.status === "function") {
+    try {
+      res.status(status).json(body);
+      return new Response(json, { status });
+    } catch {
+    }
+  }
+  if (res && typeof res.setHeader === "function" && typeof res.end === "function") {
+    try {
+      res.statusCode = status;
+      res.setHeader("content-type", "application/json; charset=utf-8");
+      res.setHeader("cache-control", "private, max-age=0");
+      res.end(json);
+      return new Response(json, { status });
+    } catch {
+    }
+  }
+  return new Response(json, {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "private, max-age=0" }
+  });
 }
 async function handler(req, res) {
   try {
-    if (req.method && req.method !== "GET" && req.method !== "HEAD") {
-      send(res, 405, { error: "Method not allowed" });
-      return;
+    const method = req?.method ?? "GET";
+    if (method !== "GET" && method !== "HEAD") {
+      return reply(res, 405, { error: "Method not allowed" });
     }
-    const refresh = new URL(req.url ?? "/", "https://ladder.local").searchParams.get("refresh") === "1";
+    const refresh = new URL(req?.url ?? "/", "https://ladder.local").searchParams.get("refresh") === "1";
     const body = await loadRsiCatalog(refresh);
-    send(res, 200, body);
+    return reply(res, 200, body);
   } catch {
-    send(res, 502, { error: "RSI price fetch failed" });
+    return reply(res, 200, fallbackBody());
   }
 }
-export {
-  handler as default
-};
+export default handler;

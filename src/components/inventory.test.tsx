@@ -90,7 +90,10 @@ describe("active hangar filters", () => {
     const names = [...host.querySelectorAll(".ccu-row strong")].map((node) => node.textContent);
     expect(names[0]).toBe("Aurora → Avenger Titan");
     act(() => toggle?.click());
-    expect(host.querySelector("#paid-blank")).not.toBeNull();
     expect(host.querySelector("#view-ccus")?.textContent).toContain("Unknown");
+    act(() => {
+      host.querySelector<HTMLButtonElement>("#edit-price-blank")?.click();
+    });
+    expect(host.querySelector("#paid-blank")).not.toBeNull();
   });
 });

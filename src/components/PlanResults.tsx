@@ -119,7 +119,7 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
             {otherLabel} {formatUsd(other)}
           </span>
           <span className="mono" id="total-savings">
-            Total savings {formatUsd(plan.savings)}
+            Total savings {formatUsd(plan.direct - plan.totalCost)}
           </span>
         </p>
         <details

@@ -9,37 +9,50 @@ function readCents(value: string): number | null {
   return dollarsToCents(amount);
 }
 
-function PaidPrice({
-  ownedId,
-  estimated,
+function PriceEditor({
+  id,
   cents,
   onCommit,
 }: {
-  ownedId: string;
-  estimated: boolean;
+  id: string;
   cents: number | null;
   onCommit: (cents: number | null) => void;
 }) {
-  const [text, setText] = useState(estimated || cents === null ? "" : (cents / 100).toString());
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(cents === null ? "" : (cents / 100).toString());
+  if (!open) {
+    return (
+      <button type="button" className="ghost price-edit" id={`edit-price-${id}`} onClick={() => setOpen(true)}>
+        Edit
+      </button>
+    );
+  }
   return (
-    <input
-      className="paid-inline"
-      id={`paid-${ownedId}`}
-      inputMode="decimal"
-      aria-label="Enter price"
-      placeholder="Enter price"
-      value={text}
-      onChange={(event) => setText(event.target.value)}
-      onBlur={() => {
-        const trimmed = text.trim();
-        if (!trimmed) {
-          onCommit(null);
-          return;
-        }
-        const next = readCents(trimmed);
-        if (next !== null && next > 0) onCommit(next);
-      }}
-    />
+    <span className="price-edit">
+      <input
+        className="paid-inline"
+        id={`paid-${id}`}
+        inputMode="decimal"
+        aria-label="Enter price"
+        placeholder="Enter price"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={() => {
+          const trimmed = text.trim();
+          if (!trimmed) {
+            onCommit(null);
+            setOpen(false);
+            return;
+          }
+          const next = readCents(trimmed);
+          if (next !== null) onCommit(next);
+          setOpen(false);
+        }}
+      />
+      <button type="button" className="ghost price-edit" onClick={() => { onCommit(null); setOpen(false); }}>
+        Retail estimate
+      </button>
+    </span>
   );
 }
 
@@ -69,8 +82,8 @@ export function HangarList({
   rows,
   empty,
   variant,
-  showPaidInput,
   onBuybackPrice,
+  onShipPrice,
   sortKey,
   sortDirection,
   onSort,
@@ -80,6 +93,7 @@ export function HangarList({
   variant: "ships" | "ccus";
   showPaidInput?: boolean;
   onBuybackPrice?: (id: string, cents: number | null) => void;
+  onShipPrice?: (id: string, cents: number | null) => void;
   sortKey?: SortKey;
   sortDirection?: SortDirection;
   onSort?: (key: SortKey) => void;
@@ -108,7 +122,8 @@ export function HangarList({
       <ul className="hangar-list">
         {rows.map((row) => {
           const note = quietLine(row);
-          const unpriced = Boolean(showPaidInput && row.ownedId && onBuybackPrice && (row.estimated || row.value === null));
+          const editId = row.priceEditId ?? row.ownedId;
+          const edit = Boolean(editId && (row.ownedId ? onBuybackPrice : onShipPrice));
           return (
             <li key={row.id} className={variant === "ccus" ? "ccu-row" : "ship-row"}>
               <div className="ledger-name">
@@ -133,13 +148,12 @@ export function HangarList({
                   </span>
                 </span>
               </div>
-              {unpriced && row.ownedId && onBuybackPrice ? (
-                <PaidPrice
-                  key={`${row.ownedId}-${row.estimated}-${row.value ?? "none"}`}
-                  ownedId={row.ownedId}
-                  estimated={row.estimated}
+              {edit && editId ? (
+                <PriceEditor
+                  key={`${editId}-${row.estimated}-${row.value ?? "none"}`}
+                  id={editId}
                   cents={row.value}
-                  onCommit={(cents) => onBuybackPrice(row.ownedId as string, cents)}
+                  onCommit={(cents) => (row.ownedId && onBuybackPrice ? onBuybackPrice(editId, cents) : onShipPrice?.(editId, cents))}
                 />
               ) : null}
             </li>

@@ -45,9 +45,54 @@ const PACKS: OfficialPack[] = [
     retail: 15500,
   },
   {
-    titles: ["Talon Flyable Twin Pack"],
+    titles: ["Talon Flyable Twin Pack", "Talon Twin Pack"],
     ships: ["Talon", "Talon Shrike"],
     retail: 23000,
+  },
+  {
+    titles: ["Starlancer Twin Pack"],
+    ships: ["Starlancer MAX", "Starlancer TAC"],
+    retail: 0,
+  },
+  {
+    titles: ["Pulse with Freelancer MIS"],
+    ships: ["Pulse", "Freelancer MIS"],
+    retail: 0,
+  },
+  {
+    titles: ["Ursa Adventure Pack"],
+    ships: ["Constellation Aquila", "Ursa Medivac"],
+    retail: 0,
+  },
+  {
+    titles: ["Fortuna Legends Pack"],
+    ships: ["Constellation Phoenix Emerald", "Ursa Rover Fortuna", "P-72 Archimedes Emerald", "Cyclone MT"],
+    retail: 0,
+  },
+  {
+    titles: ["Mirai Complete Pack 2953", "Mirai Complete Pack"],
+    ships: ["Razor", "Razor EX", "Razor LX", "Fury", "Fury MX", "Fury LX"],
+    retail: 0,
+  },
+  {
+    titles: ["Anvil Swarm Pack"],
+    ships: ["Legionnaire", "Arrow", "Hawk"],
+    retail: 0,
+  },
+  {
+    titles: ["Dual Enforcers Pack"],
+    ships: ["Scorpius", "Mantis"],
+    retail: 0,
+  },
+  {
+    titles: ["Swords of Fortitude"],
+    ships: ["Ares Inferno", "Ares Ion"],
+    retail: 0,
+  },
+  {
+    titles: ["Roc & Brawl Pack", "ROC and Brawl Pack"],
+    ships: ["Cutlass Black", "ROC"],
+    retail: 0,
   },
   {
     titles: ["Frontier Choppers Pack"],
@@ -73,11 +118,30 @@ const PACKS: OfficialPack[] = [
 
 const BY_TITLE = new Map<string, OfficialPack>();
 for (const pack of PACKS) {
-  for (const title of pack.titles) BY_TITLE.set(normalizeName(title), pack);
+  for (const title of pack.titles) {
+    BY_TITLE.set(normalizeName(title), pack);
+    BY_TITLE.set(packTitleKey(title), pack);
+  }
+}
+
+/** Drop store-listing words so "Packs - Foo - Warbond - IAE 2954" matches "Foo". */
+export function packTitleKey(title: string): string {
+  let key = normalizeName(title);
+  for (let pass = 0; pass < 4; pass += 1) {
+    const next = key
+      .replace(/^(?:packs|pack|combo pack|combo)\s+/, "")
+      .replace(/\s+(?:warbond|ilw|iae|lti|digital|package)$/g, "")
+      .replace(/\s+10 year(?:\s+\d{4})?$/g, "")
+      .replace(/\s+\d{4}$/g, "")
+      .trim();
+    if (next === key) break;
+    key = next;
+  }
+  return key;
 }
 
 /** Official pack for a pledge title, or null when the name is not in the public list. */
 export function findOfficialPack(title: string): OfficialPack | null {
-  const key = normalizeName(title).replace(/\s+(digital|warbond|lti)$/g, "").trim();
+  const key = packTitleKey(title);
   return BY_TITLE.get(key) ?? BY_TITLE.get(normalizeName(title)) ?? null;
 }

@@ -56,16 +56,16 @@ describe("hosted price route", () => {
     const { default: load } = await import("../../server/livePricesHandler");
     const failed = capture();
     await load({ url: "/api/live-prices?refresh=1", method: "GET" }, failed.res);
-    expect(failed.status).toBe(502);
+    expect(failed.status).toBe(200);
     expect(failed.headers["content-type"]).toContain("application/json");
-    expect(failed.json()).toEqual({ error: "RSI price fetch failed" });
+    expect(failed.json()).toMatchObject({ fallback: true });
   });
 });
 
 describe("bundled Vercel handler", () => {
   it("is one Node ESM default export with no relative imports", () => {
     const source = readFileSync(join(process.cwd(), "api/live-prices.js"), "utf8");
-    expect(source).toMatch(/as default/);
+    expect(source).toMatch(/export default handler/);
     expect(source).not.toMatch(/export\s+async\s+function\s+GET/);
     expect(source).not.toMatch(/from\s+["']\.\.?\/?/);
   });
@@ -94,7 +94,7 @@ function nodeProbe(body: unknown, success: boolean): string {
     });
     if (!String(headers["content-type"] || "").includes("application/json")) throw new Error("not json " + text);
     const parsed = JSON.parse(text);
-    if (${success ? "status !== 200 || parsed.ships?.[0]?.name !== \"Aurora Mk I MR\"" : "status !== 502 || parsed.error !== \"RSI price fetch failed\""}) {
+    if (${success ? "status !== 200 || parsed.ships?.[0]?.name !== \"Aurora Mk I MR\"" : "status !== 200 || parsed.fallback !== true"}) {
       throw new Error(status + " " + text);
     }
   `;

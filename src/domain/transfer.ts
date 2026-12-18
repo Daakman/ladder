@@ -321,7 +321,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       }
       const gap = Math.max(0, to.price - from.price);
       paid = gap;
-      estimated = gap > 0;
+      estimated = true;
       unpriced = false;
     }
     if (paid < 0) continue;
@@ -371,7 +371,8 @@ function expandOfficialPack(pledge: ParsedPledge, shipNames: string[], retail: n
     priceStatus = "unknown";
   }
   if (listed === null || priceStatus === "unknown") {
-    listed = retail;
+    const catalogSum = hulls.reduce((total, hull) => total + (hull.ship?.price ?? 0), 0);
+    listed = retail > 0 ? retail : catalogSum;
     priceStatus = "estimated";
   }
   return hulls.map((hull, index) => ({

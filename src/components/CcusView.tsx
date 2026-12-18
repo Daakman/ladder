@@ -22,14 +22,17 @@ export function CcusView(props: {
   const [groupFrom, setGroupFrom] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
-  const rows = useMemo(() => hangarRows(props.pledges, props.owned, props.ships), [props.pledges, props.owned, props.ships]);
+  const rows = useMemo(
+    () => hangarRows(props.pledges, props.owned, props.ships, { useRetailEstimates: props.useStoreEstimates }),
+    [props.pledges, props.owned, props.ships, props.useStoreEstimates],
+  );
   const ccuRows = rows.filter((row) => row.kind === "ccu");
   const buybackCount = countCcuBuybacks(rows);
   const buyback = chip === "all" || chip === "buyback" || chip === "unpriced";
   const visible = sortHangarRows(
     filterCcuRows(rows, { buyback, warbond: chip !== "buyback" && chip !== "unpriced", standard: chip === "all" || chip === "hangar", priceShifted: chip === "all" || chip === "hangar", query }).filter((row) => {
       if (chip === "buyback") return row.buyback === true || row.category === "buybacks";
-      if (chip === "unpriced") return row.buyback === true && (row.estimated || row.value === null);
+      if (chip === "unpriced") return row.buyback === true && row.value === null;
       if (chip === "hangar") return row.buyback !== true && row.category !== "buybacks";
       return true;
     }),
@@ -56,10 +59,10 @@ export function CcusView(props: {
   return (
     <section id="view-ccus">
       <h2>CCUs</h2>
-      {props.warnings && props.warnings.length > 0 ? (
+      {props.warnings && props.warnings.some((warning) => !/retail price difference/.test(warning)) ? (
         <div className="notice" id="ccu-import-notices">
           <ul className="warnings">
-            {props.warnings.map((warning) => (
+            {props.warnings.filter((warning) => !/retail price difference/.test(warning)).map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
@@ -69,6 +72,11 @@ export function CcusView(props: {
         </div>
       ) : null}
       <p className="lede">Hangar upgrades you already hold. A buy-back with no RSI price uses the current retail difference, tagged as an estimate.</p>
+      {props.useStoreEstimates && rows.filter((row) => row.kind === "ccu" && row.buyback && row.estimated).length > 0 ? (
+        <p className="notice" id="ccu-estimate-notice">
+          {rows.filter((row) => row.kind === "ccu" && row.buyback && row.estimated).length} buy-back CCUs use the current retail price difference as a store estimate (not your paid price). Enter the price you paid on the row if you bought it for less.
+        </p>
+      ) : null}
       <div className="chips" role="group" aria-label="CCU filters">
         {chips.map((item) => (
           <button

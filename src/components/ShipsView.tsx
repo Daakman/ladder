@@ -4,7 +4,12 @@ import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
 import { countShipBuybacks, filterShipRows, hangarRows, sortHangarRows, type SortDirection, type SortKey } from "../hangar/hangarView";
 import { HangarList } from "./HangarList";
 
-export function ShipsView(props: { ships: Ship[]; pledges: HangarPledge[]; owned: OwnedCcu[] }) {
+export function ShipsView(props: {
+  ships: Ship[];
+  pledges: HangarPledge[];
+  owned: OwnedCcu[];
+  onShipPrice?: (id: string, cents: number | null) => void;
+}) {
   const [query, setQuery] = useState("");
   const [buybacks, setBuybacks] = useState(false);
   const [packs, setPacks] = useState(true);
@@ -53,6 +58,7 @@ export function ShipsView(props: { ships: Ship[]; pledges: HangarPledge[]; owned
         sortDirection={sortDirection}
         onSort={sortBy}
         empty={shipRows.length === 0 ? "No ships yet. Sync the hangar from the dashboard." : "No ships match."}
+        onShipPrice={props.onShipPrice}
       />
     </section>
   );

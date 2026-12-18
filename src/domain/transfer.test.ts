@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../bundledCatalog";
 import { ccuTotals, hangarRows } from "../hangar/hangarView";
 import type { ParsedHangar } from "../hangar/parseHangar";
+import { findOfficialPack } from "./packCatalog";
 import { hangarExport, importHangar, mergeExport, parseTransfer } from "./transfer";
 import type { Ship } from "./types";
 
@@ -69,7 +70,7 @@ describe("hangar transfer", () => {
     if ("error" in parsed) return;
     const imported = importHangar(parsed.hangar, ships);
     expect(imported.owned).toEqual([
-      expect.objectContaining({ id: "bb-down", fromId: "7", toId: "4", inBuyback: true, unpriced: false, estimated: false, paid: 0 }),
+      expect.objectContaining({ id: "bb-down", fromId: "7", toId: "4", inBuyback: true, unpriced: false, estimated: true, paid: 0 }),
     ]);
     expect(imported.warnings.some((warning) => warning.includes("$0") || warning.includes("higher-priced"))).toBe(false);
   });
@@ -319,5 +320,38 @@ describe("hangar transfer", () => {
     expect(totals.paid).toBe(kept?.value ?? 0);
     expect(totals.catalog).toBe(kept?.ccuValue ?? 0);
     expect(totals.paid).not.toBe((kept?.value ?? 0) + 2500);
+  });
+
+  it("matches official packs after store-title suffixes", () => {
+    expect(findOfficialPack("Packs - Starlancer Twin Pack - Warbond - IAE 2954")?.ships).toEqual(["Starlancer MAX", "Starlancer TAC"]);
+    expect(findOfficialPack("Combo pack - Roc & Brawl Pack - 10 Year 2954")?.ships).toEqual(["Cutlass Black", "ROC"]);
+    expect(findOfficialPack("Mirai Complete Pack - ILW")?.ships).toContain("Fury MX");
+    const imported = importHangar(
+      {
+        pledges: [
+          {
+            id: "twin",
+            pledgeId: "twin",
+            name: "Packs - Starlancer Twin Pack - Warbond",
+            shipName: "2 ships",
+            value: null,
+            priceStatus: "unknown",
+            unknownHulls: true,
+            hullCount: 2,
+            buybackEligible: true,
+            inBuyback: true,
+            upgraded: false,
+            insurance: null,
+            giftable: false,
+            warbond: true,
+          },
+        ],
+        upgrades: [],
+      },
+      bundledCatalog.ships,
+    );
+    expect(imported.pledges.map((item) => item.shipName).sort()).toEqual(["Starlancer MAX", "Starlancer TAC"]);
+    expect(imported.pledges[0]?.priceStatus).toBe("estimated");
+    expect(imported.warnings.some((warning) => warning.includes("unnamed"))).toBe(false);
   });
 });

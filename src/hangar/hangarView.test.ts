@@ -169,4 +169,24 @@ describe("hangar panel rows", () => {
     expect(sortHangarRows(active, "ccu", "asc").map((row) => row.ccuValue)).toEqual([-1500, 0, 2000, 2500, 2500]);
     expect(sortHangarRows(active, "value", "asc").map((row) => row.value)).toEqual([0, 1000, 1000, 1500, 2500]);
   });
+
+  it("shows a retail estimate, including $0, and hides it when estimates are off", () => {
+    const ships = [
+      { id: "from", name: "From", manufacturer: "", focus: null, status: null, price: 5000 },
+      { id: "to", name: "To", manufacturer: "", focus: null, status: null, price: 8000 },
+      { id: "down", name: "Down", manufacturer: "", focus: null, status: null, price: 1000 },
+    ];
+    const owned = [
+      { id: "gap", fromId: "from", toId: "to", paid: 3000, origin: "hangar" as const, inBuyback: true, estimated: true, label: "Gap" },
+      { id: "zero", fromId: "to", toId: "down", paid: 0, origin: "hangar" as const, inBuyback: true, estimated: true, label: "Zero" },
+    ];
+    const shown = hangarRows([], owned, ships, { useRetailEstimates: true });
+    expect(pledgeValueLabel(shown.find((row) => row.id === "ccu-gap")!)).toBe("$30");
+    expect(shown.find((row) => row.id === "ccu-gap")?.estimated).toBe(true);
+    expect(pledgeValueLabel(shown.find((row) => row.id === "ccu-zero")!)).toBe("$0");
+    expect(countCcuBuybacks(shown)).toBe(2);
+    const hidden = hangarRows([], owned, ships, { useRetailEstimates: false });
+    expect(pledgeValueLabel(hidden.find((row) => row.id === "ccu-gap")!)).toBe("Unknown");
+    expect(hidden.filter((row) => row.buyback && row.value === null)).toHaveLength(2);
+  });
 });

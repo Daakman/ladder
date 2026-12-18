@@ -12,6 +12,7 @@ import type { ViewId } from "./components/views";
 import { BUNDLED_EXTENSION_VERSION, isExtensionOutdated } from "./domain/extensionVersion";
 import { RSI_SHIP_UPGRADES_PAGE } from "./domain/rsiQuery";
 import { suggestNextChains } from "./domain/portfolio";
+import { referenceStandalonePrice } from "./domain/referencePrices";
 import { loadPersisted, savePersisted, type Persisted } from "./domain/storage";
 import { hangarRows } from "./hangar/hangarView";
 import { importHangar, isLadderExport, parseTransfer } from "./domain/transfer";
@@ -207,7 +208,26 @@ export function App() {
             }}
           />
         ) : null}
-        {view === "ships" ? <ShipsView ships={prices.catalog.ships} pledges={pledges} owned={owned} /> : null}
+        {view === "ships" ? (
+          <ShipsView
+            ships={prices.catalog.ships}
+            pledges={pledges}
+            owned={owned}
+            onShipPrice={(id, cents) =>
+              setPledges((current) =>
+                current.map((pledge) => {
+                  if (pledge.id !== id) return pledge;
+                  if (cents === null) {
+                    const retail = prices.catalog.ships.find((ship) => ship.id === pledge.shipId)?.price ?? referenceStandalonePrice(pledge.shipName);
+                    if (retail !== null && retail > 0) return { ...pledge, value: retail, priceStatus: "estimated", estimate: retail };
+                    return { ...pledge, value: null, priceStatus: "unknown", estimate: null };
+                  }
+                  return { ...pledge, value: cents, priceStatus: "known", estimate: pledge.estimate ?? (pledge.priceStatus === "estimated" ? pledge.value : null) };
+                }),
+              )
+            }
+          />
+        ) : null}
         {view === "ccus" ? (
           <CcusView
             ships={prices.catalog.ships}
@@ -219,7 +239,7 @@ export function App() {
               setOwned((current) =>
                 current.map((item) => {
                   if (item.id !== id) return item;
-                  if (cents === null || cents <= 0) {
+                  if (cents === null) {
                     const estimate = item.estimate ?? (item.estimated ? item.paid : null);
                     if (estimate === null || estimate <= 0) {
                       return { ...item, estimated: false, paid: 0, estimate: null, unpriced: true };
