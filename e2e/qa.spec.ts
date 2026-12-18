@@ -166,10 +166,18 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await target.fill(heavyHangar.chainTarget);
   await optionNamed(page, heavyHangar.chainTarget).click();
   await expect(page.locator("#new-money")).toBeVisible();
+  await page.locator(".cost-info summary").click();
+  await expect(page.locator(".cost-info")).toHaveJSProperty("open", true);
+  await page.locator(".cost-info").press("Escape");
+  await expect(page.locator(".cost-info")).toHaveJSProperty("open", false);
+  await expect(page.locator(".cost-info summary")).toBeFocused();
   await page.locator("#save-chain").click();
   await page.locator("#save-chain-name").fill("Generic sample chain");
   await page.locator("#save-chain").click();
   await expect(page.locator("#save-confirmation")).toContainText("Generic sample chain");
+  await openTab(page, "ships");
+  await openTab(page, "builder");
+  await expect(page.locator("#save-confirmation")).toHaveCount(0);
 
   await page.locator("#plan-mode-joint").check();
   await page.locator("#add-joint-target").click();
@@ -185,7 +193,49 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
 
   await openTab(page, "saved");
   await expect(page.locator("#saved-chains")).toContainText("Generic sample chain");
+  await expect(page.locator("#saved-chains")).toContainText("New money");
+  await expect(page.locator("#saved-chains")).toContainText("Total cost");
+  await expect(page.locator("#saved-chains")).not.toContainText("New spend");
   await page.getByRole("button", { name: "Open" }).first().click();
   await expect(page.locator("#view-builder")).toBeVisible();
+  await page.locator("#include-buybacks").check();
+  await page.getByRole("combobox", { name: "Start" }).click();
+  await optionNamed(page, heavyHangar.buybackShip).click();
+  await page.locator("#include-buybacks").uncheck();
+  await expect(page.locator("#start-switch-note")).toContainText("switched start ship to active hangar");
+  await expect(page.getByRole("combobox", { name: "Start" })).toHaveValue("Best hangar ship");
+  await expect(page.locator("#chain-panel")).not.toContainText("Buy-back · Buy-back");
+  await expectClean(page, problems);
+});
+
+test("dropped CCU value stays out of the summary and clear stays above the nav", async ({ page }, info) => {
+  const problems = watch(page);
+  await reset(page);
+  await page.locator("#hangar-json").fill(
+    JSON.stringify({
+      pledges: [{ ship: "Aurora Mk I MR", name: "Aurora", value: 3000, id: "hull" }],
+      upgrades: [
+        { from: "Aurora Mk I MR", to: "300i", paid: 1000, id: "kept" },
+        { from: "Not A Real Hull", to: "Also Not Real", paid: 2500, id: "dropped" },
+      ],
+    }),
+  );
+  await page.getByRole("button", { name: "Import paste" }).click();
+  await openTab(page, "ccus");
+  await expect(page.locator("#ccu-import-notices")).toContainText("Not A Real Hull");
+  await expect(page.locator("#view-ccus")).not.toContainText("Not A Real Hull →");
+  await expect(page.locator("#ccu-summary")).toContainText("$10");
+  await expect(page.locator("#ccu-summary")).not.toContainText("$25");
+  await openTab(page, "dashboard");
+  await page.locator(".data-drawer summary").click();
+  await page.locator("#clear-hangar").click();
+  await expect(page.locator("#cancel-clear-hangar")).toBeVisible();
+  if (isPhone(info)) {
+    const cancel = await page.locator("#cancel-clear-hangar").boundingBox();
+    const nav = await page.locator("#app-nav").boundingBox();
+    expect(cancel).not.toBeNull();
+    expect(nav).not.toBeNull();
+    if (cancel && nav) expect(cancel.y + cancel.height).toBeLessThanOrEqual(nav.y + 1);
+  }
   await expectClean(page, problems);
 });

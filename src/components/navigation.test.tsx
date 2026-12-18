@@ -51,6 +51,7 @@ const plan: PlanResult = {
     credit: 0,
     hullCost: 3000,
     hullEstimated: false,
+    startSource: "hangar",
   },
   alternatives: [],
   note: null,

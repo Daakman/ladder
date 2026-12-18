@@ -240,6 +240,7 @@ export const heavyHangar = {
   unpricedTo: unpriced.to,
   chainTarget: chainTarget.name,
   fleetTargets: [fleetA.name, fleetB.name] as const,
+  buybackShip: buybackKnown[0]?.name ?? "",
 };
 
 if (heavyHangar.pledgeCount < 40) throw new Error(`Expected about 40 ships, got ${heavyHangar.pledgeCount}.`);

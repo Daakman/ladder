@@ -112,6 +112,7 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
     if (item.origin !== "hangar") continue;
     const from = ships.find((ship) => ship.id === item.fromId);
     const to = ships.find((ship) => ship.id === item.toId);
+    if (!from || !to) continue;
     const priceShifted = Boolean(from && to && to.price <= from.price);
     const tags = rowTags(item);
     if (priceShifted) tags.push("Price shifted");
@@ -137,6 +138,15 @@ export function hangarRows(pledges: HangarPledge[], owned: OwnedCcu[], ships: Sh
     });
   }
   return rows;
+}
+
+/** Paid and catalog gap for the CCU rows on screen. Dropped or unmatched CCUs are not rows, so they cannot inflate the total. */
+export function ccuTotals(rows: HangarRow[]): { paid: number; catalog: number } {
+  const ccus = rows.filter(isCcuRow);
+  return {
+    paid: ccus.reduce((sum, row) => sum + (row.value ?? 0), 0),
+    catalog: ccus.reduce((sum, row) => sum + (row.ccuValue != null && row.ccuValue > 0 ? row.ccuValue : 0), 0),
+  };
 }
 
 export function categoryCounts(rows: HangarRow[]): Record<HangarCategory, number> {

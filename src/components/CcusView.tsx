@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { dollarsToCents, formatUsd } from "../domain/money";
 import type { HangarPledge, OwnedCcu, Ship } from "../domain/types";
-import { countCcuBuybacks, filterCcuRows, hangarRows, sortHangarRows, type SortDirection, type SortKey } from "../hangar/hangarView";
+import { ccuTotals, countCcuBuybacks, filterCcuRows, hangarRows, sortHangarRows, type SortDirection, type SortKey } from "../hangar/hangarView";
 import { HangarList } from "./HangarList";
 import { ShipSelect } from "./ShipSelect";
 
@@ -52,6 +52,7 @@ export function CcusView(props: {
     groupFrom ? "asc" : sortDirection,
   );
   const manual = props.owned.filter((item) => item.origin === "manual");
+  const totals = ccuTotals(visible);
 
   function sortBy(key: SortKey) {
     if (sortKey === key) setSortDirection((direction) => (direction === "asc" ? "desc" : "asc"));
@@ -142,6 +143,11 @@ export function CcusView(props: {
         Search
         <input id="ccu-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="From or to ship" />
       </label>
+      <div className="summary-strip" id="ccu-summary">
+        <span>Paid <strong className="mono">{formatUsd(totals.paid)}</strong></span>
+        <span>CCU value <strong className="mono">{formatUsd(totals.catalog)}</strong></span>
+        <span>CCUs <strong className="mono">{visible.length}</strong></span>
+      </div>
       <HangarList
         variant="ccus"
         rows={visible}

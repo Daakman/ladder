@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatUsd, formatWhen } from "../domain/money";
 import type { PortfolioSuggestions } from "../domain/portfolio";
 import type { SavedChain } from "../domain/savedChains";
@@ -64,6 +64,11 @@ export function DashboardView(props: {
   const [diagnosticsFallback, setDiagnosticsFallback] = useState<string | null>(null);
   const [dataOpen, setDataOpen] = useState(!loaded);
   const [confirmClear, setConfirmClear] = useState(false);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!confirmClear) return;
+    confirmRef.current?.scrollIntoView({ block: "nearest" });
+  }, [confirmClear]);
   useEffect(() => {
     if (loaded) setDataOpen(false);
   }, [loaded]);
@@ -244,10 +249,11 @@ export function DashboardView(props: {
           </label>
           <ExtensionDownload id="download-extension" />
           {confirmClear ? (
-            <>
+            <div className="confirm-row" id="clear-hangar-confirm" ref={confirmRef}>
               <span>Erase the hangar?</span>
               <button
                 type="button"
+                id="confirm-clear-hangar"
                 onClick={() => {
                   setConfirmClear(false);
                   props.onClearHangar();
@@ -255,14 +261,15 @@ export function DashboardView(props: {
               >
                 Confirm clear
               </button>
-              <button type="button" className="ghost" onClick={() => setConfirmClear(false)}>
+              <button type="button" className="ghost" id="cancel-clear-hangar" onClick={() => setConfirmClear(false)}>
                 Cancel
               </button>
-            </>
+            </div>
           ) : (
             <button
               type="button"
               className="ghost"
+              id="clear-hangar"
               onClick={() => setConfirmClear(true)}
               disabled={props.pledges.length === 0 && props.owned.every((item) => item.origin !== "hangar")}
             >

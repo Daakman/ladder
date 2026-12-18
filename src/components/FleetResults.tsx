@@ -1,5 +1,5 @@
 import type { ChainGoal } from "../domain/applyPlan";
-import { stepOrigin, type FleetChain, type FleetPlan } from "../domain/fleetPlan";
+import { fleetPoolReport, rungLabel, type FleetChain, type FleetPlan } from "../domain/fleetPlan";
 import { formatUsd } from "../domain/money";
 import { OFF_SALE_NOTE } from "../domain/sale";
 import type { HangarPledge } from "../domain/types";
@@ -13,15 +13,16 @@ export function FleetResults({
   result,
   pledges = [],
   goal = "new-money",
+  useBuybacks = true,
 }: {
   result: FleetPlan;
   pledges?: HangarPledge[];
   goal?: ChainGoal;
+  useBuybacks?: boolean;
 }) {
   const percent = result.savingsPercent === null ? "—" : `${result.savingsPercent}%`;
-  const used = new Set(result.chains.map((chain) => chain.pledgeId).filter((id): id is string => Boolean(id)));
-  const eligible = pledges.filter((pledge) => pledge.ccuEligible !== false && pledge.shipId);
-  const leftover = eligible.filter((pledge) => !used.has(pledge.id));
+  const pool = fleetPoolReport(result.chains, pledges, useBuybacks);
+  const leftover = pool.leftover;
   const hero = goal === "total" ? result.totalCost : result.newMoney;
   return (
     <section className="card results" id="fleet-panel" aria-live="polite">
@@ -36,8 +37,8 @@ export function FleetResults({
         </p>
       </div>
       <p className="hint">
-        Used {used.size} pledges · {leftover.length} left
-        {leftover.length ? `: ${leftover.map((pledge) => `${pledge.shipName}${pledge.inBuyback ? " (Buy-back)" : ""}`).slice(0, 6).join(", ")}` : ""}
+        Used {pool.used} pledges · {leftover.length} left
+        {leftover.length ? `: ${leftover.map((pledge) => `${pledge.shipName} · ${pledge.name}${pledge.inBuyback ? " (Buy-back)" : ""}`).slice(0, 6).join(", ")}` : ""}
       </p>
       {result.chains.length === 0 && result.missed.length === 0 ? <p className="empty">Add a target ship.</p> : null}
       {result.chains.map((chain) => (
@@ -56,6 +57,7 @@ export function FleetResults({
               <span className="rung-mark" />
               <div>
                 <strong>Start hull</strong>
+                {chain.startSource === "buy-back" ? <span className="badge buyback">Buy-back</span> : null}
                 <p>{chain.startName}</p>
               </div>
             </li>
@@ -63,10 +65,7 @@ export function FleetResults({
               <li key={`${chain.id}-${index}`} className={`rung ${step.kind}`}>
                 <span className="rung-mark" />
                 <div>
-                  <strong>
-                    {stepOrigin(step.kind)}
-                    {step.kind === "buyback" ? " · Buy-back" : ""}
-                  </strong>
+                  <strong>{rungLabel(step.kind)}</strong>
                   <p>
                     {step.fromName} → {step.toName} · <span className="mono">{formatUsd(step.cost)}</span>
                   </p>

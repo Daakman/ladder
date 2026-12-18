@@ -56,9 +56,34 @@ export type SavedChain = {
   cash: number;
   credit: number;
   melt: number;
+  /** Cash still to pay. Older saves omit this and the card uses cash. */
+  newMoney?: number;
+  /** Hulls, owned CCUs, buy-backs, and new CCUs. Older saves omit this and the card uses spend. */
+  totalCost?: number;
   links: SavedLink[];
   draft: SavedDraft;
 };
+
+export function savedMoney(parts: { newMoney: number; totalCost: number; credit: number }): {
+  newMoney: number;
+  totalCost: number;
+  credit: number;
+  melt: number;
+} {
+  return {
+    newMoney: parts.newMoney,
+    totalCost: parts.totalCost,
+    credit: parts.credit,
+    melt: parts.totalCost - parts.newMoney - parts.credit,
+  };
+}
+
+export function formatChainSummary(chain: Pick<SavedChain, "stepCount" | "newMoney" | "totalCost" | "credit" | "melt" | "spend" | "cash">): string {
+  const totalCost = chain.totalCost ?? chain.spend;
+  const newMoney = chain.newMoney ?? chain.cash;
+  const steps = `${chain.stepCount} ${chain.stepCount === 1 ? "step" : "steps"}`;
+  return `${steps} · New money ${formatUsd(newMoney)} · Total cost ${formatUsd(totalCost)} · Buy-back credit ${formatUsd(chain.credit)} · Owned melt ${formatUsd(chain.melt)}`;
+}
 
 export function defaultChainName(input: { mode: "one" | "joint"; startName: string; targetName: string; targetCount: number }): string {
   if (input.mode === "joint") {

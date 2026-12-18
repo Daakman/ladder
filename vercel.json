@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/live-prices.ts": {
+    "api/live-prices.js": {
       "maxDuration": 30
     }
   }

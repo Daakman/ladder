@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bundledCatalog } from "../bundledCatalog";
+import { ccuTotals, hangarRows } from "../hangar/hangarView";
 import type { ParsedHangar } from "../hangar/parseHangar";
 import { hangarExport, importHangar, mergeExport, parseTransfer } from "./transfer";
 import type { Ship } from "./types";
@@ -209,5 +210,29 @@ describe("hangar transfer", () => {
     expect(imported.pledges[0]?.value).toBeNull();
     expect(imported.owned.find((item) => item.id === "bad")).toBeUndefined();
     expect(imported.warnings.some((warning) => warning.includes("negative"))).toBe(true);
+  });
+
+  it("leaves an unmatched CCU out of the CCU totals", () => {
+    const parsed = parseTransfer(
+      JSON.stringify({
+        pledges: [{ ship: "Aurora Mk I MR", name: "Aurora", value: 264500, id: "hull" }],
+        upgrades: [
+          { from: "Aurora Mk I MR", to: "300i", paid: 39000, id: "kept" },
+          { from: "Not A Real Hull", to: "Also Not Real", paid: 2500, id: "dropped" },
+        ],
+      }),
+    );
+    expect("error" in parsed).toBe(false);
+    if ("error" in parsed) return;
+    const imported = importHangar(parsed.hangar, ships);
+    expect(imported.owned.find((item) => item.id === "dropped")).toBeUndefined();
+    expect(imported.warnings.some((warning) => warning.includes("Not A Real Hull"))).toBe(true);
+    const rows = hangarRows(imported.pledges, imported.owned, ships);
+    const totals = ccuTotals(rows.filter((row) => row.kind === "ccu"));
+    const kept = rows.find((row) => row.id === "ccu-kept");
+    expect(kept).toBeDefined();
+    expect(totals.paid).toBe(kept?.value ?? 0);
+    expect(totals.catalog).toBe(kept?.ccuValue ?? 0);
+    expect(totals.paid).not.toBe((kept?.value ?? 0) + 2500);
   });
 });

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { formatUsd, formatWhen } from "../domain/money";
-import { chainRoute, formatApplyLine, type SavedChain } from "../domain/savedChains";
+import { formatWhen } from "../domain/money";
+import { chainRoute, formatApplyLine, formatChainSummary, type SavedChain } from "../domain/savedChains";
 
 function SavedRow({
   chain,
@@ -25,10 +25,7 @@ function SavedRow({
         <p className="hint">Saved {formatWhen(chain.savedAt)}</p>
       </header>
       <p className="route">{chainRoute(chain)}</p>
-      <p className="summary">
-        {chain.stepCount} {chain.stepCount === 1 ? "step" : "steps"} · New spend {formatUsd(chain.spend)} · Store credit {formatUsd(chain.credit)} · Owned melt{" "}
-        {formatUsd(chain.melt)}
-      </p>
+      <p className="summary">{formatChainSummary(chain)}</p>
       <details>
         <summary>Show steps</summary>
         {chain.links.map((link, index) => (

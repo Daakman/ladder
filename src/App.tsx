@@ -34,6 +34,7 @@ export function App() {
   const [warnings, setWarnings] = useState<string[]>(saved.notices);
   const [hangarSync, setHangarSync] = useState(saved.hangarSync);
   const [view, setView] = useState<ViewId>("dashboard");
+  const [startNotice, setStartNotice] = useState<string | null>(null);
 
   function takeImportedHangar(snapshot: unknown, ships: Parameters<typeof importHangar>[1]) {
     if (!isLadderExport(snapshot) || (snapshot.pledges.length === 0 && snapshot.upgrades.length === 0)) return;
@@ -132,10 +133,14 @@ export function App() {
     setView("builder");
   }, [chain]);
   const clearStart = useCallback(() => {
-    setOptimizePledge(false);
+    setOptimizePledge(true);
     setStartPledgeId(null);
-    setStartId(null);
+    setStartNotice("Buy-backs turned off — switched start ship to active hangar.");
   }, []);
+  const showView = useCallback((next: ViewId) => {
+    setView(next);
+    chain.dismissNote();
+  }, [chain]);
   const suggestions = useMemo(
     () => suggestNextChains({ ships: prices.catalog.ships, pledges, owned }),
     [prices.catalog.ships, pledges, owned],
@@ -151,7 +156,7 @@ export function App() {
 
   return (
     <div className="app-frame">
-      <AppNav view={view} onView={setView} />
+      <AppNav view={view} onView={showView} />
       <div className="workspace">
         <header className="workspace-bar">
           <p className="hint" id="workspace-prices">
@@ -270,18 +275,23 @@ export function App() {
               }
             }}
             onJointRows={chain.setJointRows}
-            onUseBuybacks={setUseBuybacks}
+            onUseBuybacks={(value) => {
+              setUseBuybacks(value);
+              if (value) setStartNotice(null);
+            }}
             onOwnedAsZero={setOwnedAsZero}
             onBest={() => {
               chain.setStartSource("hangar");
               setOptimizePledge(true);
               setStartPledgeId(null);
+              setStartNotice(null);
             }}
             onPledge={(pledge) => {
               chain.setStartSource("hangar");
               setOptimizePledge(false);
               setStartPledgeId(pledge.id);
               setStartId(pledge.shipId);
+              setStartNotice(null);
               if (pledge.inBuyback) setUseBuybacks(true);
             }}
             onShip={(id) => {
@@ -289,9 +299,11 @@ export function App() {
               setOptimizePledge(false);
               setStartPledgeId(null);
               setStartId(id);
+              setStartNotice(null);
             }}
             onTarget={setTargetId}
             onClearStart={clearStart}
+            startNotice={startNotice}
           />
         ) : null}
         {view === "saved" ? (
@@ -300,7 +312,7 @@ export function App() {
             onOpen={chain.onOpenChain}
             onRename={chain.rename}
             onDelete={chain.remove}
-            onBuild={() => setView("builder")}
+            onBuild={() => showView("builder")}
           />
         ) : null}
       </div>

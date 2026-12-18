@@ -27,6 +27,7 @@ type PlanPanelProps = {
   onShip: (shipId: string) => void;
   onTarget: (shipId: string | null) => void;
   onClearStart: () => void;
+  startNotice?: string | null;
 };
 
 function blankTarget(): JointTarget {
@@ -87,18 +88,21 @@ export function PlanPanel(props: PlanPanelProps) {
             </label>
           </fieldset>
           {source === "hangar" ? (
-            <StartSelect
-              pledges={hangarPledges}
-              ships={props.ships}
-              includeBuybacks={props.useBuybacks}
-              mode={mode}
-              pledgeId={chosenPledge?.id ?? null}
-              shipId={null}
-              onBest={props.onBest}
-              onPledge={props.onPledge}
-              onShip={(ship) => props.onShip(ship.id)}
-              onUnavailable={props.onClearStart}
-            />
+            <>
+              <StartSelect
+                pledges={hangarPledges}
+                ships={props.ships}
+                includeBuybacks={props.useBuybacks}
+                mode={mode}
+                pledgeId={chosenPledge?.id ?? null}
+                shipId={null}
+                onBest={props.onBest}
+                onPledge={props.onPledge}
+                onShip={(ship) => props.onShip(ship.id)}
+                onUnavailable={props.onClearStart}
+              />
+              {props.startNotice ? <p className="hint" id="start-switch-note">{props.startNotice}</p> : null}
+            </>
           ) : (
             <ShipSelect
               label="Catalog ship"

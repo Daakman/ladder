@@ -69,6 +69,7 @@ function toApply(route: Route, start: Ship, target: Ship, pledge: HangarPledge |
     targetId: target.id,
     targetName: target.name,
     pledge: pledge ? { id: pledge.id, name: pledge.name } : null,
+    startSource: pledge?.inBuyback ? "buy-back" : pledge ? "hangar" : "catalog",
     steps: route.steps.map((step) => ({
       fromId: step.fromId,
       toId: step.toId,

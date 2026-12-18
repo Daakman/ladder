@@ -9,6 +9,7 @@ import {
   loadSavedChains,
   renameSavedChain,
   saveSavedChains,
+  savedMoney,
   type SavedChain,
   type SavedLink,
 } from "../domain/savedChains";
@@ -43,6 +44,14 @@ export function useChainPlan(input: ChainInput) {
   const [jointRows, setJointRows] = useState<JointTarget[]>([]);
   const [savedChains, setSavedChains] = useState<SavedChain[]>(() => loadSavedChains());
   const [builderNote, setBuilderNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!builderNote?.startsWith("Saved")) return;
+    const timer = window.setTimeout(() => {
+      setBuilderNote((current) => (current === builderNote ? null : current));
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, [builderNote]);
 
   useEffect(() => {
     saveSavedChains(savedChains);
@@ -136,28 +145,20 @@ export function useChainPlan(input: ChainInput) {
 
   function onSaveChain(name: string) {
     const links: SavedLink[] = [];
+    const totals = planMode === "joint" && fleet
+      ? savedMoney(fleet)
+      : plan.best
+        ? savedMoney(plan.best)
+        : null;
     if (planMode === "joint" && fleet) {
       for (const chain of fleet.chains) {
-        links.push(
-          linkOf(chain.steps, chain.startName, chain.targetName, chain.totalCost, {
-            melt: chain.startSource === "hangar" ? chain.hullCost : 0,
-            cash: chain.newMoney,
-            credit: chain.credit,
-          }),
-        );
+        const money = savedMoney(chain);
+        links.push(linkOf(chain.steps, chain.startName, chain.targetName, chain.totalCost, { melt: money.melt, cash: money.newMoney, credit: money.credit }));
       }
-    } else if (plan.best) {
-      let melt = 0;
-      let cash = 0;
-      let credit = 0;
-      for (const step of plan.best.steps) {
-        if (step.kind === "owned") melt += step.paid ?? 0;
-        else if (step.kind === "warbond") cash += step.cost;
-        else credit += step.cost;
-      }
-      links.push(linkOf(plan.best.steps, plan.best.startName, plan.best.targetName, plan.best.total, { melt, cash, credit }));
+    } else if (plan.best && totals) {
+      links.push(linkOf(plan.best.steps, plan.best.startName, plan.best.targetName, plan.best.totalCost, { melt: totals.melt, cash: totals.newMoney, credit: totals.credit }));
     }
-    if (!links.length) return;
+    if (!links.length || !totals) return;
     const chain: SavedChain = {
       id: crypto.randomUUID(),
       name: name.trim() || suggestedName,
@@ -167,10 +168,12 @@ export function useChainPlan(input: ChainInput) {
       targetName: planMode === "one" ? plan.best?.targetName ?? null : null,
       targetCount: planMode === "joint" ? jointTargetCount : 1,
       stepCount: links.reduce((sum, link) => sum + link.steps.length, 0),
-      spend: links.reduce((sum, link) => sum + link.total, 0),
-      cash: links.reduce((sum, link) => sum + link.cash, 0),
-      credit: links.reduce((sum, link) => sum + link.credit, 0),
-      melt: links.reduce((sum, link) => sum + link.melt, 0),
+      spend: totals.totalCost,
+      cash: totals.newMoney,
+      credit: totals.credit,
+      melt: totals.melt,
+      newMoney: totals.newMoney,
+      totalCost: totals.totalCost,
       links,
       draft: {
         planMode,
@@ -214,7 +217,11 @@ export function useChainPlan(input: ChainInput) {
     canSave,
     onSaveChain,
     onOpenChain,
-    setPlanMode,
+    setPlanMode: (mode: "one" | "joint") => {
+      setPlanMode(mode);
+      setBuilderNote(null);
+    },
+    dismissNote: () => setBuilderNote(null),
     setStartSource,
     setJointRows,
     rename: (id: string, name: string) => setSavedChains((current) => renameSavedChain(current, id, name)),

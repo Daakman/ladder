@@ -253,6 +253,9 @@ textarea { resize: vertical; }
   border-radius: 50%;
   cursor: pointer;
 }
+.confirm-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; width: 100%; }
+.confirm-row button { white-space: nowrap; }
+.alts li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .builder-sticky { display: none; }
 @media (max-width: 760px) {
   .builder-sticky {

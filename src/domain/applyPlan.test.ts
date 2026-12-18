@@ -221,4 +221,37 @@ describe("apply plan", () => {
     const visited = ["A", ...(result.best?.steps.map((step) => step.toId) ?? [])];
     expect(new Set(visited).size).toBe(visited.length);
   });
+
+  it("breaks a new-money tie toward the lower total cost, then an active hangar", () => {
+    const fleet = [ship("P", 300), ship("H", 800), ship("T", 1000)];
+    const owned: OwnedCcu[] = [
+      { id: "p-t", fromId: "P", toId: "T", paid: 5000, origin: "hangar", inBuyback: false, label: "P to T" },
+      { id: "h-t", fromId: "H", toId: "T", paid: 5000, origin: "hangar", inBuyback: false, label: "H to T" },
+    ];
+    const shared = { ships: fleet, warbonds: [], custom: [], owned, targetId: "T", startId: null, ownedAsZero: true, goal: "new-money" as const };
+    const perseus = pledge("z-perseus", "P");
+    perseus.value = 30000;
+    const expensive = pledge("a-hull", "H");
+    expensive.value = 80000;
+    const chosen = planUpgrade({ ...shared, pledges: [perseus, expensive], useBuybacks: false });
+    const hull = planUpgrade({ ...shared, pledges: [expensive], pledgeId: "a-hull", startId: "H", useBuybacks: false });
+    expect(chosen.best?.newMoney).toBe(hull.best?.newMoney);
+    expect(chosen.best?.pledge?.id).toBe("z-perseus");
+    expect(chosen.best?.totalCost).toBeLessThan(hull.best?.totalCost ?? 0);
+
+    const buyback = pledge("a-bb", "P");
+    buyback.inBuyback = true;
+    buyback.value = 30000;
+    const hangar = pledge("z-hangar", "P");
+    hangar.value = 30000;
+    const tied = planUpgrade({
+      ...shared,
+      owned: [owned[0] as OwnedCcu],
+      pledges: [hangar, buyback],
+      useBuybacks: true,
+    });
+    expect(tied.best?.newMoney).toBe(chosen.best?.newMoney);
+    expect(tied.best?.startSource).toBe("hangar");
+    expect(tied.best?.pledge?.id).toBe("z-hangar");
+  });
 });

@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { planUpgrade } from "./applyPlan";
+import { planFleet } from "./fleetPlan";
+import type { HangarPledge, Ship } from "./types";
 import {
   chainRoute,
   defaultChainName,
   deleteSavedChain,
   formatApplyLine,
+  formatChainSummary,
   loadSavedChains,
+  savedMoney,
   renameSavedChain,
   saveSavedChains,
   type SavedChain,
@@ -82,5 +87,56 @@ describe("saved chains", () => {
     expect(() => saveSavedChains([chain("two", "Replacement")])).not.toThrow();
     setItem.mockRestore();
     expect(loadSavedChains().map((item) => item.id)).toEqual(["one"]);
+  });
+
+  it("stores the builder new money and total cost for a chain and a fleet", () => {
+    const ships: Ship[] = [
+      { id: "A", name: "A", manufacturer: "", focus: null, status: null, price: 10000 },
+      { id: "B", name: "B", manufacturer: "", focus: null, status: null, price: 20000 },
+    ];
+    const pledges: HangarPledge[] = [
+      { id: "hull", name: "Hull", shipId: "A", shipName: "A", inBuyback: false, buybackEligible: true, upgraded: false, value: 10000 },
+    ];
+    const single = planUpgrade({
+      ships,
+      warbonds: [],
+      custom: [],
+      owned: [{ id: "owned", fromId: "A", toId: "B", paid: 2000, origin: "hangar", inBuyback: false, label: "Owned" }],
+      pledges,
+      targetId: "B",
+      startId: "A",
+      pledgeId: "hull",
+      ownedAsZero: true,
+      goal: "new-money",
+      useBuybacks: false,
+    });
+    const best = single.best;
+    expect(best).not.toBeNull();
+    if (!best) return;
+    const money = savedMoney(best);
+    expect(money.newMoney).toBe(best.newMoney);
+    expect(money.totalCost).toBe(best.totalCost);
+    expect(money.credit).toBe(best.credit);
+    expect(money.melt).toBe(best.totalCost - best.newMoney - best.credit);
+    const card = formatChainSummary({ stepCount: 1, spend: best.totalCost, cash: best.newMoney, ...money });
+    expect(card).toContain(`New money`);
+    expect(card).toContain(`Total cost`);
+    expect(card).not.toContain("New spend");
+
+    const fleet = planFleet({
+      ships,
+      warbonds: [],
+      custom: [],
+      owned: [],
+      pledges,
+      targets: [{ id: "one", targetId: "B" }, { id: "two", targetId: "B" }],
+      goal: "new-money",
+      useBuybacks: false,
+    });
+    const fleetMoney = savedMoney(fleet);
+    expect(fleetMoney.newMoney).toBe(fleet.newMoney);
+    expect(fleetMoney.totalCost).toBe(fleet.totalCost);
+    expect(fleetMoney.credit).toBe(fleet.credit);
+    expect(formatChainSummary({ stepCount: 2, spend: fleet.totalCost, cash: fleet.newMoney, ...fleetMoney })).not.toContain("New spend");
   });
 });

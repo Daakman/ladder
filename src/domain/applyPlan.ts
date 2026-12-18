@@ -27,6 +27,8 @@ export type ApplyPlan = {
   targetId: string;
   targetName: string;
   pledge: { id: string; name: string } | null;
+  /** Where the starting hull comes from. Hangar wins a tie against a buy-back. */
+  startSource: "hangar" | "buy-back" | "catalog";
   steps: PlanStep[];
   total: number;
   direct: number;
@@ -76,7 +78,7 @@ function usablePledge(pledge: HangarPledge, useBuybacks: boolean): boolean {
 
 function pickPledge(pledges: HangarPledge[], shipId: string): HangarPledge | null {
   const matches = pledges.filter((pledge) => pledge.shipId === shipId);
-  matches.sort((a, b) => a.id.localeCompare(b.id));
+  matches.sort((a, b) => Number(a.inBuyback) - Number(b.inBuyback) || a.id.localeCompare(b.id));
   return matches[0] ?? null;
 }
 
@@ -119,6 +121,7 @@ function toPlan(
     targetId: target.id,
     targetName: target.name,
     pledge: pledge ? { id: pledge.id, name: pledge.name } : null,
+    startSource: pledge?.inBuyback ? "buy-back" : pledge ? "hangar" : "catalog",
     steps,
     total: route.total,
     direct,
@@ -132,13 +135,22 @@ function toPlan(
 }
 
 function planScore(plan: ApplyPlan, goal: ChainGoal): number {
-  return goal === "new-money" ? plan.newMoney + plan.credit : plan.totalCost;
+  return goal === "new-money" ? plan.newMoney : plan.totalCost;
 }
 
+function startRank(plan: ApplyPlan): number {
+  if (plan.startSource === "hangar") return 0;
+  if (plan.startSource === "buy-back") return 1;
+  return 2;
+}
+
+/** Equal new-money routes take the lower total cost, then an active hangar start over a buy-back. */
 function betterPlan(next: ApplyPlan, current: ApplyPlan, goal: ChainGoal): boolean {
   const nextScore = planScore(next, goal);
   const currentScore = planScore(current, goal);
   if (nextScore !== currentScore) return nextScore < currentScore;
+  if (next.totalCost !== current.totalCost) return next.totalCost < current.totalCost;
+  if (startRank(next) !== startRank(current)) return startRank(next) < startRank(current);
   if (next.total !== current.total) return next.total < current.total;
   const nextBuys = next.steps.filter((step) => step.buy).length;
   const currentBuys = current.steps.filter((step) => step.buy).length;
@@ -183,25 +195,31 @@ function computeUpgrade(input: PlanInput): PlanResult {
     if (input.pledgeId && pledge.id === input.pledgeId) return true;
     return usablePledge(pledge, input.useBuybacks);
   });
-  const starts = new Map<string, HangarPledge | null>();
+  const starts = new Map<string, Array<HangarPledge | null>>();
+  const addStart = (shipId: string, pledge: HangarPledge | null) => {
+    const group = starts.get(shipId) ?? [];
+    if (pledge === null) {
+      starts.set(shipId, [null]);
+      return;
+    }
+    if (!group.some((item) => item?.id === pledge.id)) group.push(pledge);
+    starts.set(shipId, group);
+  };
   if (input.catalogStart && input.startId) {
     if (!ships.has(input.startId)) return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
-    starts.set(input.startId, null);
+    addStart(input.startId, null);
   } else if (input.pledgeId) {
     const chosen = pledges.find((pledge) => pledge.id === input.pledgeId);
-    if (chosen) starts.set(chosen.shipId, chosen);
-    else if (input.startId && ships.has(input.startId)) starts.set(input.startId, pickPledge(pledges, input.startId));
+    if (chosen) addStart(chosen.shipId, chosen);
+    else if (input.startId && ships.has(input.startId)) addStart(input.startId, pickPledge(pledges, input.startId));
     else return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
   } else if (input.startId) {
     if (!ships.has(input.startId)) {
       return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
     }
-    starts.set(input.startId, pickPledge(pledges, input.startId));
+    addStart(input.startId, pickPledge(pledges, input.startId));
   } else if (pledges.length) {
-    for (const pledge of pledges) {
-      const existing = starts.get(pledge.shipId);
-      if (!existing || pledge.id.localeCompare(existing.id) < 0) starts.set(pledge.shipId, pledge);
-    }
+    for (const pledge of pledges) addStart(pledge.shipId, pledge);
   } else {
     return { best: null, alternatives: [], note: "Pick the ship you have, or import a hangar." };
   }
@@ -224,7 +242,7 @@ function computeUpgrade(input: PlanInput): PlanResult {
   let winner: { start: Ship; pledge: HangarPledge | null } | null = null;
   let sawTooExpensive = false;
 
-  for (const [startId, pledge] of starts) {
+  for (const [startId, group] of starts) {
     const start = ships.get(startId);
     if (!start) continue;
     if (target.price <= start.price) {
@@ -233,10 +251,12 @@ function computeUpgrade(input: PlanInput): PlanResult {
     }
     const route = shortestPath(graph, start.id, target.id);
     if (!route) continue;
-    const plan = toPlan(route, start, target, pledge, names, pledge ? hullCosts.get(pledge.id) ?? null : null);
-    if (!best || betterPlan(plan, best, goal)) {
-      best = plan;
-      winner = { start, pledge };
+    for (const pledge of group) {
+      const plan = toPlan(route, start, target, pledge, names, pledge ? hullCosts.get(pledge.id) ?? null : null);
+      if (!best || betterPlan(plan, best, goal)) {
+        best = plan;
+        winner = { start, pledge };
+      }
     }
   }
 

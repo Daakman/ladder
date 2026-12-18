@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { planUpgrade } from "./applyPlan";
-import { planFleet, stepOrigin } from "./fleetPlan";
+import { fleetPoolReport, planFleet, rungLabel, stepOrigin } from "./fleetPlan";
 import type { HangarPledge, OwnedCcu, Ship } from "./types";
 
 function ship(id: string, price: number, status: string | null = "Flyable"): Ship {
@@ -171,5 +171,70 @@ describe("fleet solver", () => {
     expect(thrifty.chains[0]?.steps.map((step) => step.kind)).toEqual(["owned", "standard"]);
     expect(cheapest.chains[0]?.steps.map((step) => step.kind)).toEqual(["standard"]);
     expect(thrifty.newMoney).toBeLessThan(cheapest.newMoney);
+  });
+
+  it("leaves buy-back hulls out of the leftover pool when buy-backs are off", () => {
+    const ships = [ship("A", 1000), ship("T", 8000)];
+    const pledges = [
+      pledge("active-1", "A", { value: 1000 }),
+      pledge("active-2", "A", { value: 1000 }),
+      pledge("bb-1", "A", { inBuyback: true, value: 1000 }),
+      pledge("bb-2", "A", { inBuyback: true, value: 1000 }),
+      pledge("bb-3", "A", { inBuyback: true, value: 1000 }),
+    ];
+    const result = planFleet({
+      ships,
+      warbonds: [],
+      custom: [],
+      owned: [],
+      pledges,
+      targets: [{ id: "one", targetId: "T" }],
+      goal: "new-money",
+      useBuybacks: false,
+    });
+    const report = fleetPoolReport(result.chains, pledges, false);
+    expect(report.used).toBe(1);
+    expect(report.leftover).toHaveLength(1);
+    expect(report.leftover.every((item) => !item.inBuyback)).toBe(true);
+    expect(report.leftover.some((item) => result.chains.some((chain) => chain.pledgeId === item.id))).toBe(false);
+  });
+
+  it("counts each pledge once when targets repeat", () => {
+    const ships = [ship("A", 1000), ship("B", 4000), ship("C", 8000)];
+    const pledges = [
+      pledge("a1", "A", { name: "Aurora one", value: 1000 }),
+      pledge("a2", "A", { name: "Aurora two", value: 1000 }),
+      pledge("b1", "B", { name: "Taurus", value: 4000 }),
+      pledge("bb", "A", { name: "Aurora buy-back", inBuyback: true, value: 1000 }),
+    ];
+    const result = planFleet({
+      ships,
+      warbonds: [],
+      custom: [],
+      owned: [],
+      pledges,
+      targets: [
+        { id: "cat", targetId: "C" },
+        { id: "tau-1", targetId: "C" },
+        { id: "tau-2", targetId: "C" },
+        { id: "gem", targetId: "B" },
+      ],
+      goal: "new-money",
+      useBuybacks: false,
+    });
+    const ids = result.chains.map((chain) => chain.pledgeId).filter((id): id is string => Boolean(id));
+    expect(new Set(ids).size).toBe(ids.length);
+    const report = fleetPoolReport(result.chains, pledges, false);
+    expect(report.used).toBe(ids.length);
+    for (const id of ids) expect(report.leftover.map((item) => item.id)).not.toContain(id);
+    expect(report.leftover.some((item) => item.inBuyback)).toBe(false);
+    expect(report.used + report.leftover.length).toBe(3);
+  });
+
+  it("labels a buy-back rung once", () => {
+    expect(rungLabel("buyback")).toBe("Buy-back");
+    expect(rungLabel("buyback")).not.toContain("·");
+    expect(rungLabel("owned")).toBe("Hangar");
+    expect(stepOrigin("buyback")).toBe("Buy-back");
   });
 });

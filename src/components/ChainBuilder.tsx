@@ -91,6 +91,7 @@ export function ChainBuilder(
             onShip={props.onShip}
             onTarget={props.onTarget}
             onClearStart={props.onClearStart}
+            startNotice={props.startNotice}
           />
           <details className="help">
             <summary>CCUs you can buy</summary>
@@ -132,7 +133,7 @@ export function ChainBuilder(
         </div>
         <div>
           {props.planMode === "joint" && props.joint ? (
-            <FleetResults result={props.joint} pledges={props.pledges} goal={props.ownedAsZero ? "new-money" : "total"} />
+            <FleetResults result={props.joint} pledges={props.pledges} goal={props.ownedAsZero ? "new-money" : "total"} useBuybacks={props.useBuybacks} />
           ) : (
             <PlanResults result={props.plan} goal={props.ownedAsZero ? "new-money" : "total"} />
           )}

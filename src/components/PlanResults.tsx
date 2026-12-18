@@ -1,5 +1,5 @@
 import type { ChainGoal, ApplyPlan, PlanResult, PlanStep } from "../domain/applyPlan";
-import { stepOrigin } from "../domain/fleetPlan";
+import { rungLabel } from "../domain/fleetPlan";
 import { formatUsd } from "../domain/money";
 
 function hop(step: PlanStep): string {
@@ -10,18 +10,30 @@ function chainLabel(plan: ApplyPlan): string {
   return [plan.startName, ...plan.steps.map((step) => step.toName)].join(" → ");
 }
 
-function routeNote(best: ApplyPlan, alt: ApplyPlan): string {
-  const describe = (plan: ApplyPlan) =>
-    plan.steps
-      .filter((step) => step.kind !== "standard")
-      .map((step) => `${stepOrigin(step.kind)} ${step.fromName} → ${step.toName}`)
-      .join(", ");
-  const bestDeals = describe(best);
-  const altDeals = describe(alt);
-  if (altDeals && altDeals !== bestDeals) return altDeals;
-  if (alt.steps.length !== best.steps.length) return `${alt.steps.length} steps instead of ${best.steps.length}`;
-  if (alt.newMoney !== best.newMoney) return `New money ${formatUsd(alt.newMoney)}`;
-  return "Same ships, different discounts";
+export function routeDifference(best: ApplyPlan, alt: ApplyPlan): string {
+  const owned = alt.steps.filter((step) => step.kind === "owned");
+  const warbond = alt.steps.filter((step) => step.kind === "warbond");
+  const buyback = alt.steps.filter((step) => step.kind === "buyback");
+  const bits = [
+    ...warbond.map((step) => `Warbond ${step.toName}`),
+    ...owned.map((step) => `owned ${step.fromName} → ${step.toName} CCU`),
+    ...buyback.map((step) => `buy-back ${step.fromName} → ${step.toName} CCU`),
+  ];
+  const bestBits = best.steps
+    .filter((step) => step.kind !== "standard")
+    .map((step) => `${step.kind}:${step.fromId}:${step.toId}`)
+    .join("|");
+  const altBits = alt.steps
+    .filter((step) => step.kind !== "standard")
+    .map((step) => `${step.kind}:${step.fromId}:${step.toId}`)
+    .join("|");
+  if (bits.length && altBits !== bestBits) {
+    if (owned.length && warbond.length === 0 && buyback.length === 0) return `Uses owned ${owned.map((step) => `${step.fromName} → ${step.toName} CCU`).join(", ")}`;
+    return `Differs: ${bits.join(", ")}`;
+  }
+  if (alt.steps.length !== best.steps.length) return `Differs: ${alt.steps.length} steps instead of ${best.steps.length}`;
+  if (alt.newMoney !== best.newMoney) return `Differs: new money ${formatUsd(alt.newMoney)}`;
+  return "Differs: different discounts";
 }
 
 function Ladder({ plan }: { plan: ApplyPlan }) {
@@ -31,6 +43,7 @@ function Ladder({ plan }: { plan: ApplyPlan }) {
         <span className="rung-mark" />
         <div>
           <strong>Start hull</strong>
+          {plan.startSource === "buy-back" ? <span className="badge buyback">Buy-back</span> : null}
           <p>
             {plan.startName}
             {plan.pledge ? ` · ${plan.pledge.name}` : ""}
@@ -41,10 +54,7 @@ function Ladder({ plan }: { plan: ApplyPlan }) {
         <li key={`${step.fromId}-${step.toId}-${step.kind}-${step.ownedId ?? index}`} className={`rung ${step.kind}`}>
           <span className="rung-mark" />
           <div>
-            <strong>
-              {stepOrigin(step.kind)}
-              {step.kind === "buyback" ? " · Buy-back" : ""}
-            </strong>
+            <strong>{rungLabel(step.kind)}</strong>
             <p>
               {hop(step)} · <span className="mono">{formatUsd(step.cost)}</span>
               {step.buy ? " · Buy this" : " · Apply"}
@@ -88,7 +98,15 @@ export function PlanResults({ result, goal = "new-money" }: { result: PlanResult
             {formatUsd(hero)}
           </strong>
         </div>
-        <details className="cost-info">
+        <details
+          className="cost-info"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !event.currentTarget.open) return;
+            event.preventDefault();
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
+          }}
+        >
           <summary aria-label="Cost details">i</summary>
           <p id="spend-split">
             New money {formatUsd(plan.newMoney)} is cash still to pay. Total cost {formatUsd(plan.totalCost)} also counts the starting ship ({hull}) and CCUs you already paid for. Buy-back credit {formatUsd(plan.credit)}. Straight CCU {formatUsd(plan.direct)}.
@@ -109,10 +127,9 @@ export function PlanResults({ result, goal = "new-money" }: { result: PlanResult
           <ul className="alts">
             {result.alternatives.map((alt) => (
               <li key={chainLabel(alt) + alt.total}>
-                <span className="mono">{formatUsd(alt.total)}</span>
-                <span>
-                  {chainLabel(alt)} — {routeNote(plan, alt)}
-                </span>
+                <span className="mono">{formatUsd(alt.newMoney)}</span>
+                <span className="route-path">{chainLabel(alt)}</span>
+                <span className="badge">{routeDifference(plan, alt)}</span>
               </li>
             ))}
           </ul>

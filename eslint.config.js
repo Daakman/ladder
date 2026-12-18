@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", "extension/dist", "extension/dev", "node_modules", "public", "playwright-report", "test-results"] },
+  { ignores: ["dist", "extension/dist", "extension/dev", "node_modules", "public", "playwright-report", "test-results", "api/live-prices.js"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

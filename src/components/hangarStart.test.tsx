@@ -52,13 +52,16 @@ function Harness() {
   const [startPledgeId, setStartPledgeId] = useState<string | null>(null);
   const [startId, setStartId] = useState<string | null>(null);
   const [useBuybacks, setUseBuybacks] = useState(false);
+  const [optimizePledge, setOptimizePledge] = useState(false);
+  const [startNotice, setStartNotice] = useState<string | null>(null);
   return (
     <PlanPanel
       ships={ships}
       pledges={pledges}
       useBuybacks={useBuybacks}
       ownedAsZero
-      optimizePledge={false}
+      optimizePledge={optimizePledge}
+      startNotice={startNotice}
       startId={startId}
       startPledgeId={startPledgeId}
       targetId={null}
@@ -81,8 +84,10 @@ function Harness() {
       onShip={() => undefined}
       onTarget={() => undefined}
       onClearStart={() => {
+        setOptimizePledge(true);
         setStartPledgeId(null);
         setStartId(null);
+        setStartNotice("Buy-backs turned off — switched start ship to active hangar.");
       }}
     />
   );
@@ -156,6 +161,7 @@ describe("From my hangar dropdown", () => {
       host.querySelector<HTMLInputElement>("#include-buybacks")?.click();
     });
     expect(host.querySelector<HTMLInputElement>("#include-buybacks")?.checked).toBe(false);
-    expect(host.querySelector<HTMLInputElement>("#plan-panel input[role=combobox]")?.value).toBe("");
+    expect(host.querySelector("#start-switch-note")?.textContent).toBe("Buy-backs turned off — switched start ship to active hangar.");
+    expect(host.querySelector<HTMLInputElement>("#plan-panel input[role=combobox]")?.value).toBe("Best hangar ship");
   });
 });
