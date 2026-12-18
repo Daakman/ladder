@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { catalogHangar } from "./catalogHangar";
 import { classifyHangarHtml, hangarPageWasRewritten, lastPagerPage, parseHangarHtml, rawListRowCount } from "./parseHangar";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -245,6 +246,17 @@ describe("RSI hangar parser", () => {
     expect(classifyHangarHtml(`<html><body><form action="/connect"><input type="password" /></form></body></html>`)).toBe("sign-in");
     expect(classifyHangarHtml(`<html><head><title>502 Bad Gateway</title></head><body><h1>Bad Gateway</h1></body></html>`)).toBe("unreadable");
     expect(classifyHangarHtml("<div></div>")).toBe("blank");
+  });
+
+  it("keeps MPUV Tractor when the title adds a paint", () => {
+    const painted = (contained: string, title: string) =>
+      parseHangarHtml(`<ul class="pledges"><li><article class="pledge"><h1>${title}</h1><dl><dt>Contained</dt><dd>${contained}</dd></dl></article></li></ul>`);
+    expect(painted("MPUV Tractor plus VIP paint", "Standalone Ship - MPUV Tractor plus VIP paint").pledges[0]?.shipName).toBe("MPUV Tractor");
+    expect(painted("MPUV Tractor + VIP paint", "Standalone Ship - MPUV Tractor + VIP paint").pledges[0]?.shipName).toBe("MPUV Tractor");
+    expect(painted("MPUV Tractor with VIP paint", "Standalone Ship - MPUV Tractor with VIP paint").pledges[0]?.shipName).toBe("MPUV Tractor");
+    const short = painted("MPUV", "Standalone Ship - MPUV Tractor plus VIP paint");
+    expect(short.pledges[0]?.shipName).toBe("MPUV");
+    expect(catalogHangar(short).pledges[0]?.shipName).toBe("MPUV Tractor");
   });
 
   it("notices Hangar XPLORer markup in the download itself", () => {

@@ -3,7 +3,7 @@ import { findOfficialPack } from "./packCatalog";
 import { collapsePledgeValues } from "./pledgeValue";
 import { referenceStandalonePrice } from "./referencePrices";
 import { isPriceCatalog } from "./rsiCatalog";
-import { matchShip, normalizeName } from "./shipMatch";
+import { matchShip, normalizeName, preferLongerHull } from "./shipMatch";
 import type { AppliedUpgrade, HangarPledge, OwnedCcu, PriceCatalog, Ship } from "./types";
 
 export type HangarDiagnostics = {
@@ -136,6 +136,8 @@ function pledgeFromRaw(value: unknown): ParsedPledge | null {
     giftable: item.giftable === true,
     warbond: item.warbond === true || /warbond/i.test(name),
     appliedUpgrades: appliedFromRaw(item.appliedUpgrades),
+    reclaimAt: /^\d{4}-\d{2}-\d{2}$/.test(text(item.reclaimAt)) ? text(item.reclaimAt) : null,
+    priceNote: text(item.priceNote) === "Billing price" || text(item.priceNote) === "Pack · Billing price" ? text(item.priceNote) : null,
   };
 }
 
@@ -241,7 +243,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       listed = null;
       priceStatus = "unknown";
     }
-    const ship = resolveShip(pledge.shipName, null, ships, byId);
+    const ship = preferLongerHull(pledge.shipName, pledge.name, ships) ?? resolveShip(pledge.shipName, null, ships, byId);
     if (pledge.inBuyback && (listed === null || priceStatus === "unknown")) {
       const retail = ship && ship.price > 0 ? ship.price : referenceStandalonePrice(pledge.shipName);
       if (retail !== null && retail > 0) {

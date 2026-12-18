@@ -1,5 +1,5 @@
 import { bundledCatalog } from "../bundledCatalog";
-import { matchShip } from "../domain/shipMatch";
+import { matchShip, preferLongerHull } from "../domain/shipMatch";
 import type { Ship } from "../domain/types";
 import type { ParsedHangar, ParsedPledge, ParsedUpgrade, PriceStatus } from "./parseHangar";
 
@@ -76,7 +76,7 @@ export function unresolvedEndpointWarning(names: string[]): string | null {
 
 function resolvePledge(pledge: ParsedPledge, ships: Ship[], seenValue: Set<string>): ParsedPledge {
   const unnamed = pledge.unknownHulls || /^\d+\s+ships?$/i.test(pledge.shipName);
-  const matched = unnamed || !pledge.shipName ? null : matchShip(pledge.shipName, ships);
+  const matched = unnamed || !pledge.shipName ? null : preferLongerHull(pledge.shipName, pledge.name, ships) ?? matchShip(pledge.shipName, ships);
   const key = pledge.pledgeId || pledge.id;
   const repeated = !unnamed && pledge.value !== null && seenValue.has(key);
   if (!unnamed && pledge.value !== null) seenValue.add(key);

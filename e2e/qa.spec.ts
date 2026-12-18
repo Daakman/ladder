@@ -387,3 +387,40 @@ test("a saved hangar drops the old buy-back notice and prices a blank hull", asy
   await expect(row).toContainText("$300");
   await expectClean(page, problems);
 });
+
+test("billing prices show on the ships tab", async ({ page }) => {
+  const problems = watch(page);
+  await page.locator("#hangar-json").fill(
+    JSON.stringify({
+      pledges: [
+        {
+          id: "gladius",
+          name: "Standalone Ship - Gladius",
+          ship: "Gladius",
+          value: 9000,
+          priceStatus: "known",
+          priceNote: "Billing price",
+          inBuyback: true,
+        },
+        {
+          id: "talon",
+          name: "Packs - Talon Twin Pack - Warbond",
+          ship: "2 ships",
+          unknownHulls: true,
+          value: 20000,
+          priceStatus: "known",
+          priceNote: "Pack · Billing price",
+          inBuyback: true,
+        },
+      ],
+      upgrades: [],
+    }),
+  );
+  await page.getByRole("button", { name: "Import paste" }).click();
+  await expect(page.locator("#import-notices")).toHaveCount(0);
+  await openTab(page, "ships");
+  await page.locator("#toggle-buyback-ships").click();
+  await expect(page.locator(".ship-row", { hasText: "Gladius" })).toContainText("Billing price");
+  await expect(page.locator(".ship-row", { hasText: "Talon Shrike" })).toContainText("Pack · Billing price");
+  await expectClean(page, problems);
+});

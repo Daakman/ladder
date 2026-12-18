@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { importHangar } from "../src/domain/transfer";
+import { hangarRows } from "../src/hangar/hangarView";
+import { bundledCatalog } from "../src/bundledCatalog";
 import {
   BILLING_LIST_URL,
   BUYBACK_LIST_URL,
@@ -399,5 +402,37 @@ describe("billing sync privacy", () => {
     };
     await syncAllPledgePages(fetchPage, { delay: async () => undefined, includeBilling: false });
     expect(calls.some((url) => url.includes("/billing"))).toBe(false);
+  });
+
+  it("stops on the first empty billing page and prices singular buy-back titles", async () => {
+    const calls: string[] = [];
+    const row = (title: string) =>
+      `<li><div class="basic-infos"><span class="status-C"></span><span class="payment-green"></span><time datetime="2024-01-15"></time></div><table class="billing-summary"><tr><td>${title}</td><td>$90.00</td><td>1</td><td>$0.00</td><td>$90.00</td></tr></table></li>`;
+    const full = `<ul class="orders-item">${row("Packs - Talon Twin Pack - Warbond")}${Array.from({ length: 99 }, () => row("Standalone Ships - Gladius")).join("")}</ul><a class="raquo btn" href="/en/account/billing?page=2&amp;pagesize=100"></a>`;
+    const empty = `<ul class="orders-item"><li><div>Avery Quinn ORD-88421</div></li></ul><a class="raquo btn" href="/en/account/billing?page=8&amp;pagesize=100"></a>`;
+    const buyback = `<ul class="pledges">
+      <li><article class="pledge"><h1>Standalone Ship - Gladius</h1><dl><dt>Contained</dt><dd>Gladius</dd><dt>Reclaim Date</dt><dd>March 2, 2024</dd></dl></article></li>
+      <li><article class="pledge"><h1>Packs - Talon Twin Pack - Warbond</h1><dl><dt>Contained</dt><dd>2 ships</dd><dt>Reclaim Date</dt><dd>March 2, 2024</dd></dl></article></li>
+    </ul>`;
+    const fetchPage: PageFetch = async (url) => {
+      calls.push(url);
+      const parsed = new URL(url);
+      const pageNumber = parsed.searchParams.get("page");
+      if (parsed.pathname.endsWith("/billing")) return page(url, pageNumber === "1" ? full : empty);
+      if (parsed.pathname.endsWith("/buy-back-pledges")) return page(url, pageNumber === "1" ? buyback : "<div></div>");
+      return page(url, `<ul class="list-items"></ul>`);
+    };
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    expect(calls.filter((url) => url.includes("/billing"))).toHaveLength(2);
+    expect(JSON.stringify(result)).not.toContain("Avery");
+    expect(JSON.stringify(result)).not.toContain("ORD-88421");
+    const gladius = result.buyback.pledges.find((item) => item.shipName === "Gladius");
+    const pack = result.buyback.pledges.find((item) => /Talon Twin Pack/i.test(item.name));
+    expect(gladius).toMatchObject({ value: 9000, priceStatus: "known", priceNote: "Billing price" });
+    expect(pack).toMatchObject({ value: 9000, priceStatus: "known", priceNote: "Pack · Billing price" });
+    const imported = importHangar(result.buyback, bundledCatalog.ships);
+    const rows = hangarRows(imported.pledges, [], bundledCatalog.ships);
+    expect(rows.find((item) => item.name === "Gladius")?.priceNote).toBe("Billing price");
+    expect(rows.filter((item) => item.priceNote === "Pack · Billing price").length).toBeGreaterThan(1);
   });
 });

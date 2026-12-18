@@ -101,6 +101,8 @@ function stripListingPrefix(name: string): string {
 function cleanHullName(name: string): string {
   return collapse(stripListingPrefix(name))
     .replace(/\s+plus\s+.*\bpaint\b.*$/i, "")
+    .replace(/\s+\+\s+.*\bpaint\b.*$/i, "")
+    .replace(/\s+with\s+.*\bpaint\b.*$/i, "")
     .replace(/\s+[-–—]\s+upgraded\b.*$/i, "")
     .replace(/\s+upgraded$/i, "")
     .replace(/\s+[-–—]\s+\d+\s+years?\b.*$/i, "")

@@ -8,7 +8,7 @@ import { matchShip } from "./shipMatch";
 import { emptyPersisted, loadPersisted, savePersisted } from "./storage";
 import { importHangar } from "./transfer";
 import type { HangarPledge } from "./types";
-import { applyBillingPrices, dropStaleNotices, matchBillingPrice, parseBillingHtml, refreshSavedBuybacks, type BillingLine } from "./billing";
+import { applyBillingPrices, billingShouldContinue, dropStaleNotices, looseBillingKey, matchBillingPrice, parseBillingHtml, refreshSavedBuybacks, type BillingLine } from "./billing";
 
 const SECRETS = [
   "Avery Quinn",
@@ -234,6 +234,31 @@ describe("billing history prices", () => {
     expect(refreshSavedBuybacks([billed], [])[0]).toBe(billed);
   });
 
+  it("matches plural billing titles to singular buy-backs, and keeps an undated line", () => {
+    const lines = parseBillingHtml(`
+      <ul class="orders-item"><li>
+        <div class="basic-infos"><span class="status-C"></span><span class="payment-green"></span><span class="date">December 18th, 2019</span></div>
+        <table class="billing-summary">
+          <tr><td>Standalone Ships – Gladius</td><td>$90.00</td><td>1</td><td>$0.00</td><td>$90.00</td></tr>
+          <tr><td>Packs - Talon Twin Pack - Warbond</td><td>$230.00</td><td>1</td><td>$0.00</td><td>$230.00</td></tr>
+          <tr><td>Add-Ons - Decor</td><td>$5.00</td><td>1</td><td>$0.00</td><td>$5.00</td></tr>
+        </table>
+      </li></ul>`);
+    expect(lines.find((line) => line.title.includes("Gladius"))?.orderedAt).toBe("2019-12-18");
+    expect(matchBillingPrice("Standalone Ship - Gladius", lines, "2024-03-02")?.unitPaid).toBe(9000);
+    expect(matchBillingPrice("Pack - Talon Twin Pack - Warbond", lines, null)?.unitPaid).toBe(23000);
+    expect(matchBillingPrice("Add-On - Decor", lines, null)?.unitPaid).toBe(500);
+    const undated: BillingLine[] = [{ title: "Standalone Ships - Gladius", unitPaid: 8000, orderedAt: null }];
+    expect(matchBillingPrice("Standalone Ship - Gladius", undated, "2024-03-02")?.unitPaid).toBe(8000);
+    const ambiguous: BillingLine[] = [
+      { title: "Standalone Ships - Gladius - LTI", unitPaid: 9000, orderedAt: "2020-01-01" },
+      { title: "Standalone Ships - Gladius - Warbond", unitPaid: 7000, orderedAt: "2020-02-01" },
+    ];
+    expect(matchBillingPrice("Standalone Ship - Gladius", ambiguous, null)).toBeNull();
+    expect(looseBillingKey("Standalone Ships - Gladius - LTI")).toBe("gladius");
+    expect(matchBillingPrice("Standalone Ship - Gladius", [ambiguous[0]!], null)?.unitPaid).toBe(9000);
+  });
+
   it("prices special-edition hulls from the catalog or the public retail table", () => {
     const names = [
       "Constellation Phoenix Emerald",
@@ -254,6 +279,11 @@ describe("billing history prices", () => {
       const price = ship && ship.price > 0 ? ship.price : referenceStandalonePrice(name);
       expect(price, name).toBeGreaterThan(0);
     }
+    expect(bundledCatalog.ships.find((ship) => ship.name === "MPUV Tractor")?.price).toBe(4000);
+    expect(billingShouldContinue({ priced: 0, orderRows: 1, pageSize: 100, hasNext: true })).toBe(false);
+    expect(billingShouldContinue({ priced: 6, orderRows: 6, pageSize: 100, hasNext: true })).toBe(false);
+    expect(billingShouldContinue({ priced: 100, orderRows: 100, pageSize: 100, hasNext: false })).toBe(false);
+    expect(billingShouldContinue({ priced: 100, orderRows: 100, pageSize: 100, hasNext: true })).toBe(true);
   });
 
   it("reads a reclaim date from a buy-back card", () => {

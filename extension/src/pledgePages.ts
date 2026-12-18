@@ -9,7 +9,7 @@ import {
   type ParsedUpgrade,
 } from "../../src/hangar/parseHangar";
 import { catalogHangar, unresolvedEndpointNames, unresolvedEndpointWarning } from "../../src/hangar/catalogHangar";
-import { applyBillingPrices, billingPageHasOrders, parseBillingHtml, type BillingLine } from "../../src/domain/billing";
+import { applyBillingPrices, billingHasNextPage, billingOrderCount, billingShouldContinue, parseBillingHtml, type BillingLine } from "../../src/domain/billing";
 import { syncCounts, type SyncCounts, type SyncDiagnostic } from "../../src/hangar/syncTypes";
 
 /** Native pager links omit the locale and the page size. RSI still returns that page. */
@@ -405,10 +405,11 @@ async function readBillingHistory(options: {
       };
     }
     const pageLines = parseBillingHtml(html);
-    const more = billingPageHasOrders(html);
+    const orderRows = billingOrderCount(html);
+    const hasNext = billingHasNextPage(html, page);
     lines.push(...pageLines);
     steps.push({ step: `read ${step}`, url: null, httpStatus: response.status, outcome: pageLines.length ? "priced" : "empty" });
-    if (!more) break;
+    if (!billingShouldContinue({ priced: pageLines.length, orderRows, pageSize: BILLING_PAGE_SIZE, hasNext })) break;
   }
   return { lines, steps, cancelled: false, warning: null };
 }

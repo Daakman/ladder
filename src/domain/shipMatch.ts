@@ -186,6 +186,33 @@ function conservativeMatch(input: string, ships: Ship[]): Ship | null {
   return [...hits.values()][0] ?? null;
 }
 
+/** Longest catalog ship written as a whole phrase inside text. */
+export function longestCatalogShip(text: string, ships: Ship[]): Ship | null {
+  const hay = ` ${normalizeName(text)} `;
+  let best: Ship | null = null;
+  let bestLen = 0;
+  for (const ship of ships) {
+    const key = normalizeName(ship.name);
+    if (key.length < 3 || !hay.includes(` ${key} `)) continue;
+    if (key.length > bestLen) {
+      best = ship;
+      bestLen = key.length;
+    }
+  }
+  return best;
+}
+
+/** Use the catalog hull when the short name is only its first word. */
+export function preferLongerHull(shortName: string, title: string, ships: Ship[]): Ship | null {
+  const named = shortName ? matchShip(shortName, ships) : null;
+  const fromTitle = longestCatalogShip(title, ships);
+  if (!fromTitle) return named;
+  const full = normalizeName(fromTitle.name);
+  const short = normalizeName(named?.name ?? shortName);
+  if (short && full.startsWith(`${short} `)) return fromTitle;
+  return named;
+}
+
 export function matchShip(input: string, ships: Ship[]): Ship | null {
   const byName = new Map(ships.map((ship) => [normalizeName(ship.name), ship]));
   const seen = new Set<string>();

@@ -57,20 +57,31 @@ const MONTHS: Record<string, string> = {
   dec: "12",
 };
 
-function isoDate(value: string): string | null {
-  const text = value.trim();
-  const iso = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(text);
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const named =
-    /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2}),?\s+(\d{4})$/i.exec(
-      text,
-    );
-  if (!named) return null;
-  const month = MONTHS[named[1]?.toLowerCase() ?? ""];
-  const day = Number(named[2]);
-  const year = Number(named[3]);
-  if (!month || !Number.isInteger(day) || day < 1 || day > 31 || !Number.isInteger(year)) return null;
-  return `${named[3]}-${month}-${String(day).padStart(2, "0")}`;
+const NAMED_DATE =
+  /(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i;
+
+function isoFromParts(year: string, month: string, day: string): string | null {
+  const named = MONTHS[month.toLowerCase()];
+  const numeric = Number(month);
+  const monthNumber = named ?? (Number.isInteger(numeric) && numeric >= 1 && numeric <= 12 ? String(numeric).padStart(2, "0") : null);
+  const dayNumber = Number(day);
+  const yearNumber = Number(year);
+  if (!monthNumber || !Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 31 || !Number.isInteger(yearNumber) || yearNumber < 1000) return null;
+  return `${year}-${monthNumber}-${String(dayNumber).padStart(2, "0")}`;
+}
+
+/** A calendar date, or null. The rest of the text is discarded. */
+function dateFromText(value: string): string | null {
+  const text = collapse(value);
+  if (!text) return null;
+  const iso = /(\d{4})-(\d{2})-(\d{2})(?:$|T|\b)/.exec(text);
+  if (iso && iso[1] && iso[2] && iso[3]) return isoFromParts(iso[1], iso[2], iso[3]);
+  const named = NAMED_DATE.exec(text);
+  if (named && named[1] && named[2] && named[3]) return isoFromParts(named[3], named[1], named[2]);
+  const slash = /\b(\d{4})\/(\d{1,2})\/(\d{1,2})\b/.exec(text) ?? /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/.exec(text);
+  if (!slash) return null;
+  if (slash[1] && slash[1].length === 4) return isoFromParts(slash[1], slash[2] ?? "", slash[3] ?? "");
+  return isoFromParts(slash[3] ?? "", slash[1] ?? "", slash[2] ?? "");
 }
 
 function classTokens(node: Markup): string[] {
@@ -97,17 +108,22 @@ function paidClosed(infos: Markup): boolean {
   return status && paid;
 }
 
-/** A date token from a time attribute or a node whose own text is only a date. */
+/** A date from a time tag or a date-marked node. Only YYYY-MM-DD is kept. */
 function orderDate(infos: Markup): string | null {
   let found: string | null = null;
   walk(infos, (node) => {
     if (found) return;
+    const marked = node.tag === "time" || classTokens(node).some((token) => /date|time/i.test(token));
     if (node.tag === "time") {
-      found = isoDate(node.attrs.datetime || collapse(node.text));
+      found = dateFromText(node.attrs.datetime || textContent(node));
+      return;
+    }
+    if (marked) {
+      found = dateFromText(textContent(node));
       return;
     }
     const own = collapse(node.text);
-    if (own) found = isoDate(own);
+    if (own) found = dateFromText(own);
   });
   return found;
 }
@@ -172,40 +188,97 @@ export function parseBillingHtml(html: string): BillingLine[] {
   return lines;
 }
 
-/** True when this page still has an order list, so another page may follow. The HTML is not kept. */
-export function billingPageHasOrders(html: string): boolean {
+/** Orders on this page. A shell list with no summary table counts as zero. The HTML is not kept. */
+export function billingOrderCount(html: string): number {
+  const root = parseMarkup(html);
+  let count = 0;
+  walk(root, (node) => {
+    if (node.tag !== "li") return;
+    let summary = false;
+    walk(node, (child) => {
+      if (child.tag === "table" && classTokens(child).includes("billing-summary")) summary = true;
+    });
+    if (summary) count += 1;
+  });
+  return count;
+}
+
+/** True when a link points at a later billing page. The link itself is not kept. */
+export function billingHasNextPage(html: string, currentPage: number): boolean {
   const root = parseMarkup(html);
   let found = false;
   walk(root, (node) => {
-    if (found || node.tag !== "ul" || !classTokens(node).includes("orders-item")) return;
-    found = node.children.some((child) => child.tag === "li");
+    if (found || node.tag !== "a") return;
+    const href = node.attrs.href ?? "";
+    const page = /[?&]page=(\d+)/i.exec(href);
+    const tokens = classTokens(node);
+    const later = page ? Number(page[1]) > currentPage : false;
+    if (later || tokens.includes("raquo") || tokens.includes("next") || (node.attrs.rel ?? "").toLowerCase() === "next") found = true;
   });
   return found;
 }
 
-function titleKey(value: string): string {
-  return normalizeName(value)
-    .replace(/^(?:standalone ships?|game packages?|packages?|packs?|pack|combo pack|combo)\s+/, "")
-    .replace(/\s+(?:warbond|ilw|iae|lti|digital|package)$/g, "")
-    .replace(/\s+10 year(?:\s+\d{4})?$/g, "")
-    .replace(/\s+\d{4}$/g, "")
-    .trim();
+/** Stop as soon as a page is empty, short of a full page, or has no later page. */
+export function billingShouldContinue(input: { priced: number; orderRows: number; pageSize: number; hasNext: boolean }): boolean {
+  if (input.priced <= 0 || input.orderRows <= 0) return false;
+  if (input.orderRows < input.pageSize) return false;
+  return input.hasNext;
 }
 
-function titlesMatch(lineTitle: string, pledgeTitleText: string): boolean {
-  const line = titleKey(lineTitle);
-  const pledge = titleKey(pledgeTitleText);
-  if (!line || !pledge) return false;
-  return line === pledge || line.endsWith(` ${pledge}`) || pledge.endsWith(` ${line}`);
+const LISTING_PREFIX = /^(?:standalone ships?|game packages?|packages?|packs?|combo packs?|add ons?|extras|pledges?|ship upgrades?|upgrades?)\s+/;
+const TRAILING_TAG = /\s+(?:warbond|ilw|iae|invictus|lti|digital|package|bis|edition|standard|insurance|\d+\s+years?|\d+\s+months?)$/;
+
+/** Category prefixes removed. Dashes and spacing are already flattened by normalizeName. */
+export function billingTitleKey(value: string): string {
+  let key = normalizeName(value);
+  for (let pass = 0; pass < 4; pass += 1) {
+    const next = key.replace(LISTING_PREFIX, "").trim();
+    if (next === key) break;
+    key = next;
+  }
+  return key;
 }
 
-/** Most recent paid line on or before the reclaim date. A later order is not used. */
-export function matchBillingPrice(title: string, lines: BillingLine[], reclaimAt: string | null): BillingLine | null {
-  const hits = lines.filter((line) => titlesMatch(line.title, title));
-  const dated = hits.filter((line) => line.orderedAt);
-  const pool = reclaimAt ? dated.filter((line) => (line.orderedAt ?? "") <= reclaimAt) : dated.length ? dated : hits;
-  if (!pool.length) return null;
+/** Exact key with trailing insurance and event tags removed. */
+export function looseBillingKey(value: string): string {
+  let key = billingTitleKey(value);
+  for (let pass = 0; pass < 6; pass += 1) {
+    const next = key.replace(TRAILING_TAG, "").trim();
+    if (next === key) break;
+    key = next;
+  }
+  return key;
+}
+
+function newest(lines: BillingLine[], reclaimAt: string | null): BillingLine | null {
+  if (!lines.length) return null;
+  const dated = lines.filter((line) => line.orderedAt);
+  let pool = lines;
+  if (reclaimAt && dated.length > 0) {
+    pool = dated.filter((line) => (line.orderedAt ?? "") <= reclaimAt);
+    if (!pool.length) return null;
+  }
   return [...pool].sort((left, right) => (right.orderedAt ?? "").localeCompare(left.orderedAt ?? ""))[0] ?? null;
+}
+
+/**
+ * Most recent paid line on or before the reclaim date.
+ * A line with no readable date still matches, so a missing date does not drop the price.
+ * A dated line after the reclaim date is not used.
+ * A looser tag-stripped match is used only when every hit is the same title.
+ */
+export function matchBillingPrice(title: string, lines: BillingLine[], reclaimAt: string | null): BillingLine | null {
+  const exactKey = billingTitleKey(title);
+  if (!exactKey) return null;
+  const exact = lines.filter((line) => billingTitleKey(line.title) === exactKey);
+  const exactHit = newest(exact, reclaimAt);
+  if (exactHit) return exactHit;
+  const loose = looseBillingKey(title);
+  if (!loose) return null;
+  const looseHits = lines.filter((line) => looseBillingKey(line.title) === loose);
+  const distinct = new Set(looseHits.map((line) => billingTitleKey(line.title)));
+  if (distinct.size !== 1) return null;
+  return newest(looseHits, reclaimAt);
 }
 
 type Billable = {
