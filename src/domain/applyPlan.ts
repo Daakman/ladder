@@ -178,7 +178,14 @@ function upgradeKey(input: PlanInput): string {
 }
 
 export function planUpgrade(input: PlanInput): PlanResult {
-  return rememberPlan(upgradeKey(input), () => computeUpgrade(input));
+  const result = rememberPlan(upgradeKey(input), () => computeUpgrade(input));
+  const best = result.best;
+  if (!best || best.targetId !== input.targetId) return result;
+  if (!input.useBuybacks && (best.startSource === "buy-back" || best.steps.some((step) => step.kind === "buyback"))) {
+    return computeUpgrade(input);
+  }
+  const alternatives = result.alternatives.filter((alt) => sameRouteScope(alt, best, input.useBuybacks));
+  return alternatives.length === result.alternatives.length ? result : { ...result, alternatives };
 }
 
 function computeUpgrade(input: PlanInput): PlanResult {
@@ -192,7 +199,6 @@ function computeUpgrade(input: PlanInput): PlanResult {
 
   const pledges = input.pledges.filter((pledge) => {
     if (pledge.ccuEligible === false || !ships.has(pledge.shipId)) return false;
-    if (input.pledgeId && pledge.id === input.pledgeId) return true;
     return usablePledge(pledge, input.useBuybacks);
   });
   const starts = new Map<string, Array<HangarPledge | null>>();
@@ -211,13 +217,20 @@ function computeUpgrade(input: PlanInput): PlanResult {
   } else if (input.pledgeId) {
     const chosen = pledges.find((pledge) => pledge.id === input.pledgeId);
     if (chosen) addStart(chosen.shipId, chosen);
-    else if (input.startId && ships.has(input.startId)) addStart(input.startId, pickPledge(pledges, input.startId));
+    else if (pledges.length) {
+      for (const pledge of pledges) addStart(pledge.shipId, pledge);
+    } else if (input.startId && ships.has(input.startId) && input.catalogStart) addStart(input.startId, null);
     else return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
   } else if (input.startId) {
     if (!ships.has(input.startId)) {
       return { best: null, alternatives: [], note: "That starting ship is not in the price catalog." };
     }
-    addStart(input.startId, pickPledge(pledges, input.startId));
+    const pledge = pickPledge(pledges, input.startId);
+    if (pledge) addStart(input.startId, pledge);
+    else if (input.catalogStart || pledges.length === 0) addStart(input.startId, null);
+    else {
+      for (const item of pledges) addStart(item.shipId, item);
+    }
   } else if (pledges.length) {
     for (const pledge of pledges) addStart(pledge.shipId, pledge);
   } else {
@@ -267,10 +280,24 @@ function computeUpgrade(input: PlanInput): PlanResult {
     return { best: null, alternatives: [], note };
   }
 
-  const routes = findRoutes(graph, winner.start.id, target.id, 2);
+  const routes = findRoutes(graph, winner.start.id, target.id, 2).filter(
+    (route) => route.steps[0]?.fromId === winner.start.id && route.steps[route.steps.length - 1]?.toId === target.id,
+  );
   const winnerHull = winner.pledge ? hullCosts.get(winner.pledge.id) ?? null : null;
   const primary = routes[0] ? toPlan(routes[0], winner.start, target, winner.pledge, names, winnerHull) : best;
-  const alternatives = routes.slice(1).map((route) => toPlan(route, winner.start, target, winner.pledge, names, winnerHull));
+  const alternatives = routes
+    .slice(1)
+    .map((route) => toPlan(route, winner.start, target, winner.pledge, names, winnerHull))
+    .filter((alt) => sameRouteScope(alt, primary, input.useBuybacks));
   const offSale = !shipForSale(target);
   return { best: primary, alternatives, note: offSale ? OFF_SALE_NOTE : null, offSale };
+}
+
+function sameRouteScope(alt: ApplyPlan, best: ApplyPlan, useBuybacks: boolean): boolean {
+  if (alt.targetId !== best.targetId || alt.startId !== best.startId) return false;
+  const first = alt.steps[0];
+  const last = alt.steps[alt.steps.length - 1];
+  if (!first || first.fromId !== best.startId || !last || last.toId !== best.targetId) return false;
+  if (!useBuybacks && (alt.startSource === "buy-back" || alt.steps.some((step) => step.kind === "buyback"))) return false;
+  return true;
 }

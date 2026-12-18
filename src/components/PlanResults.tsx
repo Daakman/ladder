@@ -73,7 +73,20 @@ function Ladder({ plan }: { plan: ApplyPlan }) {
   );
 }
 
-export function PlanResults({ result, goal = "new-money" }: { result: PlanResult; goal?: ChainGoal }) {
+function visibleAlternatives(result: PlanResult, useBuybacks: boolean): ApplyPlan[] {
+  const best = result.best;
+  if (!best) return [];
+  return result.alternatives.filter((alt) => {
+    if (alt.targetId !== best.targetId || alt.startId !== best.startId) return false;
+    const first = alt.steps[0];
+    const last = alt.steps[alt.steps.length - 1];
+    if (!first || first.fromId !== best.startId || !last || last.toId !== best.targetId) return false;
+    if (!useBuybacks && (alt.startSource === "buy-back" || alt.steps.some((step) => step.kind === "buyback"))) return false;
+    return true;
+  });
+}
+
+export function PlanResults({ result, goal = "new-money", useBuybacks = true }: { result: PlanResult; goal?: ChainGoal; useBuybacks?: boolean }) {
   const plan = result.best;
   if (!plan) {
     return (
@@ -84,6 +97,7 @@ export function PlanResults({ result, goal = "new-money" }: { result: PlanResult
     );
   }
 
+  const alternatives = visibleAlternatives(result, useBuybacks);
   const hero = goal === "total" ? plan.totalCost : plan.newMoney;
   const heroLabel = goal === "total" ? "Total cost" : "New money";
   const hull = plan.hullEstimated ? `~${formatUsd(plan.hullCost)} est.` : formatUsd(plan.hullCost);
@@ -121,11 +135,11 @@ export function PlanResults({ result, goal = "new-money" }: { result: PlanResult
       </div>
       {result.offSale || result.note ? <p className="hint">{result.note}</p> : null}
       <Ladder plan={plan} />
-      {result.alternatives.length > 0 ? (
+      {alternatives.length > 0 ? (
         <>
           <h3>Other routes</h3>
-          <ul className="alts">
-            {result.alternatives.map((alt) => (
+          <ul className="alts" key={`${plan.targetId}:${plan.startId}:${goal}:${useBuybacks ? 1 : 0}`}>
+            {alternatives.map((alt) => (
               <li key={chainLabel(alt) + alt.total}>
                 <span className="mono">{formatUsd(alt.newMoney)}</span>
                 <span className="route-path">{chainLabel(alt)}</span>

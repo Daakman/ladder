@@ -208,6 +208,48 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await expectClean(page, problems);
 });
 
+test("other routes stay on the current target after buy-backs turn off", async ({ page }) => {
+  const problems = watch(page);
+  await reset(page);
+  await page.locator("#hangar-json").fill(
+    JSON.stringify({
+      pledges: [
+        { id: "nox", ship: "Nox", name: "Nox", value: 4500 },
+        { id: "galaxy", ship: "Galaxy", name: "Galaxy", value: 40000, inBuyback: true },
+      ],
+      upgrades: [],
+    }),
+  );
+  await page.getByRole("button", { name: "Import paste" }).click();
+  await openTab(page, "builder");
+  await page.locator("#include-buybacks").check();
+  const target = page.getByRole("combobox", { name: "Target", exact: true });
+  await target.click();
+  await target.fill("Paladin");
+  await optionNamed(page, "Paladin").click();
+  await expect(page.locator("#chain-panel .rung.target")).toContainText("Paladin");
+  await target.click();
+  await target.fill("Pioneer");
+  await optionNamed(page, "Pioneer").click();
+  await page.getByRole("combobox", { name: "Start" }).click();
+  await optionNamed(page, "Galaxy").click();
+  await expect(page.locator("#chain-panel .rung.start")).toContainText("Galaxy");
+  await page.locator("#include-buybacks").uncheck();
+  await expect(page.locator("#start-switch-note")).toContainText("switched start ship to active hangar");
+  await expect(page.getByRole("combobox", { name: "Start" })).toHaveValue("Best hangar ship");
+  await expect(page.locator("#chain-panel .rung.start")).toContainText("Nox");
+  await expect(page.locator("#chain-panel .rung.target")).toContainText("Pioneer");
+  await expect(page.locator("#chain-panel .rung .badge")).toHaveCount(0);
+  const paths = await page.locator(".alts .route-path").allTextContents();
+  for (const path of paths) {
+    expect(path.startsWith("Nox")).toBe(true);
+    expect(path.endsWith("Pioneer")).toBe(true);
+    expect(path.startsWith("Galaxy")).toBe(false);
+    expect(path.endsWith("Paladin")).toBe(false);
+  }
+  await expectClean(page, problems);
+});
+
 test("dropped CCU value stays out of the summary and clear stays above the nav", async ({ page }, info) => {
   const problems = watch(page);
   await reset(page);

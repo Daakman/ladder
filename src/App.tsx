@@ -135,6 +135,7 @@ export function App() {
   const clearStart = useCallback(() => {
     setOptimizePledge(true);
     setStartPledgeId(null);
+    setStartId(null);
     setStartNotice("Buy-backs turned off — switched start ship to active hangar.");
   }, []);
   const showView = useCallback((next: ViewId) => {

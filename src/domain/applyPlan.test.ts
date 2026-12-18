@@ -254,4 +254,40 @@ describe("apply plan", () => {
     expect(tied.best?.startSource).toBe("hangar");
     expect(tied.best?.pledge?.id).toBe("z-hangar");
   });
+
+  it("drops a buy-back start and the previous target from other routes", () => {
+    const fleet = [ship("Nox", 45), ship("Paladin", 350), ship("Galaxy", 400), ship("Pioneer", 900)];
+    const nox = pledge("nox", "Nox");
+    nox.value = 4500;
+    const galaxy = pledge("galaxy", "Galaxy");
+    galaxy.inBuyback = true;
+    galaxy.value = 40000;
+    const shared = {
+      ships: fleet,
+      warbonds: [],
+      custom: [],
+      owned: [] as OwnedCcu[],
+      pledges: [nox, galaxy],
+      ownedAsZero: true,
+      goal: "new-money" as const,
+    };
+    const first = planUpgrade({ ...shared, targetId: "Paladin", startId: null, useBuybacks: true });
+    expect(first.best?.targetName).toBe("Paladin");
+    const bought = planUpgrade({ ...shared, targetId: "Pioneer", startId: "Galaxy", pledgeId: "galaxy", useBuybacks: true });
+    expect(bought.best?.startName).toBe("Galaxy");
+    expect(bought.best?.startSource).toBe("buy-back");
+    const current = planUpgrade({ ...shared, targetId: "Pioneer", startId: "Galaxy", pledgeId: "galaxy", useBuybacks: false });
+    expect(current.best?.startName).toBe("Nox");
+    expect(current.best?.startSource).toBe("hangar");
+    expect(current.best?.targetName).toBe("Pioneer");
+    for (const alt of current.alternatives) {
+      expect(alt.startId).toBe(current.best?.startId);
+      expect(alt.targetId).toBe("Pioneer");
+      expect(alt.steps[0]?.fromId).toBe("Nox");
+      expect(alt.steps[alt.steps.length - 1]?.toId).toBe("Pioneer");
+      expect(alt.startSource).not.toBe("buy-back");
+      expect(alt.steps.some((step) => step.kind === "buyback")).toBe(false);
+      expect(alt.targetName).not.toBe("Paladin");
+    }
+  });
 });

@@ -26,7 +26,9 @@ function plan(partial: Partial<ApplyPlan>): ApplyPlan {
 }
 
 const best = plan({
-  steps: [{ fromId: "a", toId: "c", fromName: "Aurora", toName: "C2", kind: "standard", label: "Standard", cost: 12500, buy: true }],
+  startId: "c1",
+  startName: "C1",
+  steps: [{ fromId: "c1", toId: "c", fromName: "C1", toName: "C2", kind: "standard", label: "Standard", cost: 12500, buy: true }],
 });
 
 describe("chain ladder", () => {
@@ -64,6 +66,7 @@ describe("chain ladder", () => {
 
   it("puts the route once and the difference on its own line", () => {
     const alt = plan({
+      startId: "c1",
       startName: "C1",
       newMoney: 9000,
       steps: [

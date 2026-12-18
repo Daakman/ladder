@@ -135,7 +135,7 @@ export function ChainBuilder(
           {props.planMode === "joint" && props.joint ? (
             <FleetResults result={props.joint} pledges={props.pledges} goal={props.ownedAsZero ? "new-money" : "total"} useBuybacks={props.useBuybacks} />
           ) : (
-            <PlanResults result={props.plan} goal={props.ownedAsZero ? "new-money" : "total"} />
+            <PlanResults result={props.plan} goal={props.ownedAsZero ? "new-money" : "total"} useBuybacks={props.useBuybacks} />
           )}
           <div className="save-bar">
             {props.note ? (
