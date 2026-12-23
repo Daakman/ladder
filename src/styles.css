@@ -263,7 +263,15 @@ textarea { resize: vertical; }
 .ladder .rung.buyback .rung-mark { background: var(--warn); }
 .ladder .rung.target .rung-mark { background: var(--save); }
 .cost-metrics { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-.cost-secondary { display: flex; justify-content: space-between; gap: 8px 16px; margin: 0; width: 100%; }
+.cost-secondary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  margin: 0;
+  width: 100%;
+  align-items: baseline;
+}
+.cost-secondary span:last-child { text-align: right; }
 #hero-retail, #hero-ccu-paid { display: block; margin-top: 4px; }
 .cost-info summary {
   width: 44px;
@@ -700,7 +708,7 @@ a.file { display: inline-block; text-decoration: none; }
 .saved-money dd { margin: 0; }
 .mini-ladder { margin: 4px 0 8px; }
 .saved-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 180px); gap: 12px; }
-.cost-secondary { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.cost-secondary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
 .hero-counts { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .segments button, .row-actions button, .saved-chain button, .check { min-height: 44px; }
 .saved-chain details { margin: 8px 0 12px; }

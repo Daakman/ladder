@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { completeCatalog } from "./chooseCatalog";
-import { normalizeRsiPayload } from "./rsiCatalog";
+import { isPriceCatalog, normalizeRsiPayload } from "./rsiCatalog";
 import { rsiImageUrl } from "./shipImage";
 import type { PriceCatalog } from "./types";
 
@@ -115,5 +115,93 @@ describe("RSI ship thumbnails", () => {
     expect(completeCatalog(liveWithoutImage, bundled).ships.find((ship) => ship.name === "Aurora Mk I MR")?.image).toBe(
       "https://media.robertsspaceindustries.com/bundled/aurora.jpg",
     );
+  });
+
+  it("strips data and non-RSI image URLs when a saved catalog is loaded or merged", () => {
+    const saved = {
+      source: "saved",
+      sourceUrl: "https://robertsspaceindustries.com/test",
+      retrievedAt: "2026-12-01T00:00:00.000Z",
+      ships: [
+        {
+          id: "4",
+          name: "Aurora Mk I MR",
+          manufacturer: "RSI",
+          focus: null,
+          status: null,
+          price: 3000,
+          image: "data:image/png;base64,abc",
+        },
+        {
+          id: "7",
+          name: "300i",
+          manufacturer: "Origin",
+          focus: null,
+          status: null,
+          price: 6000,
+          image: "https://cdn.example/300i.jpg",
+        },
+        {
+          id: "8",
+          name: "315p",
+          manufacturer: "Origin",
+          focus: null,
+          status: null,
+          price: 6500,
+          image: "https://media.robertsspaceindustries.com/live/315p.jpg",
+        },
+      ],
+      warbonds: [],
+    };
+    expect(isPriceCatalog(saved)).toBe(true);
+    expect(saved.ships[0]?.image).toBeNull();
+    expect(saved.ships[1]?.image).toBeNull();
+    expect(saved.ships[2]?.image).toBe("https://media.robertsspaceindustries.com/live/315p.jpg");
+
+    const crafted: PriceCatalog = {
+      source: "saved",
+      sourceUrl: "https://robertsspaceindustries.com/test",
+      retrievedAt: "2026-12-01T00:00:00.000Z",
+      ships: [
+        {
+          id: "4",
+          name: "Aurora Mk I MR",
+          manufacturer: "RSI",
+          focus: null,
+          status: null,
+          price: 3000,
+          image: "javascript:alert(1)",
+        },
+        {
+          id: "7",
+          name: "300i",
+          manufacturer: "Origin",
+          focus: null,
+          status: null,
+          price: 6000,
+          image: "http://media.robertsspaceindustries.com/live/300i.jpg",
+        },
+      ],
+      warbonds: [],
+    };
+    const bundled: PriceCatalog = {
+      ...crafted,
+      ships: [
+        {
+          id: "4",
+          name: "Aurora Mk I MR",
+          manufacturer: "RSI",
+          focus: null,
+          status: null,
+          price: 3000,
+          image: "https://media.robertsspaceindustries.com/bundled/aurora.jpg",
+        },
+      ],
+    };
+    const merged = completeCatalog(crafted, bundled);
+    expect(merged.ships.find((ship) => ship.name === "Aurora Mk I MR")?.image).toBe(
+      "https://media.robertsspaceindustries.com/bundled/aurora.jpg",
+    );
+    expect(merged.ships.find((ship) => ship.name === "300i")?.image).toBeNull();
   });
 });

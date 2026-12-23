@@ -101,7 +101,7 @@ describe("portfolio suggestions", () => {
   });
 
   it("excludes hull-limited targets by exact name", () => {
-    const blocked = ["Pioneer", "Javelin", "Kraken", "Kraken Privateer", "890 Jump", "Constellation Phoenix", "Hull E", "F8C Lightning", "F7A Hornet Mk II", "Sabre Raven", "Mustang Omega"];
+    const blocked = ["Pioneer", "Javelin", "Kraken", "Kraken Privateer", "890 Jump", "Constellation Phoenix", "Hull E", "F8C Lightning", "F7A Hornet Mk II", "Sabre Raven", "Sabre Raven EX", "Mustang Omega"];
     for (const name of blocked) {
       const result = suggestNextChains({
         ships: [...ships, { id: name, name, manufacturer: "Test", focus: null, status: "Flyable", price: 190000 }],

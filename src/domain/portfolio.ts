@@ -16,6 +16,7 @@ const HULL_LIMITED = new Set([
   "f8c lightning",
   "f7a hornet mk ii",
   "sabre raven",
+  "sabre raven ex",
   "mustang omega",
 ]);
 

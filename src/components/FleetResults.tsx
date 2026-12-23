@@ -41,11 +41,10 @@ export function FleetResults({
           <span className="mono" id="fleet-new-money">
             New money {formatUsd(result.newMoney)}
           </span>
-          <span className="mono">Retail {formatUsd(result.retail)}</span>
         </p>
       </div>
       <p className="hint">
-        Used {pool.used} {pool.used === 1 ? "pledge" : "pledges"} · {leftover.length} left
+        Retail {formatUsd(result.retail)} · Used {pool.used} {pool.used === 1 ? "pledge" : "pledges"} · {leftover.length} left
         {leftover.length ? `: ${leftover.map((pledge) => `${pledge.shipName} · ${pledge.name}${pledge.inBuyback ? " (Buy-back)" : ""}`).slice(0, 6).join(", ")}` : ""}
       </p>
       {result.chains.length === 0 && result.missed.length === 0 ? <p className="empty">Add a target ship.</p> : null}
