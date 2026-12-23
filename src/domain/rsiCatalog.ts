@@ -1,4 +1,5 @@
 import { RSI_UPGRADE_ENDPOINT } from "./rsiQuery";
+import { rsiImageUrl } from "./shipImage";
 import type { PriceCatalog, Ship, WarbondEdition } from "./types";
 
 const SOURCE = "RSI ship upgrade catalog (initShipUpgrade)";
@@ -17,6 +18,7 @@ type ShipRecord = {
   focus?: unknown;
   flyableStatus?: unknown;
   msrp?: unknown;
+  medias?: unknown;
   skus?: unknown;
 };
 
@@ -42,6 +44,12 @@ function cents(value: unknown): number | null {
   const rounded = Math.round(value);
   if (rounded <= 0) return null;
   return rounded;
+}
+
+function imageFromMedias(value: unknown): string | null {
+  const medias = asRecord(value);
+  if (!medias) return null;
+  return rsiImageUrl(medias.productThumbMediumAndSmall);
 }
 
 function isWarbondTitle(title: string): boolean {
@@ -79,6 +87,7 @@ export function normalizeRsiPayload(payload: unknown, retrievedAt: string): Pric
       focus: focus || null,
       status: status || null,
       price,
+      image: imageFromMedias(record.medias),
     });
 
     const skus = Array.isArray(record.skus) ? (record.skus as SkuRecord[]) : [];

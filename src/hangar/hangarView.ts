@@ -38,6 +38,10 @@ export type HangarRow = {
   reward?: RewardKind | null;
   /** "Billing price" or "Pack · Billing price" when a paid order supplied the melt. */
   priceNote?: string | null;
+  /** Thumbnail URL for this ship, or the destination ship on a CCU row. */
+  image?: string | null;
+  /** Name used as the thumbnail alt text. */
+  thumbName?: string;
 };
 
 function rowTags(item: { insurance?: string | null; giftable?: boolean; warbond?: boolean }): string[] {
@@ -86,6 +90,7 @@ export function hangarRows(
 ): HangarRow[] {
   const useRetailEstimates = options?.useRetailEstimates === true;
   const nameOf = (id: string) => ships.find((ship) => ship.id === id)?.name ?? id;
+  const shipOf = (id: string, name: string) => ships.find((ship) => ship.id === id) ?? ships.find((ship) => ship.name === name) ?? null;
   const shares = shipShares(pledges, ships);
   const rows: HangarRow[] = [];
   for (const pledge of pledges) {
@@ -97,6 +102,7 @@ export function hangarRows(
     const pack = share?.packEstimate === true || pledge.multiShip === true || (pledge.hullCount ?? 0) > 1;
     const reward = classifyReward({ title: pledge.name, value, priceStatus: pledge.priceStatus, pack });
     const freeReward = reward !== null && value === 0;
+    const hull = shipOf(pledge.shipId, pledge.shipName);
     rows.push({
       id: `pledge-${pledge.id}`,
       category: pledge.inBuyback ? "buybacks" : "ships",
@@ -118,6 +124,8 @@ export function hangarRows(
       packBasis: share?.packBasis ?? null,
       reward,
       priceNote: pledge.priceNote ?? null,
+      image: hull?.image ?? null,
+      thumbName: pledge.shipName,
     });
   }
   for (const item of owned) {
@@ -147,6 +155,8 @@ export function hangarRows(
       estimated: showEstimate,
       ownedId: item.inBuyback ? item.id : undefined,
       priceNote: billing ? "Billing price" : null,
+      image: to.image ?? null,
+      thumbName: to.name,
       tags,
       buyback: item.inBuyback,
       warbond: item.warbond === true,

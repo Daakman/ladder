@@ -9,7 +9,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Starter / Touring",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/ofxowq9rhbyvc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "160",
@@ -17,7 +18,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Starter / Light Fighter",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/e0a0pfimgv34k/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "161",
@@ -25,7 +27,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Starter / Light Freight",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/ftaf8t452ad1o/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "7",
@@ -33,7 +36,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Luxury / Touring",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/3oo06l2jgo08b/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "8",
@@ -41,7 +45,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Pathfinder",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/tclw2w16unsyq/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "9",
@@ -49,7 +54,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Interdiction / Light Fighter",
       "status": "Flyable",
-      "price": 7000
+      "price": 7000,
+      "image": "https://media.robertsspaceindustries.com/splsb5xdivrxj/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "10",
@@ -57,7 +63,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 12500
+      "price": 12500,
+      "image": "https://media.robertsspaceindustries.com/ni0d3xiv2wcid/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "223",
@@ -65,7 +72,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Touring",
       "status": "Flyable",
-      "price": 25000
+      "price": 25000,
+      "image": "https://media.robertsspaceindustries.com/x4tbq6bz7kgkg/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "141",
@@ -73,7 +81,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 47500
+      "price": 47500,
+      "image": "https://media.robertsspaceindustries.com/nsl0zel8gmfxl/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "140",
@@ -81,7 +90,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Touring",
       "status": "Flyable",
-      "price": 43500
+      "price": 43500,
+      "image": "https://media.robertsspaceindustries.com/68f2og2gz2mdq/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "123",
@@ -89,7 +99,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Touring",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/sm8ti6o025fm3/product_thumb_medium_and_small.png"
     },
     {
       "id": "55",
@@ -97,7 +108,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Luxury Touring",
       "status": "Flyable",
-      "price": 95000
+      "price": 95000,
+      "image": "https://media.robertsspaceindustries.com/t2bky2nbdg0ms/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "237",
@@ -105,7 +117,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Bomber",
       "status": "Flyable",
-      "price": 20000
+      "price": 20000,
+      "image": "https://media.robertsspaceindustries.com/nsqe4f3nl1mqn/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "164",
@@ -113,7 +126,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Heavy Bomber",
       "status": "Flyable",
-      "price": 75000
+      "price": 75000,
+      "image": "https://media.robertsspaceindustries.com/a14ekvttpyy6w/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "185",
@@ -121,7 +135,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Military",
       "status": "Flyable",
-      "price": 14000
+      "price": 14000,
+      "image": null
     },
     {
       "id": "184",
@@ -129,7 +144,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Military",
       "status": "Flyable",
-      "price": 14000
+      "price": 14000,
+      "image": null
     },
     {
       "id": "167",
@@ -137,7 +153,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medical",
       "status": "Flyable",
-      "price": 29000
+      "price": 29000,
+      "image": "https://media.robertsspaceindustries.com/s7p0pxsph50es/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "166",
@@ -145,7 +162,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medical",
       "status": "Flyable",
-      "price": 26000
+      "price": 26000,
+      "image": "https://media.robertsspaceindustries.com/1mu5e6wdygvl1/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "198",
@@ -153,7 +171,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 25000
+      "price": 25000,
+      "image": "https://media.robertsspaceindustries.com/txyuxxqtu8otc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "200",
@@ -161,7 +180,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 25000
+      "price": 25000,
+      "image": "https://media.robertsspaceindustries.com/a2g2ta0lq0uq5/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "202",
@@ -169,7 +189,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Prospecting / Mining",
       "status": "Flyable",
-      "price": 31500
+      "price": 31500,
+      "image": "https://media.robertsspaceindustries.com/ugpy6i9pbgbax/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "203",
@@ -177,7 +198,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Prospecting / Mining",
       "status": "Flyable",
-      "price": 31500
+      "price": 31500,
+      "image": "https://media.robertsspaceindustries.com/ghac95q2ncobp/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "260",
@@ -185,7 +207,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Mining / Refining",
       "status": "Concept",
-      "price": 57500
+      "price": 57500,
+      "image": "https://media.robertsspaceindustries.com/s77g3dj3gwes9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "173",
@@ -193,7 +216,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 7500
+      "price": 7500,
+      "image": "https://media.robertsspaceindustries.com/je860sn8tg87z/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "299",
@@ -201,7 +225,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Dropship",
       "status": "Flyable",
-      "price": 35000
+      "price": 35000,
+      "image": "https://media.robertsspaceindustries.com/hojtsnh3dom15/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "277",
@@ -209,7 +234,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Industrial",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/99ljbpzzczrae/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "296",
@@ -217,7 +243,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Industrial",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/rbkutfuffvdy7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "327",
@@ -225,7 +252,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/igpdt73syt7fi/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "5",
@@ -233,7 +261,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Light Freight",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/ycbkp9msgs8lm/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "1",
@@ -241,7 +270,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Starter / Pathfinder",
       "status": "Flyable",
-      "price": 2000
+      "price": 2000,
+      "image": "https://media.robertsspaceindustries.com/e1i4i2ixe6ouo/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "6",
@@ -249,7 +279,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/dh60iu47yqqpj/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "3",
@@ -257,7 +288,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Pathfinder",
       "status": "Flyable",
-      "price": 3500
+      "price": 3500,
+      "image": "https://media.robertsspaceindustries.com/28jsrvn7jb54w/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "4",
@@ -265,7 +297,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 3000
+      "price": 3000,
+      "image": "https://media.robertsspaceindustries.com/kinuf02r7s4oq/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "313",
@@ -273,7 +306,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/ungxvqb17gtre/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "312",
@@ -281,7 +315,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/rh3zjmon4w468/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "100",
@@ -289,7 +324,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Interdiction",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/3ure04l99yf61/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "102",
@@ -297,7 +333,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Light Freight",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/dogyaf0p2eup4/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "124",
@@ -305,7 +342,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Light Freight",
       "status": "Flyable",
-      "price": 7500
+      "price": 7500,
+      "image": "https://media.robertsspaceindustries.com/oc8p2v3n7c0e0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "101",
@@ -313,7 +351,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Interdiction",
       "status": "Flyable",
-      "price": 8500
+      "price": 8500,
+      "image": "https://media.robertsspaceindustries.com/l8znbwwoh2o8u/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "183",
@@ -321,7 +360,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Military",
       "status": "Flyable",
-      "price": 14000
+      "price": 14000,
+      "image": "https://media.robertsspaceindustries.com/fgwmyqm1gd658/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "321",
@@ -329,7 +369,8 @@
       "manufacturer": "Grey's Market",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/h84m7m1hw0dcq/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "108",
@@ -337,7 +378,8 @@
       "manufacturer": "Esperia",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 27500
+      "price": 27500,
+      "image": "https://media.robertsspaceindustries.com/0s9bslimticmx/product_thumb_medium_and_small.png"
     },
     {
       "id": "110",
@@ -345,7 +387,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Interdiction",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/9930le6zi5mn3/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "234",
@@ -353,7 +396,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 12500
+      "price": 12500,
+      "image": "https://media.robertsspaceindustries.com/ly51mm0p1vs6w/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "162",
@@ -361,7 +405,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Heavy Freight",
       "status": "Flyable",
-      "price": 40000
+      "price": 40000,
+      "image": "https://media.robertsspaceindustries.com/y9nxh2pyic772/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "241",
@@ -369,7 +414,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medical",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/k4znei4d8qkrt/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "192",
@@ -377,7 +423,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/kj7oh12zn2f1l/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "62",
@@ -385,7 +432,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 60000
+      "price": 60000,
+      "image": "https://media.robertsspaceindustries.com/bau5bdotm8te8/product_thumb_medium_and_small.png"
     },
     {
       "id": "206",
@@ -393,7 +441,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 62500
+      "price": 62500,
+      "image": "https://media.robertsspaceindustries.com/gpfapokelyewn/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "205",
@@ -401,7 +450,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 64500
+      "price": 64500,
+      "image": "https://media.robertsspaceindustries.com/1k5nfi962y4pp/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "204",
@@ -409,7 +459,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 62000
+      "price": 62000,
+      "image": "https://media.robertsspaceindustries.com/twlkwwqy2mmk2/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "24",
@@ -417,7 +468,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Heavy Freight",
       "status": "Flyable",
-      "price": 33000
+      "price": 33000,
+      "image": "https://media.robertsspaceindustries.com/0ffxba4wywl0j/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "233",
@@ -425,7 +477,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/ve7olk5it3ybn/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "308",
@@ -433,7 +486,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Generalist",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/w71mw7k361seg/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "45",
@@ -441,7 +495,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medium Freight / Gun Ship",
       "status": "Flyable",
-      "price": 24000
+      "price": 24000,
+      "image": "https://media.robertsspaceindustries.com/x1aflxx72d3xs/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "47",
@@ -449,7 +504,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 31500
+      "price": 31500,
+      "image": "https://media.robertsspaceindustries.com/u1qyvf0i8m0gv/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "49",
@@ -457,7 +513,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Luxury Touring",
       "status": "Flyable",
-      "price": 35000
+      "price": 35000,
+      "image": "https://media.robertsspaceindustries.com/jkyny550a90um/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "46",
@@ -465,7 +522,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 20000
+      "price": 20000,
+      "image": "https://media.robertsspaceindustries.com/mw5k52yzgo7fd/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "325",
@@ -473,7 +531,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medium Freight / Gun Ship",
       "status": "Flyable",
-      "price": 30000
+      "price": 30000,
+      "image": "https://media.robertsspaceindustries.com/2vugvo1bdkvxl/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "178",
@@ -481,7 +540,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 25000
+      "price": 25000,
+      "image": "https://media.robertsspaceindustries.com/9y19hajivybqc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "103",
@@ -489,7 +549,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Heavy Repair",
       "status": "Concept",
-      "price": 35000
+      "price": 35000,
+      "image": "https://media.robertsspaceindustries.com/q81gvelwf2usv/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "281",
@@ -497,7 +558,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Freight",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/xeksf2azf23mm/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "56",
@@ -505,7 +567,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/56iszc92bl9oi/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "58",
@@ -513,7 +576,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Interdiction",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/2hllaegtpmzyy/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "57",
@@ -521,7 +585,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Medical",
       "status": "Flyable",
-      "price": 13500
+      "price": 13500,
+      "image": "https://media.robertsspaceindustries.com/wqa6lfco4amc0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "228",
@@ -529,7 +594,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Dropship",
       "status": "Flyable",
-      "price": 23500
+      "price": 23500,
+      "image": "https://media.robertsspaceindustries.com/mhuiu912ca4d1/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "242",
@@ -537,7 +603,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Starter / Light Freight",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/f1g97yucvp6np/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "266",
@@ -545,7 +612,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Starter / Expedition",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/7xwtmjrvqlyee/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "259",
@@ -553,7 +621,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Reconnaissance / Intelligence",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/997gomyxfeg86/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "134",
@@ -561,7 +630,8 @@
       "manufacturer": "Tumbril",
       "focus": "Exploration / Recon",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/vfwgefk6w5o9d/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "138",
@@ -569,7 +639,8 @@
       "manufacturer": "Tumbril",
       "focus": "Anti-aircraft",
       "status": "Flyable",
-      "price": 8000
+      "price": 8000,
+      "image": "https://media.robertsspaceindustries.com/9sdm1joxg6l5w/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "218",
@@ -577,7 +648,8 @@
       "manufacturer": "Tumbril",
       "focus": "Assault",
       "status": "Flyable",
-      "price": 7500
+      "price": 7500,
+      "image": "https://media.robertsspaceindustries.com/vypszjy7ij306/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "136",
@@ -585,7 +657,8 @@
       "manufacturer": "Tumbril",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/7w2fu56gep0vr/product_thumb_medium_and_small.png"
     },
     {
       "id": "137",
@@ -593,7 +666,8 @@
       "manufacturer": "Tumbril",
       "focus": "Recon",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/9e7okmkqgc38d/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "135",
@@ -601,7 +675,8 @@
       "manufacturer": "Tumbril",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/hf23s59lyp47o/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "129",
@@ -609,7 +684,8 @@
       "manufacturer": "Banu",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 22000
+      "price": 22000,
+      "image": "https://media.robertsspaceindustries.com/nnb2oofnrlni9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "112",
@@ -617,7 +693,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/ts98rchnhox11/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "111",
@@ -625,7 +702,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/olbkpbmk1sb8u/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "239",
@@ -633,7 +711,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Passenger",
       "status": "Concept",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/mijopoh0bk9pb/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "130",
@@ -641,7 +720,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Stealth Bomber",
       "status": "Flyable",
-      "price": 30000
+      "price": 30000,
+      "image": "https://media.robertsspaceindustries.com/ej552bji5plg4/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "97",
@@ -649,7 +729,8 @@
       "manufacturer": "MISC",
       "focus": "Heavy Science",
       "status": "Concept",
-      "price": 35000
+      "price": 35000,
+      "image": "https://media.robertsspaceindustries.com/ymfdp7ow9lm5c/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "230",
@@ -657,7 +738,8 @@
       "manufacturer": "MISC",
       "focus": "Refinery",
       "status": "Concept",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/wphusii1dnmxt/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "11",
@@ -665,7 +747,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 12500
+      "price": 12500,
+      "image": "https://media.robertsspaceindustries.com/tcpakf2m1h1hx/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "270",
@@ -673,7 +756,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/hvfpdcaqeeehk/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "122",
@@ -681,7 +765,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/0uqzw1kqnfvxy/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "177",
@@ -689,7 +774,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 20000
+      "price": 20000,
+      "image": "https://media.robertsspaceindustries.com/6ewzke6o3llh6/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "15",
@@ -697,7 +783,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 18000
+      "price": 18000,
+      "image": "https://media.robertsspaceindustries.com/pjudaw3yj3odo/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "293",
@@ -705,7 +792,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 24000
+      "price": 24000,
+      "image": "https://media.robertsspaceindustries.com/5aqjv141a62is/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "14",
@@ -713,7 +801,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Pathfinder",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/biy2mmvcz6eb2/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "284",
@@ -721,7 +810,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Pathfinder",
       "status": "Flyable",
-      "price": 18500
+      "price": 18500,
+      "image": "https://media.robertsspaceindustries.com/76dfngh2320kc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "13",
@@ -729,7 +819,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Stealth Fighter",
       "status": "Flyable",
-      "price": 14000
+      "price": 14000,
+      "image": "https://media.robertsspaceindustries.com/nbwncbo1436rs/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "285",
@@ -737,7 +828,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Stealth Fighter",
       "status": "Flyable",
-      "price": 18500
+      "price": 18500,
+      "image": "https://media.robertsspaceindustries.com/thvu42fxnagbh/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "288",
@@ -745,7 +837,8 @@
       "manufacturer": "MISC",
       "focus": "Salvage",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/y7rppq3nl8o1e/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "16",
@@ -753,7 +846,8 @@
       "manufacturer": "MISC",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/z3mllk6zi0x7r/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "31",
@@ -761,7 +855,8 @@
       "manufacturer": "MISC",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 13500
+      "price": 13500,
+      "image": "https://media.robertsspaceindustries.com/hjhbs9pvw36jc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "32",
@@ -769,7 +864,8 @@
       "manufacturer": "MISC",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/myp4kfzlh11jb/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "33",
@@ -777,7 +873,8 @@
       "manufacturer": "MISC",
       "focus": "Gun Ship",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/ybkygputhkx0g/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "246",
@@ -785,7 +882,8 @@
       "manufacturer": "Mirai",
       "focus": "Snub Fighter",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/icoxi8ahyr0i9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "250",
@@ -793,7 +891,8 @@
       "manufacturer": "Mirai",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/c63hvy3xb308p/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "248",
@@ -801,7 +900,8 @@
       "manufacturer": "Mirai",
       "focus": "Snub Fighter",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/afdx1cof4p8rb/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "208",
@@ -809,7 +909,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Touring",
       "status": "Concept",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/brmi1ci9rthmu/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "210",
@@ -817,7 +918,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Military",
       "status": "Concept",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/2btmuamt8zv4g/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "209",
@@ -825,7 +927,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Racing",
       "status": "Concept",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/ou0nkzhocb2bd/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "244",
@@ -833,7 +936,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Modular",
       "status": "Flyable",
-      "price": 40000
+      "price": 40000,
+      "image": "https://media.robertsspaceindustries.com/bb6z60h2ou5a0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "91",
@@ -841,7 +945,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Passenger",
       "status": "Concept",
-      "price": 40000
+      "price": 40000,
+      "image": "https://media.robertsspaceindustries.com/gpdjd9p1jnxj4/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "64",
@@ -849,7 +954,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Bomber",
       "status": "Flyable",
-      "price": 16500
+      "price": 16500,
+      "image": "https://media.robertsspaceindustries.com/sonytrzapzugz/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "60",
@@ -857,7 +963,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 9000
+      "price": 9000,
+      "image": "https://media.robertsspaceindustries.com/asbrpwjjho1z0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "188",
@@ -865,7 +972,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/9cwz2utclixvt/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "121",
@@ -873,7 +981,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/hubxawbeqj9u7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "93",
@@ -881,7 +990,8 @@
       "manufacturer": "Esperia",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 35000
+      "price": 35000,
+      "image": "https://media.robertsspaceindustries.com/msy0lud5dd4eg/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "295",
@@ -889,7 +999,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Mining",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/yzx7t45a965dk/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "309",
@@ -897,7 +1008,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Light Freight",
       "status": "Flyable",
-      "price": 9000
+      "price": 9000,
+      "image": "https://media.robertsspaceindustries.com/zkl62hbt39ood/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "286",
@@ -905,7 +1017,8 @@
       "manufacturer": "Mirai",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 25000
+      "price": 25000,
+      "image": "https://media.robertsspaceindustries.com/ihc934ai7vvyj/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "298",
@@ -913,7 +1026,8 @@
       "manufacturer": "Mirai",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 29000
+      "price": 29000,
+      "image": "https://media.robertsspaceindustries.com/e92jsru2uvimx/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "287",
@@ -921,7 +1035,8 @@
       "manufacturer": "Mirai",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 26000
+      "price": 26000,
+      "image": "https://media.robertsspaceindustries.com/efsw63dokhn35/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "151",
@@ -929,7 +1044,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Heavy Gunship",
       "status": "Flyable",
-      "price": 72500
+      "price": 72500,
+      "image": "https://media.robertsspaceindustries.com/zuxffe2ckazbk/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "150",
@@ -937,7 +1053,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 10000
+      "price": 10000,
+      "image": "https://media.robertsspaceindustries.com/yshd7vv3i1ds0/product_thumb_medium_and_small.png"
     },
     {
       "id": "61",
@@ -945,7 +1062,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Medium Data",
       "status": "Flyable",
-      "price": 8500
+      "price": 8500,
+      "image": "https://media.robertsspaceindustries.com/eqjgd53qha550/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "310",
@@ -953,7 +1071,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medium Freighter",
       "status": "Flyable",
-      "price": 22000
+      "price": 22000,
+      "image": "https://media.robertsspaceindustries.com/lx84u9f3zauov/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "229",
@@ -961,7 +1080,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 3000
+      "price": 3000,
+      "image": "https://media.robertsspaceindustries.com/yz04lei9pkqob/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "84",
@@ -969,7 +1089,8 @@
       "manufacturer": "MISC",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 10000
+      "price": 10000,
+      "image": "https://media.robertsspaceindustries.com/3u3x96w5ixj37/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "85",
@@ -977,7 +1098,8 @@
       "manufacturer": "MISC",
       "focus": "Medium Hauler",
       "status": "Flyable",
-      "price": 28000
+      "price": 28000,
+      "image": "https://media.robertsspaceindustries.com/k65brbo8a8wtc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "41",
@@ -985,7 +1107,8 @@
       "manufacturer": "MISC",
       "focus": "Heavy Freight",
       "status": "Flyable",
-      "price": 50000
+      "price": 50000,
+      "image": "https://media.robertsspaceindustries.com/0qokljtlegt4r/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "86",
@@ -993,7 +1116,8 @@
       "manufacturer": "MISC",
       "focus": "Heavy Freight",
       "status": "Concept",
-      "price": 55000
+      "price": 55000,
+      "image": "https://media.robertsspaceindustries.com/1j6650dnbblli/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "87",
@@ -1001,7 +1125,8 @@
       "manufacturer": "MISC",
       "focus": "Heavy Freight",
       "status": "Concept",
-      "price": 75000
+      "price": 75000,
+      "image": "https://media.robertsspaceindustries.com/k6fla3wync6cr/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "128",
@@ -1009,15 +1134,17 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 21000
+      "price": 21000,
+      "image": "https://media.robertsspaceindustries.com/s4dhqqb1cug2k/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "330",
-      "name": "Hyūn",
+      "name": "Hy\u016bn",
       "manufacturer": "Gatac Manufacture",
       "focus": "Generalist",
       "status": "Flyable",
-      "price": 22000
+      "price": 22000,
+      "image": "https://media.robertsspaceindustries.com/kq97jchfje92f/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "28",
@@ -1025,7 +1152,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Frigate",
       "status": "Flyable",
-      "price": 190000
+      "price": 190000,
+      "image": "https://media.robertsspaceindustries.com/yfj9hnf0hrali/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "280",
@@ -1033,7 +1161,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Light Freight",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/3vk6dnvwcm0rk/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "274",
@@ -1041,7 +1170,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Heavy Freight",
       "status": "Flyable",
-      "price": 60000
+      "price": 60000,
+      "image": "https://media.robertsspaceindustries.com/g948zfjuiznu4/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "275",
@@ -1049,7 +1179,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Heavy Dropship",
       "status": "Flyable",
-      "price": 65000
+      "price": 65000,
+      "image": "https://media.robertsspaceindustries.com/llaw71tcvmgmy/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "35",
@@ -1057,7 +1188,8 @@
       "manufacturer": "Aopoa",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/zd5doe8h0xemz/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "302",
@@ -1065,7 +1197,8 @@
       "manufacturer": "Kruger Intergalactic",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 10000
+      "price": 10000,
+      "image": "https://media.robertsspaceindustries.com/eq3u8zmal8k32/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "305",
@@ -1073,7 +1206,8 @@
       "manufacturer": "Kruger Intergalactic",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 12000
+      "price": 12000,
+      "image": "https://media.robertsspaceindustries.com/dc1sfdhjkdhgr/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "232",
@@ -1081,7 +1215,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Boarding",
       "status": "Concept",
-      "price": 12000
+      "price": 12000,
+      "image": "https://media.robertsspaceindustries.com/qxgdodjdhuvsr/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "224",
@@ -1089,7 +1224,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Light Carrier",
       "status": "Flyable",
-      "price": 60000
+      "price": 60000,
+      "image": "https://media.robertsspaceindustries.com/lyrq3kgz50tfc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "245",
@@ -1097,7 +1233,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Luxury Transport / Explorer",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/m6ikrk16sokre/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "163",
@@ -1105,7 +1242,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Military Transport",
       "status": "Flyable",
-      "price": 52000
+      "price": 52000,
+      "image": "https://media.robertsspaceindustries.com/3s79isis6qti3/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "22",
@@ -1113,7 +1251,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 10000
+      "price": 10000,
+      "image": "https://media.robertsspaceindustries.com/l7p21pakfkth2/product_thumb_medium_and_small.png"
     },
     {
       "id": "331",
@@ -1121,7 +1260,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Light Fighter",
       "status": "Production",
-      "price": 11000
+      "price": 11000,
+      "image": "https://media.robertsspaceindustries.com/bal39iwib2rzn/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "315",
@@ -1129,7 +1269,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 30000
+      "price": 30000,
+      "image": "https://media.robertsspaceindustries.com/nledgsyyzmjov/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "189",
@@ -1137,7 +1278,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Interdictor",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/ohk97bvmweor0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "329",
@@ -1145,7 +1287,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/zzdts6fpnwojx/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "306",
@@ -1153,7 +1296,8 @@
       "manufacturer": "Greycat Industrial",
       "focus": "Anti-Air",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/td5w87d85m3j7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "36",
@@ -1161,7 +1305,8 @@
       "manufacturer": "Banu",
       "focus": "Heavy Freight",
       "status": "Concept",
-      "price": 65000
+      "price": 65000,
+      "image": "https://media.robertsspaceindustries.com/gmtme5pca7eis/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "168",
@@ -1169,7 +1314,8 @@
       "manufacturer": "Crusader Industries",
       "focus": "Medium Cargo / Medium Data",
       "status": "Flyable",
-      "price": 26000
+      "price": 26000,
+      "image": "https://media.robertsspaceindustries.com/219rro1mjtov6/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "301",
@@ -1177,7 +1323,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 26000
+      "price": 26000,
+      "image": "https://media.robertsspaceindustries.com/y0r5156e7qcf7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "201",
@@ -1185,7 +1332,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Prospecting / Mining",
       "status": "Flyable",
-      "price": 31500
+      "price": 31500,
+      "image": "https://media.robertsspaceindustries.com/wgai60tvwa3vs/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "311",
@@ -1193,7 +1341,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Medium Salvage",
       "status": "Flyable",
-      "price": 31500
+      "price": 31500,
+      "image": "https://media.robertsspaceindustries.com/e6qe6d6cyguo3/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "114",
@@ -1201,7 +1350,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Light Freight",
       "status": "Flyable",
-      "price": 3500
+      "price": 3500,
+      "image": null
     },
     {
       "id": "113",
@@ -1209,7 +1359,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Passenger",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": null
     },
     {
       "id": "268",
@@ -1217,7 +1368,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Cargo Loader",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/yld5zspxuczza/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "297",
@@ -1225,7 +1377,8 @@
       "manufacturer": "Greycat Industrial",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/mbsnp3745enyi/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "231",
@@ -1233,7 +1386,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Transport",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/kl5rmiujift5l/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "65",
@@ -1241,7 +1395,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Cargo",
       "status": "Flyable",
-      "price": 3000
+      "price": 3000,
+      "image": "https://media.robertsspaceindustries.com/g0lupo5x3wp8u/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "172",
@@ -1249,7 +1404,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Starter / Light Freight",
       "status": "Flyable",
-      "price": 3000
+      "price": 3000,
+      "image": "https://media.robertsspaceindustries.com/iohmvf24h4rsz/product_thumb_medium_and_small.png"
     },
     {
       "id": "66",
@@ -1257,7 +1413,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Pathfinder",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/h5us6lo3z1iwb/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "69",
@@ -1265,7 +1422,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/7gb75f5yivup7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "67",
@@ -1273,7 +1431,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/0awy4emw400yy/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "186",
@@ -1281,7 +1440,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Minelayer",
       "status": "Concept",
-      "price": 72500
+      "price": 72500,
+      "image": "https://media.robertsspaceindustries.com/c6t6mr400hgx6/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "187",
@@ -1289,7 +1449,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Minelayer",
       "status": "Concept",
-      "price": 72500
+      "price": 72500,
+      "image": "https://media.robertsspaceindustries.com/mp9p2pzrvdxw9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "216",
@@ -1297,7 +1458,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Starter",
       "status": "Flyable",
-      "price": 8000
+      "price": 8000,
+      "image": "https://media.robertsspaceindustries.com/inqdpb67v815c/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "154",
@@ -1305,7 +1467,8 @@
       "manufacturer": "Tumbril",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 12000
+      "price": 12000,
+      "image": "https://media.robertsspaceindustries.com/698j1tw6sqq4t/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "131",
@@ -1313,7 +1476,8 @@
       "manufacturer": "Aopoa",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/945jxtrweugj1/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "132",
@@ -1321,7 +1485,8 @@
       "manufacturer": "Aopoa",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/wluwxxxf8vyel/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "227",
@@ -1329,7 +1494,8 @@
       "manufacturer": "MISC",
       "focus": "Expedition",
       "status": "Concept",
-      "price": 70000
+      "price": 70000,
+      "image": "https://media.robertsspaceindustries.com/xpz8d5rv7fl2n/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "71",
@@ -1337,7 +1503,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Heavy Mining",
       "status": "Concept",
-      "price": 65000
+      "price": 65000,
+      "image": "https://media.robertsspaceindustries.com/b3nwvt5ye3zj0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "92",
@@ -1345,7 +1512,8 @@
       "manufacturer": "Kruger Intergalactic",
       "focus": "Snub Fighter",
       "status": "Flyable",
-      "price": 2500
+      "price": 2500,
+      "image": "https://media.robertsspaceindustries.com/dpsn2y1j9wy6w/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "104",
@@ -1353,7 +1521,8 @@
       "manufacturer": "Kruger Intergalactic",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 3500
+      "price": 3500,
+      "image": "https://media.robertsspaceindustries.com/8p4kt5rzv0t39/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "207",
@@ -1361,7 +1530,8 @@
       "manufacturer": "Kruger Intergalactic",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/mib6i79az3zcr/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "282",
@@ -1369,7 +1539,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Gunship",
       "status": "Flyable",
-      "price": 35000
+      "price": 35000,
+      "image": "https://media.robertsspaceindustries.com/5hz1jf9dkrfhc/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "217",
@@ -1377,7 +1548,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Heavy Gunship",
       "status": "Flyable",
-      "price": 80000
+      "price": 80000,
+      "image": "https://media.robertsspaceindustries.com/1zli0ngsh3vk7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "149",
@@ -1385,7 +1557,8 @@
       "manufacturer": "Consolidated Outland",
       "focus": "Heavy Construction",
       "status": "Concept",
-      "price": 92500
+      "price": 92500,
+      "image": "https://media.robertsspaceindustries.com/vtodzxlks918l/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "318",
@@ -1393,7 +1566,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Snub Fighter",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/9jazkmawt8ggi/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "116",
@@ -1401,7 +1575,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Corvette",
       "status": "Flyable",
-      "price": 97500
+      "price": 97500,
+      "image": "https://media.robertsspaceindustries.com/oe0wikh6g3ltm/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "109",
@@ -1409,7 +1584,8 @@
       "manufacturer": "MISC",
       "focus": "Prospecting / Mining",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/7rfmcpg9qcpmm/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "117",
@@ -1417,7 +1593,8 @@
       "manufacturer": "Esperia",
       "focus": "Dropship",
       "status": "Flyable",
-      "price": 44000
+      "price": 44000,
+      "image": "https://media.robertsspaceindustries.com/iaps0ps9oo83s/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "300",
@@ -1425,7 +1602,8 @@
       "manufacturer": "Esperia",
       "focus": "Cargo",
       "status": "Flyable",
-      "price": 30000
+      "price": 30000,
+      "image": "https://media.robertsspaceindustries.com/ixg2xt4sauv1x/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "271",
@@ -1433,7 +1611,8 @@
       "manufacturer": "Mirai",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 3000
+      "price": 3000,
+      "image": "https://media.robertsspaceindustries.com/undl2onw5a826/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "272",
@@ -1441,7 +1620,8 @@
       "manufacturer": "Mirai",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 3000
+      "price": 3000,
+      "image": "https://media.robertsspaceindustries.com/4a24kqwjx1x4a/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "226",
@@ -1449,7 +1629,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 19000
+      "price": 19000,
+      "image": "https://media.robertsspaceindustries.com/x4b15hx3vui08/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "222",
@@ -1457,7 +1638,8 @@
       "manufacturer": "Gatac Manufacture",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 40000
+      "price": 40000,
+      "image": "https://media.robertsspaceindustries.com/3hlrf4bj6k5r7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "182",
@@ -1465,7 +1647,8 @@
       "manufacturer": "Tumbril",
       "focus": "Touring",
       "status": "Concept",
-      "price": 3500
+      "price": 3500,
+      "image": "https://media.robertsspaceindustries.com/1pe4mpq4m650v/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "180",
@@ -1473,7 +1656,8 @@
       "manufacturer": "Tumbril",
       "focus": "Racing",
       "status": "Concept",
-      "price": 3500
+      "price": 3500,
+      "image": "https://media.robertsspaceindustries.com/86p4ac1l3rmra/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "181",
@@ -1481,7 +1665,8 @@
       "manufacturer": "Tumbril",
       "focus": "Combat",
       "status": "Concept",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/eehhr9ql9y04w/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "126",
@@ -1489,7 +1674,8 @@
       "manufacturer": "Mirai",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 14500
+      "price": 14500,
+      "image": "https://media.robertsspaceindustries.com/ryf59d1orpnzh/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "157",
@@ -1497,7 +1683,8 @@
       "manufacturer": "Mirai",
       "focus": "Stealth",
       "status": "Flyable",
-      "price": 15500
+      "price": 15500,
+      "image": "https://media.robertsspaceindustries.com/7ryipnsxv61xe/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "158",
@@ -1505,7 +1692,8 @@
       "manufacturer": "Mirai",
       "focus": "Luxury",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/k8vf8c6y16gcp/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "51",
@@ -1513,7 +1701,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Heavy Salvage",
       "status": "Flyable",
-      "price": 40000
+      "price": 40000,
+      "image": "https://media.robertsspaceindustries.com/6hwlvqlaqgvs4/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "59",
@@ -1521,7 +1710,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Gunship",
       "status": "Flyable",
-      "price": 33000
+      "price": 33000,
+      "image": "https://media.robertsspaceindustries.com/fi748d6hqv9jj/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "90",
@@ -1529,7 +1719,8 @@
       "manufacturer": "MISC",
       "focus": "Starter / Light Freight",
       "status": "Flyable",
-      "price": 6500
+      "price": 6500,
+      "image": "https://media.robertsspaceindustries.com/0ofjqpjk23gqz/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "105",
@@ -1537,7 +1728,8 @@
       "manufacturer": "MISC",
       "focus": "Reporting",
       "status": "Flyable",
-      "price": 9500
+      "price": 9500,
+      "image": "https://media.robertsspaceindustries.com/4f25lfzd4vaqr/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "106",
@@ -1545,7 +1737,8 @@
       "manufacturer": "MISC",
       "focus": "Light Science",
       "status": "Flyable",
-      "price": 8500
+      "price": 8500,
+      "image": "https://media.robertsspaceindustries.com/dhvoh5wvqe5wi/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "107",
@@ -1553,7 +1746,8 @@
       "manufacturer": "MISC",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 7500
+      "price": 7500,
+      "image": "https://media.robertsspaceindustries.com/z0qh46jnljtuf/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "99",
@@ -1561,7 +1755,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Modular Gunship",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/iebuyqgm1pca4/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "214",
@@ -1569,7 +1764,8 @@
       "manufacturer": "Greycat Industrial",
       "focus": "Mining",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/kuw6hsllahest/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "219",
@@ -1577,7 +1773,8 @@
       "manufacturer": "Greycat Industrial",
       "focus": "Mining",
       "status": "Flyable",
-      "price": 7500
+      "price": 7500,
+      "image": "https://media.robertsspaceindustries.com/9ozbp8j2455mw/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "322",
@@ -1585,7 +1782,8 @@
       "manufacturer": "Kruger Intergalactic",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/0qo64m8r93b1h/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "98",
@@ -1593,7 +1791,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Stealth Fighter",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/5ahkbuex0r8wm/product_thumb_medium_and_small.jpeg"
     },
     {
       "id": "120",
@@ -1601,7 +1800,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 18500
+      "price": 18500,
+      "image": "https://media.robertsspaceindustries.com/6uravr46xw6qf/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "267",
@@ -1609,7 +1809,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 18500
+      "price": 18500,
+      "image": "https://media.robertsspaceindustries.com/jf3l706gczrz9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "276",
@@ -1617,7 +1818,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 18500
+      "price": 18500,
+      "image": "https://media.robertsspaceindustries.com/9hyc1w8drlprn/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "328",
@@ -1625,7 +1827,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 18500
+      "price": 18500,
+      "image": "https://media.robertsspaceindustries.com/vov32apljj84y/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "307",
@@ -1633,15 +1836,17 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Light Salvage",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/7u3ybzv7nbyg9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "174",
-      "name": "San'tok.yāi",
+      "name": "San'tok.y\u0101i",
       "manufacturer": "Aopoa",
       "focus": "Medium Fighter",
       "status": "Flyable",
-      "price": 24000
+      "price": 24000,
+      "image": "https://media.robertsspaceindustries.com/4s0zrs2svm1n9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "221",
@@ -1649,7 +1854,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 24000
+      "price": 24000,
+      "image": "https://media.robertsspaceindustries.com/7u4jmdb7ev4h7/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "243",
@@ -1657,7 +1863,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 23000
+      "price": 23000,
+      "image": "https://media.robertsspaceindustries.com/ib2pmees0vrq3/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "304",
@@ -1665,7 +1872,8 @@
       "manufacturer": "Grey's Market",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 15000
+      "price": 15000,
+      "image": "https://media.robertsspaceindustries.com/wzn84c0qyz4ib/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "326",
@@ -1673,7 +1881,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Snub Fighter",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/0dze8wi31xxcj/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "225",
@@ -1681,7 +1890,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Transport",
       "status": "Flyable",
-      "price": 8000
+      "price": 8000,
+      "image": "https://media.robertsspaceindustries.com/edmbk733mir8t/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "176",
@@ -1689,7 +1899,8 @@
       "manufacturer": "Argo Astronautics",
       "focus": "Recovery",
       "status": "Flyable",
-      "price": 16500
+      "price": 16500,
+      "image": "https://media.robertsspaceindustries.com/zni3y3co999z9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "88",
@@ -1697,7 +1908,8 @@
       "manufacturer": "MISC",
       "focus": "Heavy Refueling",
       "status": "Flyable",
-      "price": 30000
+      "price": 30000,
+      "image": "https://media.robertsspaceindustries.com/wcxbs18v57gxv/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "89",
@@ -1705,7 +1917,8 @@
       "manufacturer": "MISC",
       "focus": "Heavy Refueling",
       "status": "Flyable",
-      "price": 34000
+      "price": 34000,
+      "image": "https://media.robertsspaceindustries.com/c6423etmvm52z/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "278",
@@ -1713,7 +1926,8 @@
       "manufacturer": "MISC",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 25000
+      "price": 25000,
+      "image": "https://media.robertsspaceindustries.com/c59t62rz5xud9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "279",
@@ -1721,7 +1935,8 @@
       "manufacturer": "MISC",
       "focus": "Patrol",
       "status": "Flyable",
-      "price": 37500
+      "price": 37500,
+      "image": "https://media.robertsspaceindustries.com/emx6dhzo9kbox/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "319",
@@ -1729,7 +1944,8 @@
       "manufacturer": "MISC",
       "focus": "Light Refueler",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/6cdv5u7nvigrn/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "303",
@@ -1737,7 +1953,8 @@
       "manufacturer": "Esperia",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 31500
+      "price": 31500,
+      "image": "https://media.robertsspaceindustries.com/90r0njd8ob87b/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "249",
@@ -1745,7 +1962,8 @@
       "manufacturer": "Tumbril",
       "focus": "Combat Support",
       "status": "Flyable",
-      "price": 9000
+      "price": 9000,
+      "image": "https://media.robertsspaceindustries.com/kwrokktl2sfx0/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "264",
@@ -1753,7 +1971,8 @@
       "manufacturer": "Tumbril",
       "focus": "Combat Support",
       "status": "Flyable",
-      "price": 10000
+      "price": 10000,
+      "image": "https://media.robertsspaceindustries.com/x42epibkm0264/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "240",
@@ -1761,7 +1980,8 @@
       "manufacturer": "Greycat Industrial",
       "focus": "Transport",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/ryfsd44qh96d9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "265",
@@ -1769,7 +1989,8 @@
       "manufacturer": "Gatac Manufacture",
       "focus": "Starter",
       "status": "Flyable",
-      "price": 7000
+      "price": 7000,
+      "image": "https://media.robertsspaceindustries.com/8xho65s0f1emp/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "211",
@@ -1777,7 +1998,8 @@
       "manufacturer": "Esperia",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 11500
+      "price": 11500,
+      "image": "https://media.robertsspaceindustries.com/5ldm3z0l75na6/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "212",
@@ -1785,7 +2007,8 @@
       "manufacturer": "Esperia",
       "focus": "Light Fighter",
       "status": "Flyable",
-      "price": 11500
+      "price": 11500,
+      "image": "https://media.robertsspaceindustries.com/tfej2rg70irt2/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "115",
@@ -1793,7 +2016,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Pathfinder",
       "status": "Flyable",
-      "price": 22000
+      "price": 22000,
+      "image": "https://media.robertsspaceindustries.com/c59bnvpymcqr9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "283",
@@ -1801,7 +2025,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Medical",
       "status": "Flyable",
-      "price": 22000
+      "price": 22000,
+      "image": "https://media.robertsspaceindustries.com/hj0gxtjk6wd4h/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "316",
@@ -1809,7 +2034,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Heavy Gunship",
       "status": "Flyable",
-      "price": 77500
+      "price": 77500,
+      "image": "https://media.robertsspaceindustries.com/yqgidk6parmtz/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "320",
@@ -1817,7 +2043,8 @@
       "manufacturer": "Gatac Manufacture",
       "focus": "Snub Carrier",
       "status": "Flyable",
-      "price": 42500
+      "price": 42500,
+      "image": "https://media.robertsspaceindustries.com/fojrwsximct23/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "139",
@@ -1825,7 +2052,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Exploration",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/22yuqerzgide5/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "179",
@@ -1833,7 +2061,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Exploration",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/g62q7c3956cu1/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "273",
@@ -1841,7 +2070,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Ambulance",
       "status": "Flyable",
-      "price": 6000
+      "price": 6000,
+      "image": "https://media.robertsspaceindustries.com/opl9wsa1a3tvu/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "314",
@@ -1849,7 +2079,8 @@
       "manufacturer": "Greycat Industrial",
       "focus": "Transporter",
       "status": "Flyable",
-      "price": 4000
+      "price": 4000,
+      "image": "https://media.robertsspaceindustries.com/szj2zc8m5hair/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "169",
@@ -1857,7 +2088,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Dropship",
       "status": "Flyable",
-      "price": 37500
+      "price": 37500,
+      "image": "https://media.robertsspaceindustries.com/yjh17ca5zprfr/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "171",
@@ -1865,7 +2097,8 @@
       "manufacturer": "Anvil Aerospace",
       "focus": "Dropship",
       "status": "Flyable",
-      "price": 37500
+      "price": 37500,
+      "image": "https://media.robertsspaceindustries.com/c67fpurhnm5jz/product_thumb_medium_and_small.png"
     },
     {
       "id": "95",
@@ -1873,7 +2106,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Bomber",
       "status": "Flyable",
-      "price": 29000
+      "price": 29000,
+      "image": "https://media.robertsspaceindustries.com/enygi6572pnkl/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "127",
@@ -1881,7 +2115,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Dropship",
       "status": "Flyable",
-      "price": 24000
+      "price": 24000,
+      "image": "https://media.robertsspaceindustries.com/t0y17e7z9qq4o/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "96",
@@ -1889,7 +2124,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Interdiction",
       "status": "Flyable",
-      "price": 27500
+      "price": 27500,
+      "image": "https://media.robertsspaceindustries.com/u7jflg98ld4d9/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "75",
@@ -1897,7 +2133,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Heavy Fighter",
       "status": "Flyable",
-      "price": 26000
+      "price": 26000,
+      "image": "https://media.robertsspaceindustries.com/xd9clc660apc3/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "155",
@@ -1905,7 +2142,8 @@
       "manufacturer": "Aegis Dynamics",
       "focus": "Medium Repair / Medium Refuel",
       "status": "Concept",
-      "price": 20000
+      "price": 20000,
+      "image": "https://media.robertsspaceindustries.com/6q50bb3oy5q8b/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "165",
@@ -1913,7 +2151,8 @@
       "manufacturer": "Drake Interplanetary",
       "focus": "Light Salvage",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/ryxb5u7q09x06/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "143",
@@ -1921,7 +2160,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Touring",
       "status": "Flyable",
-      "price": 4500
+      "price": 4500,
+      "image": "https://media.robertsspaceindustries.com/dfby6tstm2ddk/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "147",
@@ -1929,7 +2169,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Combat",
       "status": "Flyable",
-      "price": 5500
+      "price": 5500,
+      "image": "https://media.robertsspaceindustries.com/8gw5uoifiylxq/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "145",
@@ -1937,7 +2178,8 @@
       "manufacturer": "Origin Jumpworks",
       "focus": "Racing",
       "status": "Flyable",
-      "price": 5000
+      "price": 5000,
+      "image": "https://media.robertsspaceindustries.com/cz8otyln1w1tp/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "257",
@@ -1945,7 +2187,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Medium Freight",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/bkvyglm2hgmzd/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "251",
@@ -1953,7 +2196,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Expedition",
       "status": "Flyable",
-      "price": 17500
+      "price": 17500,
+      "image": "https://media.robertsspaceindustries.com/dzqbjbxnpfjha/product_thumb_medium_and_small.jpg"
     },
     {
       "id": "256",
@@ -1961,7 +2205,8 @@
       "manufacturer": "Roberts Space Industries",
       "focus": "Interdiction",
       "status": "Concept",
-      "price": 19000
+      "price": 19000,
+      "image": "https://media.robertsspaceindustries.com/pj51owg973q4h/product_thumb_medium_and_small.jpg"
     }
   ],
   "warbonds": [

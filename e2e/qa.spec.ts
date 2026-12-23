@@ -539,6 +539,44 @@ test("saved chains can be searched, duplicated, copied, and deleted with confirm
   await expectClean(page, problems);
 });
 
+test("ship and CCU rows show destination thumbnails and fall back cleanly", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") problems.push(message.text());
+  });
+  page.on("pageerror", (error) => problems.push(error.message));
+  await page.locator("#hangar-json").fill(
+    JSON.stringify({
+      pledges: [
+        { id: "hull", ship: "Aurora Mk I MR", name: "Aurora", value: 3000 },
+        { id: "melted", ship: "300i", name: "300i buy-back", value: 6000, inBuyback: true },
+      ],
+      upgrades: [{ id: "up", from: "Aurora Mk I MR", to: "300i", paid: 1000 }],
+    }),
+  );
+  await page.getByRole("button", { name: "Import paste" }).click();
+  await openTab(page, "ships");
+  const shipThumb = page.locator("#view-ships .ship-row .ship-thumb").first();
+  await expect(shipThumb).toBeVisible();
+  await expect(page.locator("#view-ships .ship-row img").first()).toHaveAttribute("alt", "Aurora Mk I MR");
+  await page.locator("#ships-buyback-tab").click();
+  await expect(page.locator("#view-ships .ship-row img").first()).toHaveAttribute("alt", "300i");
+  await openTab(page, "ccus");
+  await expect(page.locator("#view-ccus .ccu-row img").first()).toHaveAttribute("alt", "300i");
+  await page.locator("#group-ccu-from").click();
+  await expect(page.locator("#view-ccus .ccu-row img").first()).toHaveAttribute("alt", "300i");
+
+  await page.route("https://*.robertsspaceindustries.com/**", (route) => route.abort());
+  await page.route("https://robertsspaceindustries.com/**", (route) => route.abort());
+  await page.reload();
+  await openTab(page, "ships");
+  await expect(page.locator("#view-ships .ship-thumb-fallback").first()).toBeVisible();
+  await expect(page.locator("#view-ships .ship-row img")).toHaveCount(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  expect(overflow, "horizontal overflow").toBe(true);
+  expect(problems.filter((text) => !/favicon|robertsspaceindustries|Failed to load resource|net::ERR/i.test(text))).toEqual([]);
+});
+
 test("each view stays inside a 390px phone layout", async ({ page }, info) => {
   const problems = watch(page);
   if (!isPhone(info)) return;

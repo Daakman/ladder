@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { dollarsToCents } from "../domain/money";
 import { rewardTooltip } from "../hangar/rewardKind";
 import { ccuValueLabel, pledgeValueLabel, savingsLabel, type HangarRow, type SortDirection, type SortKey } from "../hangar/hangarView";
+import { ShipThumb } from "./ShipThumb";
 
 function readCents(value: string): number | null {
   const amount = Number(value);
@@ -143,6 +144,7 @@ export function HangarList({
   return (
     <div className={`ledger ledger-${variant}`}>
       <div className="ledger-head">
+        <span className="ledger-thumb-gap" aria-hidden="true" />
         <button type="button" id={variant === "ships" ? "sort-ship-name" : "sort-name"} onClick={() => onSort?.("name")}>
           {nameHeader}
           {sortKey === "name" ? (sortDirection === "asc" ? " ↑" : " ↓") : ""}
@@ -161,6 +163,7 @@ export function HangarList({
           const edit = Boolean(editId && (row.ownedId ? onBuybackPrice : onShipPrice));
           return (
             <li key={row.id} className={variant === "ccus" ? "ccu-row" : "ship-row"}>
+              <ShipThumb name={row.thumbName ?? row.name} image={row.image} />
               <div className="ledger-name">
                 <strong>{row.name}</strong>
                 {note ? <small>{note}</small> : null}

@@ -6,6 +6,8 @@ export type Ship = {
   status: string | null;
   /** Standard pledge price in US cents. This is the ship's CCU value. */
   price: number;
+  /** RSI product thumbnail, or null when the catalog has no allowed image. */
+  image?: string | null;
 };
 
 export type WarbondEdition = {
