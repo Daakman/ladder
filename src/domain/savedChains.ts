@@ -60,6 +60,8 @@ export type SavedChain = {
   newMoney?: number;
   /** Hulls, owned CCUs, buy-backs, and new CCUs. Older saves omit this and the card uses spend. */
   totalCost?: number;
+  /** Straight CCU minus total cost. Older saves omit this. */
+  savings?: number;
   links: SavedLink[];
   draft: SavedDraft;
 };
@@ -176,4 +178,11 @@ export function renameSavedChain(chains: SavedChain[], id: string, name: string)
 
 export function deleteSavedChain(chains: SavedChain[], id: string): SavedChain[] {
   return chains.filter((chain) => chain.id !== id);
+}
+
+export function duplicateSavedChain(chains: SavedChain[], id: string, nextId: string, savedAt: string): SavedChain[] {
+  const found = chains.find((chain) => chain.id === id);
+  if (!found) return chains;
+  const copy: SavedChain = { ...found, id: nextId, name: `${found.name} copy`, savedAt };
+  return [copy, ...chains];
 }

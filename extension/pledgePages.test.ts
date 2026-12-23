@@ -394,6 +394,25 @@ describe("billing sync privacy", () => {
     expect(result.warnings.join(" ")).not.toMatch(/Avery|Evergreen|ORD-|PayPal|Visa/);
   });
 
+  it("keeps paging when a full billing page has no paid lines", async () => {
+    const calls: string[] = [];
+    const unpaid = `<li><div class="basic-infos"><span class="status-O"></span><span class="payment-red"></span></div><table class="billing-summary"><tr><td>Standalone Ships - Gladius</td><td>$90.00</td><td>1</td><td>$0.00</td><td>$90.00</td></tr></table></li>`;
+    const pageOne = `<ul class="orders-item">${Array.from({ length: 100 }, () => unpaid).join("")}</ul><a class="raquo btn" href="/en/account/billing?page=2&amp;pagesize=100"></a>`;
+    const pageTwo = `<ul class="orders-item"><li><div class="basic-infos"><span class="status-C"></span><span class="payment-green"></span><time datetime="2024-01-15"></time></div><table class="billing-summary"><tr><td>Standalone Ships - Gladius</td><td>$90.00</td><td>1</td><td>$0.00</td><td>$90.00</td></tr></table></li></ul>`;
+    const fetchPage: PageFetch = async (url) => {
+      calls.push(url);
+      const parsed = new URL(url);
+      if (parsed.pathname.endsWith("/billing")) return page(url, parsed.searchParams.get("page") === "1" ? pageOne : pageTwo);
+      if (parsed.pathname.endsWith("/buy-back-pledges") && parsed.searchParams.get("page") === "1") {
+        return page(url, `<ul class="pledges"><li><article class="pledge"><h1>Standalone Ship - Gladius</h1><dl><dt>Contained</dt><dd>Gladius</dd></dl></article></li></ul>`);
+      }
+      return page(url, `<ul class="list-items"></ul>`);
+    };
+    const result = await syncAllPledgePages(fetchPage, { delay: async () => undefined });
+    expect(calls.filter((url) => url.includes("/billing")).length).toBeGreaterThanOrEqual(2);
+    expect(result.buyback.pledges.find((item) => item.shipName === "Gladius")).toMatchObject({ value: 9000, priceNote: "Billing price" });
+  });
+
   it("skips billing when the reader turns it off", async () => {
     const calls: string[] = [];
     const fetchPage: PageFetch = async (url) => {

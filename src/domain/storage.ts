@@ -30,6 +30,8 @@ export type Persisted = {
   notices: string[];
   /** When true, a hangar sync also reads paid billing line items for buy-back prices. */
   includeBilling: boolean;
+  /** True after Clear hangar, so a cached extension snapshot is not imported again. */
+  hangarCleared: boolean;
 };
 
 export function emptyPersisted(): Persisted {
@@ -49,6 +51,7 @@ export function emptyPersisted(): Persisted {
     hangarSync: null,
     notices: [],
     includeBilling: true,
+    hangarCleared: false,
   };
 }
 
@@ -101,6 +104,7 @@ export function loadPersisted(): Persisted {
       hangarSync: isSyncRecord(parsed.hangarSync) ? parsed.hangarSync : null,
       notices: dropStaleNotices(Array.isArray(parsed.notices) ? parsed.notices.filter((item): item is string => typeof item === "string") : []),
       includeBilling: parsed.includeBilling !== false,
+      hangarCleared: parsed.hangarCleared === true,
     };
   } catch {
     return emptyPersisted();

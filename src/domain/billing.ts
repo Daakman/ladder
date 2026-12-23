@@ -218,9 +218,9 @@ export function billingHasNextPage(html: string, currentPage: number): boolean {
   return found;
 }
 
-/** Stop as soon as a page is empty, short of a full page, or has no later page. */
+/** Stop on an empty page, a short page, or a page with no later link. A full page of unpaid orders still continues. */
 export function billingShouldContinue(input: { priced: number; orderRows: number; pageSize: number; hasNext: boolean }): boolean {
-  if (input.priced <= 0 || input.orderRows <= 0) return false;
+  if (input.orderRows <= 0) return false;
   if (input.orderRows < input.pageSize) return false;
   return input.hasNext;
 }
@@ -305,6 +305,45 @@ export function applyBillingPrices<T extends Billable>(pledges: T[], lines: Bill
     if (!match) return pledge;
     const note = pledge.unknownHulls || pledge.multiShip ? "Pack · Billing price" : "Billing price";
     return { ...pledge, value: match.unitPaid, priceStatus: "known" as const, estimate: null, priceNote: note };
+  });
+}
+
+type BillableCcu = {
+  name: string;
+  fromShip: string;
+  toShip: string;
+  inBuyback: boolean;
+  value: number | null;
+  priceStatus?: string;
+  reclaimAt?: string | null;
+  priceNote?: string | null;
+  estimate?: number | null;
+  estimateLabel?: string | null;
+};
+
+function upgradeKeys(upgrade: BillableCcu): string[] {
+  const keys = [upgrade.name, `${upgrade.fromShip} to ${upgrade.toShip}`, `Upgrade - ${upgrade.fromShip} to ${upgrade.toShip}`];
+  return keys;
+}
+
+/** Copy a paid billing amount onto a buy-back CCU. The billing line itself is not attached. */
+export function applyBillingCcus<T extends BillableCcu>(upgrades: T[], lines: BillingLine[]): T[] {
+  return upgrades.map((upgrade) => {
+    if (!upgrade.inBuyback || upgrade.priceStatus === "known") return upgrade;
+    let match: BillingLine | null = null;
+    for (const key of upgradeKeys(upgrade)) {
+      match = matchBillingPrice(key, lines, upgrade.reclaimAt ?? null);
+      if (match) break;
+    }
+    if (!match) return upgrade;
+    return {
+      ...upgrade,
+      value: match.unitPaid,
+      priceStatus: "known" as const,
+      estimate: null,
+      estimateLabel: null,
+      priceNote: "Billing price",
+    };
   });
 }
 

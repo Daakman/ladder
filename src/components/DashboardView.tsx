@@ -41,7 +41,8 @@ export function DashboardView(props: {
   coverage: string | null;
   outdated: boolean;
   shown: number;
-  counts: { ships: number; ccus: number; buybacks: number };
+  counts: { activeShips: number; activeCcus: number; buybackShips: number; buybackCcus: number };
+  unappliedCcuPaid?: number;
   priceStatus: string;
   priceNote: string | null;
   includeBilling?: boolean;
@@ -118,19 +119,29 @@ export function DashboardView(props: {
       </p>
       <article className="hero-card">
         <div>
-          <span>Hangar value</span>
+          <span>Active ships melt value</span>
           <strong className="mono hero-total" id="pledge-value">
             {formatUsd(pledgeValueTotal(props.pledges))}
           </strong>
-          <small>
-            CCU value {formatUsd(ccuValue)}
+          <small id="hero-retail">
+            Current retail upgrade value {formatUsd(ccuValue)}
             {shipRows.some((row) => row.value !== null && row.ccuValue != null) ? ` · Savings ${formatUsd(knownSavings)}` : ""}
           </small>
+          <small id="hero-ccu-paid">Unapplied active CCUs paid {formatUsd(props.unappliedCcuPaid ?? 0)}</small>
         </div>
         <div className="hero-counts">
-          <span>Ships <strong className="mono">{props.counts.ships}</strong></span>
-          <span>CCUs <strong className="mono">{props.counts.ccus}</strong></span>
-          <span>Buy-backs <strong className="mono">{props.counts.buybacks}</strong></span>
+          <span>
+            Active ships <strong className="mono" id="count-active-ships">{props.counts.activeShips}</strong>
+          </span>
+          <span>
+            Active CCUs <strong className="mono" id="count-active-ccus">{props.counts.activeCcus}</strong>
+          </span>
+          <span>
+            Buy-back ships <strong className="mono" id="count-buyback-ships">{props.counts.buybackShips}</strong>
+          </span>
+          <span>
+            Buy-back CCUs <strong className="mono" id="count-buyback-ccus">{props.counts.buybackCcus}</strong>
+          </span>
         </div>
       </article>
       <div className="home-grid">

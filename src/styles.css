@@ -671,7 +671,14 @@ a.file { display: inline-block; text-decoration: none; }
   padding: 14px 16px;
   margin-top: 12px;
 }
-.saved-chain header h3 { margin-bottom: 0; }
+.saved-money { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.saved-money dt { color: var(--muted); font-size: 12px; }
+.saved-money dd { margin: 0; }
+.mini-ladder { margin: 4px 0 8px; }
+.saved-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 180px); gap: 12px; }
+.cost-secondary { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.hero-counts { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.segments button, .row-actions button, .saved-chain button, .check { min-height: 44px; }
 .saved-chain details { margin: 8px 0 12px; }
 .saved-chain summary { cursor: pointer; color: var(--muted); }
 
@@ -724,7 +731,7 @@ a.file { display: inline-block; text-decoration: none; }
   .nav-label-full { display: none; }
   .nav-label-short { display: block; text-align: center; }
   .workspace { padding: 16px 14px calc(148px + env(safe-area-inset-bottom)); }
-  .overview, .builder, .home-grid, .sync-bar, .hero-card { grid-template-columns: 1fr; }
+  .overview, .builder, .home-grid, .sync-bar, .hero-card, .saved-money, .saved-tools { grid-template-columns: 1fr; }
   .sync-bar, .hero-card { flex-direction: column; align-items: flex-start; }
   .hero-total { font-size: 32px; }
   .stat.wide { grid-column: auto; }

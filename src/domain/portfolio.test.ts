@@ -90,6 +90,16 @@ describe("portfolio suggestions", () => {
     expect(result.chains.map((chain) => chain.targetId)).toContain("B");
   });
 
+  it("does not suggest a hull-limited ship such as Idris-P", () => {
+    const limited = [...ships, ship("Idris-P", 190000)];
+    const result = suggestNextChains({
+      ships: limited,
+      pledges: [pledge("hull", "A")],
+      owned: [ownedCcu("ab", "A", "B"), ownedCcu("bi", "B", "Idris-P", 1000)],
+    });
+    expect(result.chains.some((chain) => chain.targetName === "Idris-P")).toBe(false);
+  });
+
   it("stays empty when the hangar has no owned CCU to apply", () => {
     expect(suggestNextChains({ ships, pledges: [pledge("hull", "A")], owned: [] })).toEqual({ ownedSavings: 0, chains: [] });
   });

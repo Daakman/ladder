@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dollarsToCents } from "../domain/money";
 import { rewardTooltip } from "../hangar/rewardKind";
 import { ccuValueLabel, pledgeValueLabel, savingsLabel, type HangarRow, type SortDirection, type SortKey } from "../hangar/hangarView";
@@ -20,9 +20,31 @@ function PriceEditor({
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(cents === null ? "" : (cents / 100).toString());
+  const closed = useRef(false);
+  function commit(nextText: string) {
+    if (closed.current) return;
+    closed.current = true;
+    const trimmed = nextText.trim();
+    if (!trimmed) {
+      onCommit(null);
+      setOpen(false);
+      return;
+    }
+    const next = readCents(trimmed);
+    if (next !== null) onCommit(next);
+    setOpen(false);
+  }
   if (!open) {
     return (
-      <button type="button" className="ghost price-edit" id={`edit-price-${id}`} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="ghost price-edit"
+        id={`edit-price-${id}`}
+        onClick={() => {
+          closed.current = false;
+          setOpen(true);
+        }}
+      >
         Edit
       </button>
     );
@@ -37,19 +59,29 @@ function PriceEditor({
         placeholder="Enter price"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        onBlur={() => {
-          const trimmed = text.trim();
-          if (!trimmed) {
-            onCommit(null);
-            setOpen(false);
-            return;
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commit(text);
           }
-          const next = readCents(trimmed);
-          if (next !== null) onCommit(next);
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closed.current = true;
+            setOpen(false);
+          }
+        }}
+        onBlur={() => commit(text)}
+      />
+      <button
+        type="button"
+        className="ghost price-edit"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          closed.current = true;
+          onCommit(null);
           setOpen(false);
         }}
-      />
-      <button type="button" className="ghost price-edit" onClick={() => { onCommit(null); setOpen(false); }}>
+      >
         Retail estimate
       </button>
     </span>

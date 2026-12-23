@@ -130,9 +130,10 @@ export function hangarRows(
     const tags = rowTags(item);
     if (priceShifted || to.price < from.price) tags.push("Price shifted");
     const ccuValue = to.price - from.price;
+    const billing = item.priceNote === "Billing price";
     const userEntered = !item.unpriced && item.estimated !== true;
-    const showEstimate = item.inBuyback && !userEntered && useRetailEstimates && (item.estimated === true || item.paid === 0);
-    const rawPledge = userEntered ? item.paid : showEstimate ? (item.estimated ? item.paid : gap) : item.inBuyback ? null : item.unpriced ? null : item.paid;
+    const showEstimate = item.inBuyback && !billing && !userEntered && useRetailEstimates && (item.estimated === true || item.paid === 0);
+    const rawPledge = billing || userEntered ? item.paid : showEstimate ? (item.estimated ? item.paid : gap) : item.inBuyback ? null : item.unpriced ? null : item.paid;
     const pledgeValue = rawPledge === null ? null : Math.max(0, rawPledge);
     rows.push({
       id: `ccu-${item.id}`,
@@ -145,6 +146,7 @@ export function hangarRows(
       savings: savingsPercent(pledgeValue, ccuValue),
       estimated: showEstimate,
       ownedId: item.inBuyback ? item.id : undefined,
+      priceNote: billing ? "Billing price" : null,
       tags,
       buyback: item.inBuyback,
       warbond: item.warbond === true,

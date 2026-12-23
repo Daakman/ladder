@@ -8,7 +8,8 @@ import { matchShip } from "./shipMatch";
 import { emptyPersisted, loadPersisted, savePersisted } from "./storage";
 import { importHangar } from "./transfer";
 import type { HangarPledge } from "./types";
-import { applyBillingPrices, billingShouldContinue, dropStaleNotices, looseBillingKey, matchBillingPrice, parseBillingHtml, refreshSavedBuybacks, type BillingLine } from "./billing";
+import { applyBillingCcus, applyBillingPrices, billingShouldContinue, dropStaleNotices, looseBillingKey, matchBillingPrice, parseBillingHtml, refreshSavedBuybacks, type BillingLine } from "./billing";
+import { hangarRows } from "../hangar/hangarView";
 
 const SECRETS = [
   "Avery Quinn",
@@ -259,6 +260,42 @@ describe("billing history prices", () => {
     expect(matchBillingPrice("Standalone Ship - Gladius", [ambiguous[0]!], null)?.unitPaid).toBe(9000);
   });
 
+  it("prices a buy-back CCU from billing and keeps savings as CCU value minus paid", () => {
+    const lines: BillingLine[] = [{ title: "Ship Upgrades - Aurora Mk I MR to 300i", unitPaid: 1500, orderedAt: "2024-01-15" }];
+    const upgrades = applyBillingCcus(
+      [
+        {
+          id: "up",
+          name: "Upgrade - Aurora Mk I MR to 300i",
+          fromShip: "Aurora Mk I MR",
+          toShip: "300i",
+          fromShipId: null,
+          toShipId: null,
+          value: null,
+          priceStatus: "unknown" as const,
+          buybackEligible: true,
+          inBuyback: true,
+          insurance: null,
+          giftable: false,
+          warbond: false,
+          reclaimAt: "2024-03-02",
+        },
+      ],
+      lines,
+    );
+    expect(upgrades[0]).toMatchObject({ value: 1500, priceStatus: "known", priceNote: "Billing price" });
+    const imported = importHangar({ pledges: [], upgrades }, bundledCatalog.ships);
+    expect(imported.owned[0]).toMatchObject({ paid: 1500, estimated: false, priceNote: "Billing price" });
+    const row = hangarRows([], imported.owned, bundledCatalog.ships, { useRetailEstimates: true }).find((item) => item.kind === "ccu");
+    const from = bundledCatalog.ships.find((ship) => ship.name === "Aurora Mk I MR");
+    const to = bundledCatalog.ships.find((ship) => ship.name === "300i");
+    expect(row?.value).toBe(1500);
+    expect(row?.priceNote).toBe("Billing price");
+    expect(row?.estimated).toBe(false);
+    expect((row?.ccuValue ?? 0) - (row?.value ?? 0)).toBe((to?.price ?? 0) - (from?.price ?? 0) - 1500);
+    absent(imported);
+  });
+
   it("prices special-edition hulls from the catalog or the public retail table", () => {
     const names = [
       "Constellation Phoenix Emerald",
@@ -280,7 +317,8 @@ describe("billing history prices", () => {
       expect(price, name).toBeGreaterThan(0);
     }
     expect(bundledCatalog.ships.find((ship) => ship.name === "MPUV Tractor")?.price).toBe(4000);
-    expect(billingShouldContinue({ priced: 0, orderRows: 1, pageSize: 100, hasNext: true })).toBe(false);
+    expect(billingShouldContinue({ priced: 0, orderRows: 0, pageSize: 100, hasNext: true })).toBe(false);
+    expect(billingShouldContinue({ priced: 0, orderRows: 100, pageSize: 100, hasNext: true })).toBe(true);
     expect(billingShouldContinue({ priced: 6, orderRows: 6, pageSize: 100, hasNext: true })).toBe(false);
     expect(billingShouldContinue({ priced: 100, orderRows: 100, pageSize: 100, hasNext: false })).toBe(false);
     expect(billingShouldContinue({ priced: 100, orderRows: 100, pageSize: 100, hasNext: true })).toBe(true);

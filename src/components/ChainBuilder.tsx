@@ -186,9 +186,9 @@ export function ChainBuilder(
       <div className="builder-sticky">
         <strong className="mono">
           {props.planMode === "joint" && props.joint
-            ? formatUsd(props.ownedAsZero ? props.joint.newMoney : props.joint.totalCost)
+            ? formatUsd(props.joint.totalCost)
             : props.plan.best
-              ? formatUsd(props.ownedAsZero ? props.plan.best.newMoney : props.plan.best.totalCost)
+              ? formatUsd(props.plan.best.totalCost)
               : "—"}
         </strong>
         <a href={props.planMode === "joint" ? "#fleet-panel" : "#chain-panel"}>View chain</a>

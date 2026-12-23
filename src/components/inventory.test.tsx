@@ -41,20 +41,21 @@ describe("active hangar filters", () => {
     host.remove();
   });
 
-  it("opens Ships on active hulls and counts buy-backs on the toggle", () => {
+  it("opens Ships on every active hull and keeps buy-backs on their own tab", () => {
     act(() => {
       root.render(<ShipsView ships={ships} pledges={pledges} owned={owned} />);
     });
-    const toggle = host.querySelector<HTMLButtonElement>("#toggle-buyback-ships");
-    expect(toggle?.getAttribute("aria-pressed")).toBe("false");
-    expect(toggle?.textContent).toBe("Include buy-backs (2)");
+    const buybackTab = host.querySelector<HTMLButtonElement>("#ships-buyback-tab");
+    expect(host.querySelector("#ships-active-tab")?.getAttribute("aria-selected")).toBe("true");
+    expect(buybackTab?.textContent).toBe("Buy-back ships (2)");
     expect(host.querySelector("#view-ships")?.textContent).toContain("Aurora");
     expect(host.querySelector("#view-ships")?.textContent).toContain("Avenger Titan");
     expect(host.querySelector("#view-ships")?.textContent).not.toContain("Corsair");
-    act(() => toggle?.click());
-    expect(toggle?.getAttribute("aria-pressed")).toBe("true");
+    act(() => buybackTab?.click());
+    expect(buybackTab?.getAttribute("aria-selected")).toBe("true");
     expect(host.querySelector("#view-ships")?.textContent).toContain("Corsair");
     expect(host.querySelector("#view-ships")?.textContent).toContain("RAFT");
+    expect(host.querySelector("#view-ships")?.textContent).not.toContain("Aurora");
   });
 
   it("opens CCUs on active upgrades and shows pledge, CCU value, and savings", () => {
@@ -64,8 +65,6 @@ describe("active hangar filters", () => {
           ships={ships}
           pledges={pledges}
           owned={owned}
-          useStoreEstimates={false}
-          onUseStoreEstimates={() => undefined}
           onBuybackPrice={() => undefined}
           onAddOwned={() => undefined}
           onDeleteOwned={() => undefined}
@@ -90,7 +89,7 @@ describe("active hangar filters", () => {
     const names = [...host.querySelectorAll(".ccu-row strong")].map((node) => node.textContent);
     expect(names[0]).toBe("Aurora → Avenger Titan");
     act(() => toggle?.click());
-    expect(host.querySelector("#view-ccus")?.textContent).toContain("Unknown");
+    expect(host.querySelector("#view-ccus")?.textContent).toContain("Store estimate");
     act(() => {
       host.querySelector<HTMLButtonElement>("#edit-price-blank")?.click();
     });

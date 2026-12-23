@@ -52,6 +52,8 @@ export type OwnedCcu = {
   estimate?: number | null;
   warbond?: boolean;
   giftable?: boolean;
+  /** "Billing price" when a paid order supplied this buy-back CCU. */
+  priceNote?: string | null;
 };
 
 /** An upgrade RSI already applied inside a pack, when the hangar page lists it. */

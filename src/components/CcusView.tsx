@@ -8,8 +8,6 @@ export function CcusView(props: {
   ships: Ship[];
   pledges: HangarPledge[];
   owned: OwnedCcu[];
-  useStoreEstimates: boolean;
-  onUseStoreEstimates: (value: boolean) => void;
   onBuybackPrice: (id: string, cents: number | null) => void;
   /** Older saves may still hold a hand-entered CCU. The CCUs tab no longer creates one. */
   onAddOwned?: (item: OwnedCcu) => void;
@@ -23,8 +21,8 @@ export function CcusView(props: {
   const [sortKey, setSortKey] = useState<SortKey>("name");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const rows = useMemo(
-    () => hangarRows(props.pledges, props.owned, props.ships, { useRetailEstimates: props.useStoreEstimates }),
-    [props.pledges, props.owned, props.ships, props.useStoreEstimates],
+    () => hangarRows(props.pledges, props.owned, props.ships, { useRetailEstimates: true }),
+    [props.pledges, props.owned, props.ships],
   );
   const ccuRows = rows.filter((row) => row.kind === "ccu");
   const buybackCount = countCcuBuybacks(rows);
@@ -89,16 +87,9 @@ export function CcusView(props: {
           Group by from
         </button>
       </div>
-      <label className="check">
-        <input
-          id="use-store-estimates"
-          type="checkbox"
-          checked={props.useStoreEstimates}
-          onChange={(event) => props.onUseStoreEstimates(event.target.checked)}
-        />
-        Use retail estimates for buy-back CCUs
-      </label>
-      <p className="hint" id="ccu-buyback-note">Melted CCUs buy back at the current retail price difference.</p>
+      <p className="hint" id="ccu-buyback-note">
+        A billing price is the amount paid for that buy-back CCU. Otherwise the row uses the current retail price difference, tagged Store estimate. Edit replaces either price.
+      </p>
       <label className="stack" htmlFor="ccu-search">
         Search
         <input id="ccu-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="From or to ship" />

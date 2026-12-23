@@ -343,6 +343,7 @@ export function importHangar(hangar: ParsedHangar, ships: Ship[]): ImportResult 
       unpriced,
       warbond: upgrade.warbond,
       giftable: upgrade.giftable,
+      priceNote: upgrade.priceNote ?? null,
     });
   }
 

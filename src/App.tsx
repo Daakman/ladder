@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useChainPlan } from "./app/useChainPlan";
 import { useHangarSync } from "./app/useHangarSync";
 import { usePriceCatalog } from "./app/usePriceCatalog";
@@ -15,6 +15,7 @@ import { suggestNextChains } from "./domain/portfolio";
 import { referenceStandalonePrice } from "./domain/referencePrices";
 import { dropStaleNotices, refreshSavedBuybacks } from "./domain/billing";
 import { loadPersisted, savePersisted, type Persisted } from "./domain/storage";
+import { clearExtensionHangar } from "./hangar/syncClient";
 import { hangarRows } from "./hangar/hangarView";
 import { importHangar, isLadderExport, parseTransfer } from "./domain/transfer";
 import type { CustomOffer, OwnedCcu } from "./domain/types";
@@ -27,8 +28,11 @@ export function App() {
   const [owned, setOwned] = useState<OwnedCcu[]>(saved.owned);
   const [pledges, setPledges] = useState(saved.pledges);
   const [useBuybacks, setUseBuybacks] = useState(saved.useBuybacks);
-  const [useStoreEstimates, setUseStoreEstimates] = useState(saved.useStoreEstimates);
+  const [useStoreEstimates] = useState(saved.useStoreEstimates);
   const [includeBilling, setIncludeBilling] = useState(saved.includeBilling);
+  const [hangarCleared, setHangarCleared] = useState(saved.hangarCleared);
+  const hangarClearedRef = useRef(hangarCleared);
+  hangarClearedRef.current = hangarCleared;
   const [ownedAsZero, setOwnedAsZero] = useState(saved.ownedAsZero);
   const [optimizePledge, setOptimizePledge] = useState(saved.optimizePledge);
   const [startId, setStartId] = useState<string | null>(saved.startId);
@@ -40,6 +44,7 @@ export function App() {
   const [startNotice, setStartNotice] = useState<string | null>(null);
 
   function takeImportedHangar(snapshot: unknown, ships: Parameters<typeof importHangar>[1]) {
+    if (hangarClearedRef.current) return;
     if (!isLadderExport(snapshot) || (snapshot.pledges.length === 0 && snapshot.upgrades.length === 0)) return;
     const imported = importHangar({ pledges: snapshot.pledges, upgrades: snapshot.upgrades }, ships);
     setPledges(imported.pledges);
@@ -53,6 +58,7 @@ export function App() {
   const initialSync: SyncPhase = saved.hangarSync ? { phase: "synced", ...saved.hangarSync } : { phase: "idle" };
   const sync = useHangarSync(initialSync, (result) => {
     const imported = importHangar({ pledges: result.pledges, upgrades: result.upgrades }, prices.catalog.ships);
+    setHangarCleared(false);
     setPledges(imported.pledges);
     setOwned((current) => [...current.filter((item) => item.origin === "manual"), ...imported.owned]);
     setWarnings(dropStaleNotices([...result.warnings, ...imported.warnings]));
@@ -92,6 +98,7 @@ export function App() {
       useBuybacks,
       useStoreEstimates,
       includeBilling,
+      hangarCleared,
       ownedAsZero,
       optimizePledge,
       startId,
@@ -102,7 +109,7 @@ export function App() {
       notices: dropStaleNotices(warnings),
     };
     savePersisted(state);
-  }, [custom, owned, pledges, useBuybacks, useStoreEstimates, includeBilling, ownedAsZero, optimizePledge, startId, startPledgeId, targetId, prices.priceCache, hangarSync, warnings]);
+  }, [custom, owned, pledges, useBuybacks, useStoreEstimates, includeBilling, hangarCleared, ownedAsZero, optimizePledge, startId, startPledgeId, targetId, prices.priceCache, hangarSync, warnings]);
 
   function onImportText(text: string) {
     const parsed = parseTransfer(text);
@@ -112,6 +119,7 @@ export function App() {
     }
     if (parsed.hangar.pledges.length > 0 || parsed.hangar.upgrades.length > 0) {
       const imported = importHangar(parsed.hangar, prices.catalog.ships);
+      setHangarCleared(false);
       setPledges(imported.pledges);
       setOwned((current) => [...current.filter((item) => item.origin === "manual"), ...imported.owned]);
       setWarnings(imported.warnings);
@@ -163,9 +171,13 @@ export function App() {
     [pledges, owned, prices.catalog.ships],
   );
   const rowsForCounts = pledges.length + owned.filter((item) => item.origin === "hangar").length;
-  const shipCount = pledges.length;
-  const ccuCount = owned.filter((item) => item.origin === "hangar").length;
-  const buybackCount = pledges.filter((pledge) => pledge.inBuyback).length + owned.filter((item) => item.origin === "hangar" && item.inBuyback).length;
+  const activeShips = pledges.filter((pledge) => !pledge.inBuyback).length;
+  const activeCcus = owned.filter((item) => item.origin === "hangar" && !item.inBuyback).length;
+  const buybackShips = pledges.filter((pledge) => pledge.inBuyback).length;
+  const buybackCcus = owned.filter((item) => item.origin === "hangar" && item.inBuyback).length;
+  const unappliedCcuPaid = owned
+    .filter((item) => item.origin === "hangar" && !item.inBuyback)
+    .reduce((sum, item) => sum + item.paid, 0);
 
   return (
     <div className="app-frame">
@@ -191,7 +203,8 @@ export function App() {
             coverage={sync.coverage}
             outdated={sync.installedVersion !== undefined && isExtensionOutdated(sync.installedVersion, BUNDLED_EXTENSION_VERSION)}
             shown={rowsForCounts}
-            counts={{ ships: shipCount, ccus: ccuCount, buybacks: buybackCount }}
+            counts={{ activeShips, activeCcus, buybackShips, buybackCcus }}
+            unappliedCcuPaid={unappliedCcuPaid}
             priceStatus={prices.status}
             priceNote={prices.note}
             checkingPrices={prices.checking}
@@ -209,6 +222,8 @@ export function App() {
             onPlanChain={() => openBuilder(null)}
             onOpenChain={(saved: SavedChain) => chain.onOpenChain(saved)}
             onClearHangar={() => {
+              setHangarCleared(true);
+              clearExtensionHangar();
               setPledges([]);
               setOwned((current) => current.filter((item) => item.origin === "manual"));
               setWarnings([]);
@@ -246,8 +261,6 @@ export function App() {
             ships={prices.catalog.ships}
             pledges={pledges}
             owned={owned}
-            useStoreEstimates={useStoreEstimates}
-            onUseStoreEstimates={setUseStoreEstimates}
             onBuybackPrice={(id, cents) =>
               setOwned((current) =>
                 current.map((item) => {
@@ -346,6 +359,7 @@ export function App() {
             onOpen={chain.onOpenChain}
             onRename={chain.rename}
             onDelete={chain.remove}
+            onDuplicate={chain.duplicate}
             onBuild={() => showView("builder")}
           />
         ) : null}

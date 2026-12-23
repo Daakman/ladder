@@ -128,6 +128,25 @@ chrome.runtime.onMessage.addListener((message: { type?: string }, sender, sendRe
     sendResponse({ ok: true });
     return undefined;
   }
+  if (message?.type === "clear-snapshot") {
+    chrome.storage.local.get("ladderSnapshot").then((stored) => {
+      const previous = isLadderExport(stored.ladderSnapshot) ? (stored.ladderSnapshot as LadderExport) : null;
+      const next = {
+        kind: "ladder-hangar" as const,
+        exportedAt: new Date().toISOString(),
+        pledges: [],
+        upgrades: [],
+        prices: previous?.prices ?? null,
+        storeCredit: null,
+        diagnostics: null,
+      };
+      chrome.storage.local.set({ ladderSnapshot: next }).then(
+        () => sendResponse({ ok: true }),
+        () => sendResponse({ ok: false }),
+      );
+    }).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
   if (message?.type === "get-snapshot") {
     chrome.storage.local.get("ladderSnapshot").then((stored) => {
       const snapshot = stored.ladderSnapshot;

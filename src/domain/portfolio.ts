@@ -1,4 +1,11 @@
+import { normalizeName } from "./shipMatch";
 import type { HangarPledge, OwnedCcu, Ship } from "./types";
+
+/** Hull-limited ships that cannot be a CCU destination. */
+export function isCcuTarget(ship: { name: string }): boolean {
+  const key = normalizeName(ship.name);
+  return key !== "idris p" && key !== "idris m" && !key.startsWith("idris p ") && !key.startsWith("idris m ");
+}
 
 export type NextChain = {
   targetId: string;
@@ -94,7 +101,7 @@ export function suggestNextChains(input: {
   for (const start of starts) {
     const alt = altitudesFrom(start, ordered, ownedEdges);
     for (const target of input.ships) {
-      if (target.id === start.id || target.price <= start.price) continue;
+      if (target.id === start.id || target.price <= start.price || !isCcuTarget(target)) continue;
       const height = alt.get(target.id);
       if (height === undefined || height <= start.price) continue;
       const newMoney = target.price - height;

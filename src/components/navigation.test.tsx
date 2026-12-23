@@ -96,7 +96,7 @@ function viewFor(view: ViewId, actions: { onSave: (name: string) => void; onOpen
         coverage={null}
         outdated={false}
         shown={2}
-        counts={{ ships: 1, ccus: 1, buybacks: 0 }}
+        counts={{ activeShips: 1, activeCcus: 1, buybackShips: 0, buybackCcus: 0 }}
         priceStatus="Bundled RSI catalog"
         priceNote={null}
         checkingPrices={false}
@@ -114,8 +114,6 @@ function viewFor(view: ViewId, actions: { onSave: (name: string) => void; onOpen
         ships={ships}
         pledges={pledges}
         owned={owned}
-        useStoreEstimates={false}
-        onUseStoreEstimates={() => undefined}
         onBuybackPrice={() => undefined}
         onAddOwned={() => undefined}
         onDeleteOwned={() => undefined}
@@ -162,6 +160,7 @@ function viewFor(view: ViewId, actions: { onSave: (name: string) => void; onOpen
       onOpen={() => actions.onOpen()}
       onRename={(_id, name) => actions.onRename(name)}
       onDelete={() => actions.onDelete()}
+      onDuplicate={() => undefined}
       onBuild={() => undefined}
     />
   );
@@ -224,7 +223,8 @@ describe("five views", () => {
       host.querySelector<HTMLButtonElement>("#nav-ccus")?.click();
     });
     expect(host.querySelector("#view-ccus")?.textContent).toContain("Price shifted");
-    expect(host.querySelector("#use-store-estimates")).not.toBeNull();
+    expect(host.querySelector("#use-store-estimates")).toBeNull();
+    expect(host.querySelector("#ccu-buyback-note")?.textContent).toContain("billing price");
   });
 
   it("saves a chain from the builder and opens, renames, and deletes it from the list", () => {
@@ -302,6 +302,6 @@ describe("five views", () => {
       host.querySelector<HTMLButtonElement>("#confirm-delete-saved-1")?.click();
     });
     expect(deleted).toBe(true);
-    expect(host.querySelector("#view-saved")?.textContent).toContain("Owned melt");
+    expect(host.querySelector("#view-saved")?.textContent).toContain("Total cost");
   });
 });

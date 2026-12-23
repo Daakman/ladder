@@ -18,6 +18,10 @@ export async function relayPageMessage(
     const result = await sendRuntime({ type: "sync-hangar", includeBilling: message.includeBilling !== false });
     return { source: "ladder-extension", type: "sync-result", result };
   }
+  if (message.type === "clear-snapshot") {
+    await sendRuntime({ type: "clear-snapshot" });
+    return { source: "ladder-extension", type: "clear-ack" };
+  }
   if (message.type === "request-snapshot") {
     const response = await sendRuntime({ type: "get-snapshot" });
     const snapshot =

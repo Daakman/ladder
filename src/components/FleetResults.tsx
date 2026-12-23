@@ -23,25 +23,23 @@ export function FleetResults({
   const percent = result.savingsPercent === null ? "—" : `${result.savingsPercent}%`;
   const pool = fleetPoolReport(result.chains, pledges, useBuybacks);
   const leftover = pool.leftover;
-  const hero = goal === "total" ? result.totalCost : result.newMoney;
-  const other = goal === "total" ? result.newMoney : result.totalCost;
-  const otherLabel = goal === "total" ? "New money" : "Total cost";
+  void goal;
   return (
     <section className="card results" id="fleet-panel" aria-live="polite">
       <h2>Entire fleet</h2>
       <div className="hero-total-row cost-metrics">
         <div>
-          <span>{goal === "total" ? "Total cost" : "New money"}</span>
-          <strong className="mono hero-total" id={goal === "total" ? "fleet-total-cost" : "fleet-new-money"}>
-            {formatUsd(hero)}
+          <span>Total cost</span>
+          <strong className="mono hero-total" id="fleet-total-cost">
+            {formatUsd(result.totalCost)}
           </strong>
         </div>
         <p className="cost-secondary">
-          <span className="mono">
-            {otherLabel} {formatUsd(other)}
-          </span>
           <span className="mono" id="fleet-total-savings">
             Total savings {formatUsd(result.savings)} ({percent})
+          </span>
+          <span className="mono" id="fleet-new-money">
+            New money {formatUsd(result.newMoney)}
           </span>
           <span className="mono">Retail {formatUsd(result.retail)}</span>
         </p>

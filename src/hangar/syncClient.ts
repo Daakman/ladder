@@ -55,6 +55,11 @@ export function cancelHangarSync(): void {
   window.postMessage({ source: REQUEST, type: "cancel-sync" }, window.location.origin);
 }
 
+/** Ask the extension to drop its cached hangar. An older extension can ignore this. */
+export function clearExtensionHangar(): void {
+  window.postMessage({ source: REQUEST, type: "clear-snapshot" }, window.location.origin);
+}
+
 export function requestHangarSync(options?: {
   pingMs?: number;
   syncMs?: number;

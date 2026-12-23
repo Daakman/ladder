@@ -6,6 +6,7 @@ import { usablePledges } from "../domain/planChoices";
 import {
   defaultChainName,
   deleteSavedChain,
+  duplicateSavedChain,
   loadSavedChains,
   renameSavedChain,
   saveSavedChains,
@@ -174,6 +175,7 @@ export function useChainPlan(input: ChainInput) {
       melt: totals.melt,
       newMoney: totals.newMoney,
       totalCost: totals.totalCost,
+      savings: planMode === "one" ? (plan.best?.savings ?? 0) : (fleet?.savings ?? 0),
       links,
       draft: {
         planMode,
@@ -226,6 +228,7 @@ export function useChainPlan(input: ChainInput) {
     setJointRows,
     rename: (id: string, name: string) => setSavedChains((current) => renameSavedChain(current, id, name)),
     remove: (id: string) => setSavedChains((current) => deleteSavedChain(current, id)),
+    duplicate: (id: string) => setSavedChains((current) => duplicateSavedChain(current, id, crypto.randomUUID(), new Date().toISOString())),
     addCustom: (item: CustomOffer) => input.setCustom((current) => [...current, item]),
     deleteCustom: (id: string) => input.setCustom((current) => current.filter((item) => item.id !== id)),
   };

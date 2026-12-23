@@ -97,8 +97,16 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await page.getByRole("button", { name: "Import paste" }).click();
   await expect(page.locator("#pledge-value")).not.toHaveText("$0");
   await expect(page.getByRole("heading", { name: "Savings potential" })).toBeVisible();
-  await expect(page.locator(".hero-counts")).toContainText(String(heavyHangar.pledgeCount));
-  await expect(page.locator(".hero-counts")).toContainText(String(heavyHangar.upgradeCount));
+  await expect(page.locator("#count-active-ships")).toBeVisible();
+  await expect(page.locator("#count-buyback-ships")).toBeVisible();
+  await expect(page.locator("#count-active-ccus")).toBeVisible();
+  await expect(page.locator("#count-buyback-ccus")).toBeVisible();
+  const shipTotal =
+    Number(await page.locator("#count-active-ships").innerText()) + Number(await page.locator("#count-buyback-ships").innerText());
+  const ccuTotal =
+    Number(await page.locator("#count-active-ccus").innerText()) + Number(await page.locator("#count-buyback-ccus").innerText());
+  expect(shipTotal).toBe(heavyHangar.pledgeCount);
+  expect(ccuTotal).toBe(heavyHangar.upgradeCount);
   await expect(page.locator("#hangar-json")).toBeHidden();
   await expectClean(page, problems);
 
@@ -306,9 +314,10 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   );
   await page.getByRole("button", { name: "Import paste" }).click();
   await openTab(page, "ccus");
-  await expect(page.locator("#use-store-estimates")).toBeChecked();
+  await expect(page.locator("#use-store-estimates")).toHaveCount(0);
+  await expect(page.locator("#ccu-buyback-note")).toContainText("billing price");
   await openTab(page, "ships");
-  await page.locator("#toggle-buyback-ships").click();
+  await page.locator("#ships-buyback-tab").click();
   const ship = page.locator(".ship-row", { hasText: "Aurora Mk I MR" });
   await expect(ship).toContainText("Store estimate");
   await ship.locator("#edit-price-aurora-bb").click();
@@ -316,7 +325,7 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   await page.locator("#paid-aurora-bb").press("Tab");
   await page.reload();
   await openTab(page, "ships");
-  await page.locator("#toggle-buyback-ships").click();
+  await page.locator("#ships-buyback-tab").click();
   await expect(page.locator(".ship-row", { hasText: "Aurora Mk I MR" })).toContainText("$12");
   await expect(page.locator(".ship-row", { hasText: "Aurora Mk I MR" })).not.toContainText("Store estimate");
 
@@ -329,7 +338,7 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   await expect(priced).not.toContainText("Unknown");
   await expect(zero).toContainText("$0");
   await expect(warbond).toBeVisible();
-  await expect(page.locator("#ccu-buyback-note")).toContainText("Melted CCUs buy back at the current retail price difference.");
+  await expect(page.locator("#ccu-buyback-note")).toContainText("current retail price difference");
   await expect(page.locator("#ccu-estimate-notice")).toHaveCount(0);
   await expect(page.getByText(/use the current retail price difference as a store estimate/)).toHaveCount(0);
   const badge = await page.locator("#toggle-ccu-buyback").innerText();
@@ -337,11 +346,11 @@ test("buy-back estimates, $0 CCUs, and ship price edits stay consistent", async 
   expect(badge).toContain(String(rows));
   await page.locator("#chip-ccu-unpriced").click();
   await expect(page.locator(".ccu-row")).toHaveCount(0);
-  await page.locator("#use-store-estimates").uncheck();
   await page.locator("#chip-ccu-unpriced").click();
-  await expect(warbond).toBeVisible();
+  await expect(page.locator(".ccu-row")).toHaveCount(0);
   await page.locator("#toggle-ccu-buyback").click();
-  await expect(priced).toContainText("Unknown");
+  await expect(warbond).toBeVisible();
+  await expect(priced).toContainText("Store estimate");
   await expect(page.locator("#ccu-buyback-note")).toBeVisible();
   await expect(page.locator("#ccu-estimate-notice")).toHaveCount(0);
   await expectClean(page, problems);
@@ -381,7 +390,7 @@ test("a saved hangar drops the old buy-back notice and prices a blank hull", asy
   await expect(page.locator("#import-notices")).toHaveCount(0);
   await expect(page.getByText(/retail price difference as a store estimate/)).toHaveCount(0);
   await openTab(page, "ships");
-  await page.locator("#toggle-buyback-ships").click();
+  await page.locator("#ships-buyback-tab").click();
   const row = page.locator(".ship-row", { hasText: "F8C Lightning" });
   await expect(row).toContainText("Store estimate");
   await expect(row).toContainText("$300");
@@ -419,8 +428,111 @@ test("billing prices show on the ships tab", async ({ page }) => {
   await page.getByRole("button", { name: "Import paste" }).click();
   await expect(page.locator("#import-notices")).toHaveCount(0);
   await openTab(page, "ships");
-  await page.locator("#toggle-buyback-ships").click();
+  await page.locator("#ships-buyback-tab").click();
   await expect(page.locator(".ship-row", { hasText: "Gladius" })).toContainText("Billing price");
   await expect(page.locator(".ship-row", { hasText: "Talon Shrike" })).toContainText("Pack · Billing price");
   await expectClean(page, problems);
+});
+
+test("clear hangar stays cleared after reload, and Enter saves a ship price", async ({ page }) => {
+  const problems = watch(page);
+  await page.locator("#hangar-json").fill(
+    JSON.stringify({
+      pledges: [{ id: "aurora-bb", ship: "Aurora Mk I MR", name: "Aurora buy-back", value: null, priceStatus: "unknown", inBuyback: true }],
+      upgrades: [],
+    }),
+  );
+  await page.getByRole("button", { name: "Import paste" }).click();
+  await openTab(page, "ships");
+  await page.locator("#ships-buyback-tab").click();
+  const ship = page.locator(".ship-row", { hasText: "Aurora Mk I MR" });
+  await ship.locator("#edit-price-aurora-bb").click();
+  await page.locator("#paid-aurora-bb").fill("18");
+  await page.locator("#paid-aurora-bb").press("Enter");
+  await expect(ship).toContainText("$18");
+  await openTab(page, "dashboard");
+  await page.locator(".data-drawer summary").click();
+  await page.locator("#clear-hangar").click();
+  await page.locator("#confirm-clear-hangar").click();
+  await expect(page.locator("#pledge-value")).toContainText("$0");
+  await page.reload();
+  await expect(page.locator("#pledge-value")).toContainText("$0");
+  await expect(page.locator("#count-active-ships")).toHaveText("0");
+  await expectClean(page, problems);
+});
+
+test("saved chains can be searched, duplicated, copied, and deleted with confirm", async ({ page }) => {
+  const problems = watch(page);
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "ladder.savedChains.v1",
+      JSON.stringify({
+        version: 1,
+        chains: [
+          {
+            id: "one",
+            name: "Aurora route",
+            savedAt: "2026-01-02T00:00:00.000Z",
+            mode: "one",
+            startName: "Aurora Mk I MR",
+            targetName: "300i",
+            targetCount: 1,
+            stepCount: 1,
+            spend: 6000,
+            cash: 3000,
+            credit: 0,
+            melt: 3000,
+            newMoney: 3000,
+            totalCost: 6000,
+            savings: 1000,
+            links: [
+              {
+                startName: "Aurora Mk I MR",
+                targetName: "300i",
+                steps: [{ fromName: "Aurora Mk I MR", toName: "300i", kind: "standard", label: "Standard", cost: 3000, buy: true }],
+                total: 3000,
+                melt: 3000,
+                cash: 3000,
+                credit: 0,
+              },
+            ],
+            draft: { planMode: "one", startId: "4", startPledgeId: null, targetId: "7", optimizePledge: false, jointRows: [] },
+          },
+        ],
+      }),
+    );
+  });
+  await page.reload();
+  await openTab(page, "saved");
+  await expect(page.locator("#mini-ladder-one")).toContainText("Aurora Mk I MR → 300i");
+  await expect(page.locator("#saved-one")).toContainText("Total cost");
+  await expect(page.locator("#saved-one")).toContainText("Total savings");
+  await expect(page.locator("#saved-one")).toContainText("New money");
+  await page.locator("#saved-search").fill("no-such-route");
+  await expect(page.locator("#saved-one")).toHaveCount(0);
+  await page.locator("#saved-search").fill("Aurora");
+  await page.locator("#saved-sort").selectOption("name");
+  await page.locator("#duplicate-chain-one").click();
+  await expect(page.locator(".saved-chain")).toHaveCount(2);
+  await page.locator("#copy-chain-one").click();
+  const copied = page.locator("#copy-chain-one");
+  const fallback = page.locator("#copy-fallback-one");
+  await expect.poll(async () => (await copied.innerText()) === "Copied" || (await fallback.count()) > 0).toBe(true);
+  await page.locator("#delete-chain-one").click();
+  await expect(page.locator("#confirm-delete-one")).toBeVisible();
+  await page.locator("#cancel-delete-one").click();
+  await expect(page.locator("#saved-one")).toBeVisible();
+  await expectClean(page, problems);
+});
+
+test("each view stays inside a 390px phone layout", async ({ page }, info) => {
+  const problems = watch(page);
+  if (!isPhone(info)) return;
+  for (const view of ["dashboard", "ships", "ccus", "builder", "saved"] as const) {
+    await openTab(page, view);
+    await expectClean(page, problems);
+  }
+  await expect(page.locator(".mobile-brand strong")).toHaveText("LADDER");
+  await openTab(page, "builder");
+  await expect(page.locator(".builder-sticky")).toBeVisible();
 });

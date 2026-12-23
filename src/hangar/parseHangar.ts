@@ -58,6 +58,10 @@ export type ParsedUpgrade = {
   insurance: string | null;
   giftable: boolean;
   warbond: boolean;
+  /** YYYY-MM-DD from the buy-back card, when RSI printed a reclaim date. */
+  reclaimAt?: string | null;
+  /** "Billing price" when a paid order supplied this CCU's melt. */
+  priceNote?: string | null;
 };
 
 export type ParsedHangar = {
@@ -503,6 +507,7 @@ function parseBuybackCard(card: Markup, pledges: ParsedPledge[], upgrades: Parse
       insurance: insuranceFromCard(card) ?? insuranceFromText(name),
       giftable: isGiftable(card),
       warbond: isWarbondName(name),
+      reclaimAt: reclaimIso(labeledValue(card, "Reclaim Date") || labeledValue(card, "Reclaim")),
     });
     return;
   }

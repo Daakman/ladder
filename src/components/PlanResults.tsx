@@ -98,28 +98,25 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
   }
 
   const alternatives = visibleAlternatives(result, useBuybacks);
-  const hero = goal === "total" ? plan.totalCost : plan.newMoney;
-  const heroLabel = goal === "total" ? "Total cost" : "New money";
-  const other = goal === "total" ? plan.newMoney : plan.totalCost;
-  const otherLabel = goal === "total" ? "New money" : "Total cost";
   const hull = plan.hullEstimated ? `~${formatUsd(plan.hullCost)} est.` : formatUsd(plan.hullCost);
+  void goal;
 
   return (
     <section className="card results" id="chain-panel" aria-live="polite">
       <h2>Chain</h2>
       <div className="hero-total-row cost-metrics">
         <div>
-          <span>{heroLabel}</span>
-          <strong className="mono hero-total" id={goal === "total" ? "total-cost" : "new-money"}>
-            {formatUsd(hero)}
+          <span>Total cost</span>
+          <strong className="mono hero-total" id="total-cost">
+            {formatUsd(plan.totalCost)}
           </strong>
         </div>
         <p className="cost-secondary">
-          <span className="mono" id={goal === "total" ? "new-money" : "total-cost"}>
-            {otherLabel} {formatUsd(other)}
-          </span>
           <span className="mono" id="total-savings">
             Total savings {formatUsd(plan.direct - plan.totalCost)}
+          </span>
+          <span className="mono" id="new-money">
+            New money {formatUsd(plan.newMoney)}
           </span>
         </p>
         <details
@@ -134,9 +131,6 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
           <summary aria-label="Cost details">i</summary>
           <p id="spend-split">
             New money {formatUsd(plan.newMoney)} is cash still to pay. Total cost {formatUsd(plan.totalCost)} also counts the starting ship ({hull}) and CCUs you already paid for. Buy-back credit {formatUsd(plan.credit)}. Straight CCU {formatUsd(plan.direct)}.
-          </p>
-          <p className="mono">
-            {goal === "total" ? `New money ${formatUsd(plan.newMoney)}` : `Total cost ${formatUsd(plan.totalCost)}`}
           </p>
           <p className="mono" id="buyback-credit">
             Buy-back {formatUsd(plan.credit)}

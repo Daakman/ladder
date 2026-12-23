@@ -9,7 +9,7 @@ import {
   type ParsedUpgrade,
 } from "../../src/hangar/parseHangar";
 import { catalogHangar, unresolvedEndpointNames, unresolvedEndpointWarning } from "../../src/hangar/catalogHangar";
-import { applyBillingPrices, billingHasNextPage, billingOrderCount, billingShouldContinue, parseBillingHtml, type BillingLine } from "../../src/domain/billing";
+import { applyBillingCcus, applyBillingPrices, billingHasNextPage, billingOrderCount, billingShouldContinue, parseBillingHtml, type BillingLine } from "../../src/domain/billing";
 import { syncCounts, type SyncCounts, type SyncDiagnostic } from "../../src/hangar/syncTypes";
 
 /** Native pager links omit the locale and the page size. RSI still returns that page. */
@@ -576,7 +576,10 @@ export async function syncAllPledgePages(
       };
     }
     if (billing.warning) warnings.push(billing.warning);
-    pricedBuyback = { ...buybackItems, pledges: applyBillingPrices(buybackItems.pledges, billing.lines) };
+    pricedBuyback = {
+      pledges: applyBillingPrices(buybackItems.pledges, billing.lines),
+      upgrades: applyBillingCcus(buybackItems.upgrades, billing.lines),
+    };
   }
   const finalOutcome = warnings.length > 0 ? "warning" : outcome;
   return {
