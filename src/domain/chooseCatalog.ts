@@ -1,3 +1,4 @@
+import { rsiImageUrl } from "./shipImage";
 import { normalizeName } from "./shipMatch";
 import type { PriceCatalog, Ship, WarbondEdition } from "./types";
 
@@ -34,7 +35,8 @@ function catalogKey(name: string): string {
 
 function canonicalShip(ship: Ship): Ship {
   const name = ship.name.replace(/^HM6\s+/i, "").trim();
-  return name && name !== ship.name ? { ...ship, name } : ship;
+  const next = name && name !== ship.name ? { ...ship, name } : { ...ship };
+  return { ...next, image: rsiImageUrl(next.image) };
 }
 
 export function completeCatalog(chosen: PriceCatalog, bundled: PriceCatalog): PriceCatalog {
@@ -48,7 +50,7 @@ export function completeCatalog(chosen: PriceCatalog, bundled: PriceCatalog): Pr
         ...current,
         price: ship.price,
         status: ship.status ?? current.status,
-        image: ship.image || current.image || null,
+        image: rsiImageUrl(ship.image) || current.image || null,
       });
       continue;
     }

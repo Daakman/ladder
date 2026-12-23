@@ -7,18 +7,19 @@ function initials(name: string): string {
 }
 
 export function ShipThumb({ name, image }: { name: string; image?: string | null }) {
-  const [failed, setFailed] = useState(false);
-  const showImage = Boolean(image) && !failed;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = image ?? "";
+  const showImage = Boolean(src) && failedSrc !== src;
   return (
     <span className="ship-thumb" aria-hidden={showImage ? undefined : true}>
       {showImage ? (
         <img
-          src={image ?? ""}
+          src={src}
           alt={name}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
+          onError={() => setFailedSrc(src)}
         />
       ) : (
         <span className="ship-thumb-fallback">{initials(name)}</span>

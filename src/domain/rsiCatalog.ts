@@ -138,12 +138,16 @@ export function isPriceCatalog(value: unknown): value is PriceCatalog {
   if (!Array.isArray(record.warbonds)) return false;
   return record.ships.every((ship) => {
     const item = asRecord(ship);
-    return Boolean(
-      item &&
-        typeof item.id === "string" &&
-        typeof item.name === "string" &&
-        typeof item.price === "number" &&
-        item.price > 0,
-    );
+    if (
+      !item ||
+      typeof item.id !== "string" ||
+      typeof item.name !== "string" ||
+      typeof item.price !== "number" ||
+      item.price <= 0
+    ) {
+      return false;
+    }
+    item.image = rsiImageUrl(item.image);
+    return true;
   });
 }
