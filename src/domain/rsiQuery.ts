@@ -13,6 +13,7 @@ export const RSI_SHIP_QUERY = `query initShipUpgrade {
     focus
     flyableStatus
     msrp
+    medias { productThumbMediumAndSmall slideShow }
     skus { id title price available }
   }
 }`;

@@ -8,6 +8,7 @@ var RSI_SHIP_QUERY = `query initShipUpgrade {
     focus
     flyableStatus
     msrp
+    medias { productThumbMediumAndSmall slideShow }
     skus { id title price available }
   }
 }`;
@@ -19,6 +20,26 @@ function rsiShipQueryBody() {
       query: RSI_SHIP_QUERY
     }
   ]);
+}
+
+// src/domain/shipImage.ts
+var RSI_ORIGIN = "https://robertsspaceindustries.com";
+function rsiHost(hostname) {
+  const host = hostname.toLowerCase();
+  return host === "robertsspaceindustries.com" || host.endsWith(".robertsspaceindustries.com");
+}
+function rsiImageUrl(value) {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw) return null;
+  let url;
+  try {
+    url = raw.startsWith("/") ? new URL(raw, RSI_ORIGIN) : new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !rsiHost(url.hostname)) return null;
+  return url.toString();
 }
 
 // src/domain/rsiCatalog.ts
@@ -42,6 +63,11 @@ function cents(value) {
   const rounded = Math.round(value);
   if (rounded <= 0) return null;
   return rounded;
+}
+function imageFromMedias(value) {
+  const medias = asRecord(value);
+  if (!medias) return null;
+  return rsiImageUrl(medias.productThumbMediumAndSmall);
 }
 function isWarbondTitle(title) {
   return /warbond/i.test(title);
@@ -69,7 +95,8 @@ function normalizeRsiPayload(payload, retrievedAt) {
       manufacturer,
       focus: focus || null,
       status: status || null,
-      price
+      price,
+      image: imageFromMedias(record.medias)
     });
     const skus = Array.isArray(record.skus) ? record.skus : [];
     let best = null;

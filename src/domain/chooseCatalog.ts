@@ -44,10 +44,16 @@ export function completeCatalog(chosen: PriceCatalog, bundled: PriceCatalog): Pr
     const key = catalogKey(ship.name);
     const current = ships.get(key);
     if (current && /^hm6\s+/i.test(ship.name) && !/^hm6\s+/i.test(current.name)) {
-      ships.set(key, { ...current, price: ship.price, status: ship.status ?? current.status });
+      ships.set(key, {
+        ...current,
+        price: ship.price,
+        status: ship.status ?? current.status,
+        image: ship.image || current.image || null,
+      });
       continue;
     }
-    ships.set(key, canonicalShip(ship));
+    const next = canonicalShip(ship);
+    ships.set(key, { ...next, image: next.image || current?.image || null });
   }
   const warbonds = new Map<string, WarbondEdition>();
   for (const deal of bundled.warbonds) warbonds.set(`${deal.shipId}:${deal.skuId}`, deal);
