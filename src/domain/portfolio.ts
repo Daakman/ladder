@@ -1,10 +1,27 @@
 import { normalizeName } from "./shipMatch";
 import type { HangarPledge, OwnedCcu, Ship } from "./types";
 
-/** Hull-limited ships that cannot be a CCU destination. */
+const HULL_LIMITED = new Set([
+  "idris p",
+  "idris m",
+  "javelin",
+  "kraken",
+  "kraken privateer",
+  "pioneer",
+  "890 jump",
+  "constellation phoenix",
+  "constellation phoenix emerald",
+  "constellation mk iv phoenix",
+  "hull e",
+  "f8c lightning",
+  "f7a hornet mk ii",
+  "sabre raven",
+  "mustang omega",
+]);
+
+/** Hull-limited ships that cannot be a CCU destination. Exact normalized names only. */
 export function isCcuTarget(ship: { name: string }): boolean {
-  const key = normalizeName(ship.name);
-  return key !== "idris p" && key !== "idris m" && !key.startsWith("idris p ") && !key.startsWith("idris m ");
+  return !HULL_LIMITED.has(normalizeName(ship.name));
 }
 
 export type NextChain = {

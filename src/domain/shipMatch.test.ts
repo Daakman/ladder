@@ -37,4 +37,10 @@ describe("ship names", () => {
     expect(matchShip("C2", bundledCatalog.ships)?.name).toBe("C2 Hercules");
     expect(matchShip("A2", bundledCatalog.ships)?.name).toBe("A2 Hercules");
   });
+
+  it("maps HM6 platform names onto Spartan, Centurion, and Ballista", () => {
+    expect(matchShip("HM6 Spartan", bundledCatalog.ships)?.name).toBe("Spartan");
+    expect(matchShip("HM6 Centurion", bundledCatalog.ships)?.name).toBe("Centurion");
+    expect(matchShip("HM6 Ballista", bundledCatalog.ships)?.name).toBe("Ballista");
+  });
 });

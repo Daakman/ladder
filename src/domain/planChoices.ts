@@ -18,5 +18,14 @@ export function startFloor(shipId: string | null, pledges: HangarPledge[], ships
 
 export function shipsPricedAbove(ships: Ship[], floor: number | null): Ship[] {
   if (floor === null) return [];
-  return ships.filter((ship) => ship.price > floor).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  const seen = new Set<string>();
+  const unique: Ship[] = [];
+  for (const ship of [...ships].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))) {
+    if (ship.price <= floor) continue;
+    const key = ship.name.trim().toLowerCase().replace(/^hm6\s+/, "");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(ship.name.toLowerCase().startsWith("hm6 ") ? { ...ship, name: ship.name.replace(/^HM6\s+/i, "") } : ship);
+  }
+  return unique;
 }

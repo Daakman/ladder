@@ -76,12 +76,16 @@ function Ladder({ plan }: { plan: ApplyPlan }) {
 function visibleAlternatives(result: PlanResult, useBuybacks: boolean): ApplyPlan[] {
   const best = result.best;
   if (!best) return [];
+  const seen = new Set<string>();
   return result.alternatives.filter((alt) => {
     if (alt.targetId !== best.targetId || alt.startId !== best.startId) return false;
     const first = alt.steps[0];
     const last = alt.steps[alt.steps.length - 1];
     if (!first || first.fromId !== best.startId || !last || last.toId !== best.targetId) return false;
     if (!useBuybacks && (alt.startSource === "buy-back" || alt.steps.some((step) => step.kind === "buyback"))) return false;
+    const signature = alt.steps.map((step) => `${step.fromId}>${step.toId}:${step.kind}`).join("|");
+    if (seen.has(signature)) return false;
+    seen.add(signature);
     return true;
   });
 }
@@ -113,7 +117,7 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
         </div>
         <p className="cost-secondary">
           <span className="mono" id="total-savings">
-            Total savings {formatUsd(plan.direct - plan.totalCost)}
+            Total savings {formatUsd(plan.savings)}
           </span>
           <span className="mono" id="new-money">
             New money {formatUsd(plan.newMoney)}
@@ -130,7 +134,7 @@ export function PlanResults({ result, goal = "new-money", useBuybacks = true }: 
         >
           <summary aria-label="Cost details">i</summary>
           <p id="spend-split">
-            New money {formatUsd(plan.newMoney)} is cash still to pay. Total cost {formatUsd(plan.totalCost)} also counts the starting ship ({hull}) and CCUs you already paid for. Buy-back credit {formatUsd(plan.credit)}. Straight CCU {formatUsd(plan.direct)}.
+            New money {formatUsd(plan.newMoney)} is cash still to pay. Total cost {formatUsd(plan.totalCost)} also counts the starting ship ({hull}) and CCUs you already paid for. Total savings is the target retail price minus total cost. Buy-back credit {formatUsd(plan.credit)}. Straight CCU {formatUsd(plan.direct)} is the catalog upgrade from the start ship, not the target retail price.
           </p>
           <p className="mono" id="buyback-credit">
             Buy-back {formatUsd(plan.credit)}

@@ -213,6 +213,12 @@ textarea { resize: vertical; }
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+.toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
 .toggle.segmented {
   padding: 4px;
   gap: 4px;
@@ -256,8 +262,9 @@ textarea { resize: vertical; }
 .ladder .rung.owned .rung-mark, .ladder .rung.start .rung-mark { background: var(--owned); }
 .ladder .rung.buyback .rung-mark { background: var(--warn); }
 .ladder .rung.target .rung-mark { background: var(--save); }
-.cost-metrics { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; }
-.cost-secondary { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+.cost-metrics { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.cost-secondary { display: flex; justify-content: space-between; gap: 8px 16px; margin: 0; width: 100%; }
+#hero-retail, #hero-ccu-paid { display: block; margin-top: 4px; }
 .cost-info summary {
   width: 44px;
   height: 44px;
@@ -351,6 +358,7 @@ textarea { resize: vertical; }
   border-radius: 999px;
   padding: 6px 12px;
   white-space: nowrap;
+  min-height: 44px;
 }
 .chip.on { color: var(--amber-ink); background: var(--accent); border-color: transparent; }
 .data-drawer, .add-drawer {
@@ -680,7 +688,7 @@ a.file { display: inline-block; text-decoration: none; }
 .hero-counts { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .segments button, .row-actions button, .saved-chain button, .check { min-height: 44px; }
 .saved-chain details { margin: 8px 0 12px; }
-.saved-chain summary { cursor: pointer; color: var(--muted); }
+.saved-chain summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
 
 @media (max-width: 980px) {
   .builder, .overview { grid-template-columns: 1fr 1fr; }
@@ -723,6 +731,8 @@ a.file { display: inline-block; text-decoration: none; }
     flex-direction: column;
     gap: 3px;
     justify-content: center;
+    align-items: center;
+    min-height: 44px;
     padding: 6px 2px;
     font-size: 11px;
     line-height: 1.15;

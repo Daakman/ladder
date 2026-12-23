@@ -179,6 +179,8 @@ function upgradeFromRaw(value: unknown): ParsedUpgrade | null {
     insurance: normalizeInsurance(text(item.insurance) || null),
     giftable: item.giftable === true,
     warbond: item.warbond === true || /warbond/i.test(text(item.name) || `${fromShip} ${toShip}`),
+    reclaimAt: /^\d{4}-\d{2}-\d{2}$/.test(text(item.reclaimAt)) ? text(item.reclaimAt) : null,
+    priceNote: text(item.priceNote) === "Billing price" ? "Billing price" : null,
   };
 }
 

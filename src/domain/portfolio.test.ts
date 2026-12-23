@@ -100,6 +100,19 @@ describe("portfolio suggestions", () => {
     expect(result.chains.some((chain) => chain.targetName === "Idris-P")).toBe(false);
   });
 
+  it("excludes hull-limited targets by exact name", () => {
+    const blocked = ["Pioneer", "Javelin", "Kraken", "Kraken Privateer", "890 Jump", "Constellation Phoenix", "Hull E", "F8C Lightning", "F7A Hornet Mk II", "Sabre Raven", "Mustang Omega"];
+    for (const name of blocked) {
+      const result = suggestNextChains({
+        ships: [...ships, { id: name, name, manufacturer: "Test", focus: null, status: "Flyable", price: 190000 }],
+        pledges: [pledge("hull", "A")],
+        owned: [ownedCcu("ab", "A", "B"), ownedCcu("bx", "B", name, 1000)],
+      });
+      expect(result.chains.some((chain) => chain.targetName === name), name).toBe(false);
+    }
+    expect(suggestNextChains({ ships, pledges: [pledge("hull", "A")], owned }).chains.some((chain) => chain.targetName === "B")).toBe(true);
+  });
+
   it("stays empty when the hangar has no owned CCU to apply", () => {
     expect(suggestNextChains({ ships, pledges: [pledge("hull", "A")], owned: [] })).toEqual({ ownedSavings: 0, chains: [] });
   });

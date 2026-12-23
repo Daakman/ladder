@@ -57,6 +57,9 @@ const RAW_ALIASES: Array<[string, string]> = [
   ["Ursa Rover Fortuna", "Ursa Fortuna"],
   ["Vanduul Glaive", "Glaive"],
   ["315p Explorer", "315p"],
+  ["HM6 Spartan", "Spartan"],
+  ["HM6 Centurion", "Centurion"],
+  ["HM6 Ballista", "Ballista"],
 ];
 for (const [from, to] of RAW_ALIASES) ALIASES[normalizeName(from)] = to;
 
@@ -126,6 +129,7 @@ function derivedKeys(key: string): string[] {
   };
   push(stripManufacturer(key));
   push(stripListing(key));
+  if (key.startsWith("hm6 ")) push(key.slice(4));
   push(key.replace(/ plus .+ paint$/, ""));
   push(key.replace(/ (?:base|bis|upgraded|tank|bomber)$/, ""));
   push(key.replace(/ exploration module$/, " explorer").replace(/ touring module$/, " touring"));

@@ -179,6 +179,14 @@ test("heavy hangar covers dashboard, lists, chains, and a fast return", async ({
   await expect(page.locator("#new-money")).toBeVisible();
   await expect(page.locator("#total-cost")).toBeVisible();
   await expect(page.locator("#total-savings")).toContainText("Total savings");
+  const savingsNow = await page.locator("#total-savings").innerText();
+  const costNow = await page.locator("#total-cost").innerText();
+  expect(savingsNow.startsWith("Total savings")).toBe(true);
+  expect(costNow.startsWith("$")).toBe(true);
+  await page.locator("label", { has: page.locator("#goal-total") }).click();
+  await expect(page.locator("#total-cost")).toBeVisible();
+  await expect(page.locator("#total-savings")).toContainText("Total savings");
+  await page.locator("label", { has: page.locator("#goal-new-money") }).click();
   const modeRadio = await page.locator("#plan-mode-one").evaluate((node) => node.getBoundingClientRect().width < 2);
   const goalRadio = await page.locator("#goal-new-money").evaluate((node) => node.getBoundingClientRect().width < 2);
   expect(modeRadio).toBe(true);
@@ -450,6 +458,12 @@ test("clear hangar stays cleared after reload, and Enter saves a ship price", as
   await page.locator("#paid-aurora-bb").fill("18");
   await page.locator("#paid-aurora-bb").press("Enter");
   await expect(ship).toContainText("$18");
+  await ship.locator("#edit-price-aurora-bb").click();
+  await page.locator("#paid-aurora-bb").fill("199");
+  await page.locator("#paid-aurora-bb").press("Escape");
+  await expect(page.locator("#paid-aurora-bb")).toHaveCount(0);
+  await expect(ship).toContainText("$18");
+  await expect(ship).not.toContainText("$199");
   await openTab(page, "dashboard");
   await page.locator(".data-drawer summary").click();
   await page.locator("#clear-hangar").click();

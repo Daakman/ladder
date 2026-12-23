@@ -126,7 +126,7 @@ function toPlan(
     steps,
     total: route.total,
     direct,
-    savings: direct - totalCost,
+    savings: target.price - totalCost,
     newMoney,
     totalCost,
     credit,

@@ -76,6 +76,27 @@ describe("hangar transfer", () => {
   });
 
   it("rejects text that is not a hangar file", () => {
+    const noted = parseTransfer(
+      JSON.stringify({
+        pledges: [],
+        upgrades: [
+          {
+            id: "bb",
+            fromShip: "Aurora Mk I MR",
+            toShip: "300i",
+            value: 1500,
+            priceStatus: "known",
+            inBuyback: true,
+            priceNote: "Billing price",
+            reclaimAt: "2024-03-02",
+          },
+        ],
+      }),
+    );
+    expect("error" in noted).toBe(false);
+    if (!("error" in noted)) {
+      expect(noted.hangar.upgrades[0]).toMatchObject({ priceNote: "Billing price", reclaimAt: "2024-03-02", value: 1500 });
+    }
     expect(parseTransfer("nope")).toEqual({ error: "That text is not JSON." });
     expect(parseTransfer("[]")).toEqual({ error: "The file needs an object with pledges and upgrades." });
   });

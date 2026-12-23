@@ -62,7 +62,7 @@ describe("apply plan", () => {
     const plan = result.best;
     expect(plan?.total).toBe(7000);
     expect(plan?.direct).toBe(12000);
-    expect(plan?.savings).toBe((plan?.direct ?? 0) - (plan?.totalCost ?? 0));
+    expect(plan?.savings).toBe(15000 - (plan?.totalCost ?? 0));
     expect(plan?.steps.map((step) => step.buy)).toEqual([true, false, true]);
     expect(plan?.steps.map((step) => [step.fromId, step.toId])).toEqual([
       ["A", "B"],
@@ -280,7 +280,7 @@ describe("apply plan", () => {
     expect(current.best?.startName).toBe("Nox");
     expect(current.best?.startSource).toBe("hangar");
     expect(current.best?.targetName).toBe("Pioneer");
-    expect(current.best?.savings).toBe((current.best?.direct ?? 0) - (current.best?.totalCost ?? 0));
+    expect(current.best?.savings).toBe(90000 - (current.best?.totalCost ?? 0));
     for (const alt of current.alternatives) {
       expect(alt.startId).toBe(current.best?.startId);
       expect(alt.targetId).toBe("Pioneer");

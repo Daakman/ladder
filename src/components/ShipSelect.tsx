@@ -22,7 +22,16 @@ export function ShipSelect({ label, ships, value, onChange, disabled = false, pl
 
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const ordered = [...ships].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    const seen = new Set<string>();
+    const ordered = [...ships]
+      .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+      .filter((ship) => {
+        const key = ship.name.trim().toLowerCase().replace(/^hm6\s+/, "");
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .map((ship) => (ship.name.toLowerCase().startsWith("hm6 ") ? { ...ship, name: ship.name.replace(/^HM6\s+/i, "") } : ship));
     if (!needle) return ordered;
     return ordered.filter((ship) => `${ship.name} ${ship.manufacturer} ${ship.focus ?? ""}`.toLowerCase().includes(needle));
   }, [ships, query]);

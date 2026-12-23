@@ -28,10 +28,27 @@ export function chooseCatalog(input: {
  * Live RSI prices replace the bundled row for the same ship.
  * Ships that only the bundled file still lists stay, so an off-sale hull is not dropped on refresh.
  */
+function catalogKey(name: string): string {
+  return normalizeName(name).replace(/^hm6\s+/, "");
+}
+
+function canonicalShip(ship: Ship): Ship {
+  const name = ship.name.replace(/^HM6\s+/i, "").trim();
+  return name && name !== ship.name ? { ...ship, name } : ship;
+}
+
 export function completeCatalog(chosen: PriceCatalog, bundled: PriceCatalog): PriceCatalog {
   const ships = new Map<string, Ship>();
-  for (const ship of bundled.ships) ships.set(normalizeName(ship.name), ship);
-  for (const ship of chosen.ships) ships.set(normalizeName(ship.name), ship);
+  for (const ship of bundled.ships) ships.set(catalogKey(ship.name), canonicalShip(ship));
+  for (const ship of chosen.ships) {
+    const key = catalogKey(ship.name);
+    const current = ships.get(key);
+    if (current && /^hm6\s+/i.test(ship.name) && !/^hm6\s+/i.test(current.name)) {
+      ships.set(key, { ...current, price: ship.price, status: ship.status ?? current.status });
+      continue;
+    }
+    ships.set(key, canonicalShip(ship));
+  }
   const warbonds = new Map<string, WarbondEdition>();
   for (const deal of bundled.warbonds) warbonds.set(`${deal.shipId}:${deal.skuId}`, deal);
   for (const deal of chosen.warbonds) warbonds.set(`${deal.shipId}:${deal.skuId}`, deal);

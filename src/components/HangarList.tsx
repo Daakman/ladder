@@ -66,7 +66,9 @@ function PriceEditor({
           }
           if (event.key === "Escape") {
             event.preventDefault();
+            event.stopPropagation();
             closed.current = true;
+            setText(cents === null ? "" : (cents / 100).toString());
             setOpen(false);
           }
         }}
